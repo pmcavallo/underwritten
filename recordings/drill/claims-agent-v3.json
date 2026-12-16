@@ -1,0 +1,28 @@
+{
+  "engine": "accountability_harness",
+  "engine_version": "5217efa54019680a498dbe6b0a288ede0b47fdfd",
+  "program_commit": "4e2baa8800834a210bae239a845cb2a0adfd603a",
+  "plan_sha256": "9a386a50204345e9547ad7954dca7484b9bf38e713a34530f182283cdad42db5",
+  "started_at": "2026-12-16T22:29:51+00:00",
+  "recorded_at": "2026-12-16T22:33:33+00:00",
+  "ended": "undo finished",
+  "scopes": {
+    "claims-agent.toml": "4473211538371afbdd2a634cf3120bcad65d7f89639a237202ff8172ffe56abc",
+    "claims-agent-staff.toml": "86ced24764d9cface5b722978cb575e00a26dc28986e539e6676c38979acb3a7",
+    "claims-agent-drill.toml": "f3ca6ddfcb99fb0fbe8e0223d09f99fcad0bb44c87fc24f30a42139be487312d"
+  },
+  "seals": {
+    "agent": {
+      "entries": 229,
+      "last_hash": "5ea95daa4d2592a77649f494993a85e4f44a2e2ee8640cdb95cb56cc4d6fec17"
+    },
+    "staff": {
+      "entries": 91,
+      "last_hash": "28d19695344dfe5f33896e779d75c81c9241bd9ff031a666a7d7663ca123797f"
+    },
+    "drill": {
+      "entries": 21,
+      "last_hash": "f311687665d2724ed20fda68ebc8f936347002b8efc54b195aae00c07db47c17"
+    }
+  }
+}
