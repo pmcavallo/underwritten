@@ -17,7 +17,8 @@ def govern(system_id: str, out: Path = ROOT) -> dict:
     record = load_or_new(record_path, definition["system"])
     stage1.run(record, definition)
     stage2.run(record, definition)
-    stage3.run(record, definition)
+    review_path = ROOT / "systems" / f"{system_id}.review.json"
+    stage3.run(record, definition, read_json(review_path) if review_path.exists() else None)
     save(record, record_path)
     write_text(out / "scopes" / f"{system_id}.toml", to_scope_toml(
         definition["system"], definition["assignments"]["business_owner"], definition["slices"], definition["tier_confirmation"]))

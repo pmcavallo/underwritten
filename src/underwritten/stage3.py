@@ -1,10 +1,10 @@
-"""Stage 3: impact assessment, intake memo and risk register."""
+"""Stage 3: impact assessment, intake memo, risk register and its review."""
 
 from __future__ import annotations
 
-from . import GovernanceError, __version__
+from . import ROOT, GovernanceError, __version__
 from .adapters import productionproof
-from .record import put
+from .record import put, read_json
 
 # The eight authorization checks in MROps, by layer.
 CHECKS = {
@@ -40,7 +40,25 @@ def build_register(recording: dict, system_id: str, assignments: dict) -> dict:
     }
 
 
-def run(record: dict, definition: dict) -> None:
+def check_review(review: dict, register: dict, recording: dict, assignments: dict) -> None:
+    """A review covers every recorded risk, is tied to one recording and names only roles."""
+    if review["reviewed_by"] != assignments["compliance"]:
+        raise GovernanceError(f"reviewed_by must be the RACI role {assignments['compliance']!r}. Never put a person's name there.")
+    if review["recording_sha256"] != productionproof.fingerprint(recording["output"]):
+        raise GovernanceError("The risk register was recorded again after this review. Review it again.")
+    recorded = {risk["id"]: risk for risk in register["risks"]}
+    if set(review["risks"]) != set(recorded):
+        raise GovernanceError(f"The review must cover each recorded risk once. Check: {sorted(set(review['risks']) ^ set(recorded))}.")
+    roles = read_json(ROOT / "policy" / "roles.json")["roles"]
+    for risk_id, entry in review["risks"].items():
+        if "owner" in entry and entry["owner"] not in roles:
+            raise GovernanceError(f"{risk_id}: owner must name a role from policy/roles.json; got {entry['owner']!r}.")
+        for field in ("owner", "severity"):
+            if entry.get(field) == recorded[risk_id][field]:
+                raise GovernanceError(f"{risk_id}: the {field} override matches the recorded value. Remove it.")
+
+
+def run(record: dict, definition: dict, review: dict | None = None) -> None:
     """Skips systems whose impact assessment has not been written yet."""
     if "impact" not in definition:
         return
@@ -50,7 +68,16 @@ def run(record: dict, definition: dict) -> None:
     system_id = definition["system"]["id"]
     recording = productionproof.replay(system_id, productionproof.project_text(definition))
     if recording is None:
+        if review:
+            raise GovernanceError(f"systems/{system_id}.review.json reviews a risk register that has not been recorded.")
         return
-    put(record, "risk_register", build_register(recording, system_id, definition["assignments"]),
-        status="awaiting_confirmation", engine=recording["engine"], engine_version=recording["engine_version"],
+    register = build_register(recording, system_id, definition["assignments"])
+    if review:
+        check_review(review, register, recording, definition["assignments"])
+    put(record, "risk_register", register, status="complete" if review else "awaiting_confirmation",
+        engine=recording["engine"], engine_version=recording["engine_version"],
         mode="replay", recorded_at=recording["recorded_at"], model=recording["model"], cost_usd=recording["cost_usd"])
+    if review:
+        put(record, "risk_review", review, status="complete", engine="underwritten", engine_version=__version__, mode="human")
+    else:
+        record.pop("risk_review", None)

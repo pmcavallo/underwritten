@@ -26,9 +26,34 @@ def _stage3_open_items(record: dict) -> list[str]:
         items.append(f"Critical evidence still missing: {', '.join(critical)}.")
     if missing:
         items.append(f"Authorization controls still missing: {', '.join(missing)}.")
-    items.append("A person needs to review the risk register, which a model wrote." if "risk_register" in record
-                 else "The risk register has not been recorded yet.")
+    if "risk_register" not in record:
+        items.append("The risk register has not been recorded yet.")
+    elif "risk_review" not in record:
+        items.append("A person needs to review the risk register, which a model wrote.")
     return items
+
+
+def _risk_review(record: dict) -> list[str]:
+    """Recorded and reviewed values side by side. Bold marks a value the review changed."""
+    if "risk_review" not in record:
+        return []
+    review, rows, changed = record["risk_review"]["data"], [], []
+    for risk in record["risk_register"]["data"]["risks"]:
+        entry, cells = review["risks"][risk["id"]], [risk["id"]]
+        for field in ("severity", "owner", "status"):
+            new = entry.get(field, risk[field])
+            shown = new.replace("_", " ").capitalize() if field == "status" else new
+            cells += [risk[field].capitalize() if field == "status" else risk[field], shown if new == risk[field] else f"**{shown}**"]
+            if new != risk[field] and risk["id"] not in changed:
+                changed.append(risk["id"])
+        rows.append([*cells, entry["note"]])
+    return [
+        "### Risk review",
+        f"Reviewed by the {review['reviewed_by']} on {review['reviewed_on']}. The review changed {len(changed)} of {len(rows)} risks"
+        + (f": {', '.join(changed)}" if changed else "") + ". Changed values are in bold. The register above keeps the recorded values.",
+        f"*{review['note']}.*",
+        _table(["ID", "Severity, recorded", "Severity, reviewed", "Owner, recorded", "Owner, reviewed", "Status, recorded", "Status, reviewed", "Review note"], rows),
+    ]
 
 
 def _stage3(record: dict) -> list[str]:
@@ -65,10 +90,11 @@ def _stage3(record: dict) -> list[str]:
         return out + ["Not recorded yet."]
     register = record["risk_register"]["data"]
     return out + [
-        f"*A language model wrote these risks through ProductionProof. No person has reviewed them, and the laws and rules they mention have not been checked. This project added the owners, by category, and marked every risk open. Full output: `{register['recording']}`.*",
+        f"*A language model wrote these risks through ProductionProof. {'The review is below' if 'risk_review' in record else 'No person has reviewed them'}. The laws and rules they mention have not been checked. This project added the owners, by category, and marked every risk open. Full output: `{register['recording']}`.*",
         _table(["ID", "Severity", "Likelihood", "Category", "Risk", "Impact", "Mitigation", "Owner", "Status"],
                [[r["id"], r["severity"], r["likelihood"], r["category"].capitalize(), r["description"], r["impact"], r["mitigation"], r["owner"], r["status"].capitalize()]
                 for r in register["risks"]]),
+        *_risk_review(record),
     ]
 
 

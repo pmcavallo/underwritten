@@ -49,6 +49,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | Path | Contents |
 |---|---|
 | `systems/` | Hand-edited definition of each system: inventory, owners, allowed actions, impact assessment |
+| `systems/<id>.review.json` | Hand-edited review of a recorded risk register: status, note and any severity or owner override for each risk |
 | `policy/` | The insurer's AI policy, its comparison with the NAIC bulletin, and job titles |
 | `data/` | Rule citations with the date each was checked, and corrected Annex III labels |
 | `schema/` | The shared record's schema |

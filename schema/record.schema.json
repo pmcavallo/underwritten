@@ -864,6 +864,81 @@
         }
       }
     },
+    "risk_review": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "description": "A person's review of the risk register, from systems/<id>.review.json. The register keeps its recorded values.",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "reviewed_by",
+            "reviewed_on",
+            "note",
+            "recording_sha256",
+            "risks"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reviewed_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reviewed_on": {
+              "type": "string",
+              "format": "date"
+            },
+            "note": {
+              "const": "Project author review for demonstration; roles are fictional"
+            },
+            "recording_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Hash of the recorded output that was reviewed"
+            },
+            "risks": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "status",
+                  "note"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "open",
+                      "partly_addressed",
+                      "addressed"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "severity": {
+                    "enum": [
+                      "Critical",
+                      "High",
+                      "Medium",
+                      "Low"
+                    ]
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "eval_plan": {
       "allOf": [
         {

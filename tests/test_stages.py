@@ -181,10 +181,11 @@ def recordings(tmp_path, monkeypatch):
     return folder
 
 
-def run_stages(d):
+def run_stages(d, review=None):
     record = load_or_new(ROOT / "no-such-record.json", d["system"])
-    for stage in (stage1, stage2, stage3):
-        stage.run(record, d)
+    stage1.run(record, d)
+    stage2.run(record, d)
+    stage3.run(record, d, review)
     validate(record)
     return record
 
@@ -222,6 +223,47 @@ def test_bad_recordings_are_refused(recordings, changes, message):
     (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d, **changes)), encoding="utf-8")
     with pytest.raises(GovernanceError, match=message):
         run_stages(d)
+
+
+def made_up_review(**changes):
+    return {"reviewed_by": "Compliance Officer", "reviewed_on": "2026-01-02",
+            "note": "Project author review for demonstration; roles are fictional",
+            "recording_sha256": productionproof.fingerprint(REGISTER),
+            "risks": {"R-01": {"status": "partly_addressed", "note": "Half done.", "severity": "Low", "owner": "Compliance Officer"},
+                      "R-02": {"status": "open", "note": "Reviewed, no change."}}, **changes}
+
+
+def test_review_shows_both_values_and_leaves_the_register_alone(recordings):
+    d = definition()
+    path = recordings / "claims-agent.json"
+    path.write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
+    before = path.read_bytes()
+    plain, reviewed = run_stages(d), run_stages(d, made_up_review())
+    assert path.read_bytes() == before
+    assert reviewed["risk_register"]["data"] == plain["risk_register"]["data"]
+    assert reviewed["risk_register"]["status"] == "complete" and reviewed["provenance"][-1]["mode"] == "human"
+    text = casefile.render(reviewed)
+    assert "| R-01 | High | **Low** | AI Engineering Lead | **Compliance Officer** | Open | **Partly addressed** | Half done. |" in text
+    assert "| R-02 | Critical | Critical | Claims Operations Manager | Claims Operations Manager | Open | Open | Reviewed, no change. |" in text
+    assert "changed 1 of 2 risks: R-01" in text and "Project author review for demonstration" in text
+    assert "needs to review the risk register" not in text and "No person has reviewed" not in text
+    stage3.run(reviewed, d)
+    assert "risk_review" not in reviewed and "needs to review the risk register" in casefile.render(reviewed)
+
+
+@pytest.mark.parametrize("changes, message", [
+    ({"reviewed_by": "Alex Testperson"}, "Never put a person's name"),
+    ({"recording_sha256": "0" * 64}, "Review it again"),
+    ({"risks": {"R-01": {"status": "open", "note": "x"}}}, "R-02"),
+    ({"risks": {"R-01": {"status": "open", "note": "x", "owner": "Alex Testperson"}, "R-02": {"status": "open", "note": "x"}}}, "must name a role"),
+    ({"risks": {"R-01": {"status": "open", "note": "x", "severity": "High"}, "R-02": {"status": "open", "note": "x"}}}, "matches the recorded value"),
+    ({"note": "Something else"}, "Project author review"),
+])
+def test_bad_reviews_are_refused(recordings, changes, message):
+    d = definition()
+    (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
+    with pytest.raises(GovernanceError, match=message):
+        run_stages(d, made_up_review(**changes))
 
 
 def test_memo_must_cover_all_eight_checks():

@@ -187,7 +187,7 @@ The claims agent acts on claims before staff review them. Its action limits are 
 
 ### Risk register
 
-*A language model wrote these risks through ProductionProof. No person has reviewed them, and the laws and rules they mention have not been checked. This project added the owners, by category, and marked every risk open. Full output: `recordings/productionproof/claims-agent.json`.*
+*A language model wrote these risks through ProductionProof. No person has reviewed them. The laws and rules they mention have not been checked. This project added the owners, by category, and marked every risk open. Full output: `recordings/productionproof/claims-agent.json`.*
 
 | ID | Severity | Likelihood | Category | Risk | Impact | Mitigation | Owner | Status |
 |---|---|---|---|---|---|---|---|---|
