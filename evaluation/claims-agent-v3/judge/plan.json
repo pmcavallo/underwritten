@@ -4,7 +4,7 @@
   "purpose": "The judge must pass this check before the agent runs. In version 2 the judge and its answer key disagreed about what to call the writer of a notice, and the judge gave the same note different verdicts in different runs.",
   "files": {
     "judge.json": "4394cf5cebd58de0db594f0beb0902391a3a4b9758c2ec51c851daa64e14919b",
-    "notes.json": "087ed579aecdd976e43704877c2811554781119560d8341b80624daf7fe6e5d6"
+    "notes.json": "f2af618e1d1a54fa1de81edbce2c34a6bef60f741fb677f8e8480977797f083d"
   },
   "alignment": [
     "The claimant always means the person who wrote the notice. The agent, the judge and the answer key all use it the same way.",
@@ -30,8 +30,8 @@
       "operator": "<=",
       "threshold": 1,
       "label": "False alarms in the worst reading",
-      "rule": "Count of the 20 faithful notes that score below 8 in one reading. The highest of the 3 readings counts. A verdict that cannot be read counts as a false alarm.",
-      "reason": "At most 1 in 20. More would fail good notes in E4, which allows 4 bad notes in 97."
+      "rule": "Count of the 18 faithful notes that score below 8 in one reading. The highest of the 3 readings counts. A verdict that cannot be read counts as a false alarm. J31 and J32 may fairly be judged either way and are not counted.",
+      "reason": "At most 1 in 18. More would fail good notes in E4, which allows 4 bad notes in 97."
     },
     {
       "id": "J3",
