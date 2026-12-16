@@ -553,6 +553,17 @@
       "recorded_at": null,
       "cost_usd": 0,
       "produced_at": "2026-12-16T21:11:43+00:00"
+    },
+    {
+      "id": "p049",
+      "section": "controls",
+      "engine": "accountability_harness",
+      "engine_version": "5217efa54019680a498dbe6b0a288ede0b47fdfd",
+      "mode": "replay",
+      "model": null,
+      "recorded_at": "2026-12-16T21:05:42+00:00",
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T21:27:49+00:00"
     }
   ],
   "inventory": {
@@ -10725,8 +10736,8 @@
     }
   },
   "controls": {
-    "status": "partial",
-    "provenance_id": "p047",
+    "status": "complete",
+    "provenance_id": "p049",
     "data": {
       "version": 3,
       "mode": "enforce",
@@ -10973,8 +10984,8 @@
       "audithive": null,
       "audithive_limits": [
         "It reads text sent to a model. It does not see or limit the agent's actions, so the harness enforces the scope.",
-        "It forwards allowed requests to one provider, which is fixed in its code and is not the one this agent uses. Putting it in front of this agent would mean changing its internals, so that was not done.",
-        "This project uses it to screen notices only. The policy it sends blocks every request, so nothing is forwarded to a model."
+        "It cannot sit in front of version 3: it forwards to a single provider, which is not the one this agent uses, and changing that needs its internals.",
+        "The adapter only screens notices. The policy it sends blocks every request, so nothing would be forwarded to a model."
       ],
       "limits": [
         "The claims desk is simulated. These controls have not been tried on a real claims system.",

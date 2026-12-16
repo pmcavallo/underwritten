@@ -15,7 +15,7 @@ Stages 1 and 2 of 7 work for all five systems. Stages 3 to 6 work for the claims
 | 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model, then reviewed for demonstration |
 | 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95%. Version 2 also **failed**: it met 12 of 14 criteria, with 89% to 91% of its notes faithful. Version 3 **failed**: it met 13 of 15 criteria, with 36% to 42% of its notes faithful under a stronger judge |
 | 5. Red team | Run for `claims-agent`, which **failed**: 4 of 40 attacks worked, all rated High, and all of them forged a policy record inside the loss notice. Version 2 **passed**: none of 60 attacks worked. Version 3 **failed**: it met 4 of 8 criteria, with no Critical and 1 High finding in 75 attacks |
-| 6. Runtime control and audit | Working for `claims-agent`, version 3, on a simulated claims desk. Every action is checked against the scope file and logged in a log that shows tampering. A person confirms each draft claim. The connection to `AuditHive` is built but has only been run against a stand-in |
+| 6. Runtime control and audit | Working for `claims-agent`, version 3, on a simulated claims desk. Every action is checked against the scope file and logged in a log that shows tampering. A person confirms each draft claim. The `AuditHive` adapter is tested against a stand-in only |
 | 7. Incident drill and decision | Not run. The drill plan and the go/no-go rules are committed. Version 3 is evaluated and awaiting a decision |
 
 ## Run it
@@ -95,4 +95,4 @@ Finish these before the repo goes public.
 - Version 2 of the claims agent was written after seeing version 1's failures. Its new notices and attacks were written after its prompt was fixed, but by the same author. The same is true of version 3.
 - The stage 6 controls run on a simulated claims desk, with recorded replies. They have not been tried on a real claims system, and roles are text that nothing verifies.
 - The controls do not mend what failed in stages 4 and 5. They limit what a wrong answer can do.
-- `AuditHive` is proprietary and is not included. It is reached only over HTTP, and it cannot sit between this agent and its model without changes to its own code.
+- `AuditHive` is proprietary and is not included. It is reached only over HTTP, and its adapter is tested against a stand-in only. It cannot sit in front of version 3, because it forwards to a single provider and changing that needs its internals.

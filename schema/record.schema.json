@@ -2257,7 +2257,7 @@
           "$ref": "#/$defs/section"
         }
       ],
-      "description": "What the agent did under its scope, the sealed logs, the scripted checks and AuditHive's screening. The status is partial until the screening is recorded.",
+      "description": "What the agent did under its scope, the sealed logs, the scripted checks and where AuditHive stands. Its screening is null when it has not been run.",
       "properties": {
         "data": {
           "type": "object",

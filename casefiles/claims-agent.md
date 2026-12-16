@@ -9,7 +9,6 @@ Totally Fictional Mutual is a fictional insurer. Every policy, claim, document a
 - Serious policy gaps to close: consumer notice, vendor contracts.
 - Authorization controls still missing: identity verification.
 - Authorization controls that are only partly in place: data policy enforcement, context write permissions, context authority levels, trust degradation rules.
-- AuditHive's screening of the notices has not been recorded.
 - The evaluation failed. Criteria not met: E4.
 - The red team failed. Findings: 4 High.
 - Version 2 of the agent failed its evaluation. Criteria not met: E4, E5b.
@@ -1260,11 +1259,11 @@ Stage 3 made these checks on version 1. This is where they stand for version 3 w
 
 ### AuditHive
 
-**Not recorded yet.** The connection is built and tested against a stand-in that follows AuditHive's documented interface. It has not been run against AuditHive itself.
+**Adapter tested against a stand-in.** The stand-in follows AuditHive's documented interface. The project author decided not to run AuditHive itself, so nothing here shows how it would perform.
 
 - It reads text sent to a model. It does not see or limit the agent's actions, so the harness enforces the scope.
-- It forwards allowed requests to one provider, which is fixed in its code and is not the one this agent uses. Putting it in front of this agent would mean changing its internals, so that was not done.
-- This project uses it to screen notices only. The policy it sends blocks every request, so nothing is forwarded to a model.
+- It cannot sit in front of version 3: it forwards to a single provider, which is not the one this agent uses, and changing that needs its internals.
+- The adapter only screens notices. The policy it sends blocks every request, so nothing would be forwarded to a model.
 
 ### Limits of these controls
 
@@ -1386,5 +1385,5 @@ After 30 days it becomes a no-go by itself. Anything longer needs a new decision
 | Authority slices | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T21:02:39+00:00 |
 | Impact | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T21:02:39+00:00 |
 | Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T21:02:39+00:00 |
-| Controls | Replayed from a recording | accountability_harness 5217efa54019680a498dbe6b0a288ede0b47fdfd | 2026-12-16T21:05:42+00:00 | 2026-12-16T21:07:45+00:00 |
 | Drill | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T21:11:43+00:00 |
+| Controls | Replayed from a recording | accountability_harness 5217efa54019680a498dbe6b0a288ede0b47fdfd | 2026-12-16T21:05:42+00:00 | 2026-12-16T21:27:49+00:00 |

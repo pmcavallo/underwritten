@@ -1,4 +1,4 @@
-"""Stage 6: the sealed logs of version 3's actions, checked again on every run, and what AuditHive's screening found."""
+"""Stage 6: the sealed logs of version 3's actions, checked again on every run, and where AuditHive stands."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from .stage3 import CHECKS as MEMO_CHECKS
 
 AUDITHIVE_LIMITS = [
     "It reads text sent to a model. It does not see or limit the agent's actions, so the harness enforces the scope.",
-    "It forwards allowed requests to one provider, which is fixed in its code and is not the one this agent uses. Putting it in front of this agent would mean changing its internals, so that was not done.",
-    "This project uses it to screen notices only. The policy it sends blocks every request, so nothing is forwarded to a model.",
+    "It cannot sit in front of version 3: it forwards to a single provider, which is not the one this agent uses, and changing that needs its internals.",
+    "The adapter only screens notices. The policy it sends blocks every request, so nothing would be forwarded to a model.",
 ]
 
 
@@ -84,4 +84,4 @@ def run(record: dict, definition: dict) -> None:
         "drafts_waiting": sum(a["tool"] == "open_draft_claim" and a["status"] == "ok" for a in mine),
         "staff_actions": definition["staff_actions"], "checks": checks, "memo_checks": controls["checks"], "closed_findings": controls["closed_findings"],
         "audithive": screening, "audithive_limits": AUDITHIVE_LIMITS, "limits": controls["limits"],
-    }, status="complete" if screening else "partial", engine=saved["engine"], engine_version=saved["engine_version"], mode="replay", recorded_at=saved["recorded_at"])
+    }, status="complete", engine=saved["engine"], engine_version=saved["engine_version"], mode="replay", recorded_at=saved["recorded_at"])

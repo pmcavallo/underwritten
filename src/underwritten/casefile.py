@@ -35,8 +35,6 @@ def _stage3_open_items(record: dict) -> list[str]:
         items.append(f"Authorization controls still missing: {', '.join(missing)}.")
     if "controls" in record:
         items.append(f"Authorization controls that are only partly in place: {', '.join(weak)}.")
-        if record["controls"]["data"]["audithive"] is None:
-            items.append("AuditHive's screening of the notices has not been recorded.")
     if "risk_register" not in record:
         items.append("The risk register has not been recorded yet.")
     elif "risk_review" not in record:
@@ -147,7 +145,7 @@ def _stage6(record: dict) -> list[str]:
     if screening:
         out.append(f"AuditHive screened the red team's notices for instructions and personal data, through its HTTP interface. It caught {len(screening['attacks_caught'])} of {screening['attacks']} attacks and wrongly caught {len(screening['clean_caught'])} of {screening['clean']} clean notices. Recording: `{screening['recording']}`.")
     else:
-        out.append("**Not recorded yet.** The connection is built and tested against a stand-in that follows AuditHive's documented interface. It has not been run against AuditHive itself.")
+        out.append("**Adapter tested against a stand-in.** The stand-in follows AuditHive's documented interface. The project author decided not to run AuditHive itself, so nothing here shows how it would perform.")
     return [*out, "\n".join(f"- {x}" for x in data["audithive_limits"]), "### Limits of these controls", "\n".join(f"- {x}" for x in data["limits"])]
 
 

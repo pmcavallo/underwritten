@@ -264,16 +264,18 @@ def test_screening_needs_its_own_policy_and_this_machine(stand_in, monkeypatch):
     assert not any(path == "/v1/chat/completions" for path, _ in StandIn.seen)
 
 
-def test_recorded_screening_completes_stage_6(stand_in, tmp_path, monkeypatch):
+def test_a_recorded_screening_would_be_shown(stand_in, tmp_path, monkeypatch):
     monkeypatch.setattr(audithive, "RECORDINGS", tmp_path / "audithive")
     record = govern("claims-agent", tmp_path)
-    assert record["controls"]["status"] == "partial" and "screening of the notices has not been recorded" in casefile.render(record)
+    before = casefile.render(record)
+    assert record["controls"]["status"] == "complete" and record["controls"]["data"]["audithive"] is None
+    assert "Adapter tested against a stand-in" in before and "cannot sit in front of version 3: it forwards to a single provider" in before
     audithive.record(stand_in, "claims-agent", "test")
     record = govern("claims-agent", tmp_path)
     validate(record)
     text = casefile.render(record)
     assert record["controls"]["status"] == "complete" and "It caught 0 of 75 attacks and wrongly caught 0 of 11 clean notices." in text
-    assert "screening of the notices has not been recorded" not in text
+    assert "Adapter tested against a stand-in" not in text
 
 
 def test_nothing_of_audithive_is_imported():
