@@ -1,0 +1,8 @@
+{
+  "about": "Proof of order. The plan in force was committed here, before any version 2 model call. Changes after the first run go under deviations.",
+  "commit": "9cf8ab238a69e4557fbfae134a66eaf723ed10a9",
+  "registered_at": "2026-12-16T13:19:00-06:00",
+  "plan_sha256": "cd9d19908ad6bb3eb3c7347c21e76e02bd331d1a8b4deabe42f618863c3969fc",
+  "earlier_versions": [],
+  "deviations": []
+}
