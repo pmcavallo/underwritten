@@ -95,6 +95,17 @@
       "model": null,
       "cost_usd": 0,
       "produced_at": "2026-12-16T15:17:05+00:00"
+    },
+    {
+      "id": "p008",
+      "section": "tier",
+      "engine": "underwritten with eu-ai-act-scanner",
+      "engine_version": "underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527",
+      "mode": "replay",
+      "recorded_at": "2026-12-16T15:17:05+00:00",
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T17:30:21+00:00"
     }
   ],
   "inventory": {
@@ -139,7 +150,7 @@
   },
   "tier": {
     "status": "complete",
-    "provenance_id": "p007",
+    "provenance_id": "p008",
     "data": {
       "eu_ai_act": {
         "scanner_output": {
@@ -178,12 +189,12 @@
           "applies_when": "The bulletin is a model. It applies where a state has issued its own version; the insurer's states are not yet chosen."
         },
         {
-          "title": "Colorado SB21-169, Restrict Insurers' Use of External Consumer Data (2021)",
-          "section": "Session Laws 2021, Chapter 436",
-          "source_url": "https://leg.colorado.gov/bills/sb21-169",
+          "title": "Colorado Amended Regulation 10-1-1 (3 CCR 702-10), implementing SB21-169: governance and risk management framework requirements for insurers' use of external consumer data and information sources, algorithms and predictive models",
+          "section": "Amended Regulation 10-1-1, effective October 15, 2025",
+          "source_url": "https://doi.colorado.gov/announcements/notice-of-adoption-amended-regulation-10-1-1-governance-and-risk-management-framework",
           "verified_on": "2026-12-16",
-          "applies_when": "The insurer does business in Colorado and uses external consumer data, algorithms or predictive models. The insurer's states are not yet chosen.",
-          "note": "Checked on the legislature's bill page. The Division of Insurance regulation that implements it has not been checked."
+          "applies_when": "The insurer is authorized in Colorado, offers individual life insurance, private passenger auto insurance or health benefit plans, and uses external consumer data and information sources, or algorithms and predictive models that use them, in any insurance practice. For this insurer that reaches term life and personal auto, not homeowners. The insurer's states are not yet chosen.",
+          "note": "Lines covered and effective date checked on the Colorado Division of Insurance's notice of adoption. The 3 CCR 702-10 citation and the July 1, 2026 compliance and report date for auto and health insurers come from secondary sources and were not read in the regulation text."
         }
       ]
     }

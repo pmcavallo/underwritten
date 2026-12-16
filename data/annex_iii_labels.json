@@ -1,11 +1,24 @@
 {
   "about": "Translates the scanner's Annex III labels to the Act's own. All four scanner labels under point 5 carry the wrong letter. A label missing from this map stops stage 1 until someone checks it.",
-  "source_url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3",
+  "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727",
   "verified_on": "2026-12-16",
   "labels": {
-    "5a": {"act": "5(b)", "subject": "creditworthiness and credit scores"},
-    "5b": {"act": "5(c)", "subject": "risk assessment and pricing in life and health insurance"},
-    "5c": {"act": "5(d)", "subject": "emergency calls, dispatch and emergency patient triage"},
-    "5d": {"act": "5(a)", "subject": "public assistance benefits and services"}
-  }
+    "5a": {
+      "act": "5(b)",
+      "subject": "creditworthiness and credit scores"
+    },
+    "5b": {
+      "act": "5(c)",
+      "subject": "risk assessment and pricing in life and health insurance"
+    },
+    "5c": {
+      "act": "5(d)",
+      "subject": "emergency calls, dispatch and emergency patient triage"
+    },
+    "5d": {
+      "act": "5(a)",
+      "subject": "public assistance benefits and services"
+    }
+  },
+  "note": "Letters checked against Annex III point 5 in the EUR-Lex consolidated text as of 27.07.2026."
 }

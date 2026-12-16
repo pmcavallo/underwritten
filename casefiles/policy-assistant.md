@@ -47,7 +47,7 @@ The scanner, which matches keywords, returned **limited risk** with no Annex III
 | Rule | Section | When it applies | Checked |
 |---|---|---|---|
 | [NAIC Model Bulletin: Use of Artificial Intelligence Systems by Insurers (adopted December 4, 2023)](https://content.naic.org/sites/default/files/inline-files/2023-12-4%20Model%20Bulletin_Adopted_0.pdf) | Section 3 | The bulletin is a model. It applies where a state has issued its own version; the insurer's states are not yet chosen. | 2026-12-16 |
-| [EU AI Act, Regulation (EU) 2024/1689](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50) | Article 50(1): people must be told they are interacting with an AI system | Reference only. The duty falls on providers. Whether the Act reaches this insurer has not been assessed. | 2026-12-16. Checked on the European Commission's AI Act Service Desk, not in the Official Journal. |
+| [EU AI Act, Regulation (EU) 2024/1689](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727) | Article 50(1): people must be told they are interacting with an AI system | Reference only. The duty falls on providers. Whether the Act reaches this insurer has not been assessed. | 2026-12-16. Checked in the EUR-Lex consolidated text of Regulation (EU) 2024/1689 as of 27.07.2026, which includes amendment M1, Regulation (EU) 2026/1744 of 8 July 2026 (Digital Omnibus on AI). |
 
 ## 2. Policy, owners and authority
 
@@ -130,4 +130,4 @@ Not run yet.
 | Policy | Computed from files in this repo | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Owners | Computed from files in this repo | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Authority slices | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
-| Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T15:17:04+00:00 | 2026-12-16T15:17:05+00:00 |
+| Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T15:17:04+00:00 | 2026-12-16T17:30:21+00:00 |

@@ -47,7 +47,7 @@ The scanner, which matches keywords, returned **minimal risk** with no Annex III
 | Rule | Section | When it applies | Checked |
 |---|---|---|---|
 | [NAIC Model Bulletin: Use of Artificial Intelligence Systems by Insurers (adopted December 4, 2023)](https://content.naic.org/sites/default/files/inline-files/2023-12-4%20Model%20Bulletin_Adopted_0.pdf) | Section 3 | The bulletin is a model. It applies where a state has issued its own version; the insurer's states are not yet chosen. | 2026-12-16 |
-| [Colorado SB21-169, Restrict Insurers' Use of External Consumer Data (2021)](https://leg.colorado.gov/bills/sb21-169) | Session Laws 2021, Chapter 436 | The insurer does business in Colorado and uses external consumer data, algorithms or predictive models. The insurer's states are not yet chosen. | 2026-12-16. Checked on the legislature's bill page. The Division of Insurance regulation that implements it has not been checked. |
+| [Colorado Amended Regulation 10-1-1 (3 CCR 702-10), implementing SB21-169: governance and risk management framework requirements for insurers' use of external consumer data and information sources, algorithms and predictive models](https://doi.colorado.gov/announcements/notice-of-adoption-amended-regulation-10-1-1-governance-and-risk-management-framework) | Amended Regulation 10-1-1, effective October 15, 2025 | The insurer is authorized in Colorado, offers individual life insurance, private passenger auto insurance or health benefit plans, and uses external consumer data and information sources, or algorithms and predictive models that use them, in any insurance practice. For this insurer that reaches term life and personal auto, not homeowners. The insurer's states are not yet chosen. | 2026-12-16. Lines covered and effective date checked on the Colorado Division of Insurance's notice of adoption. The 3 CCR 702-10 citation and the July 1, 2026 compliance and report date for auto and health insurers come from secondary sources and were not read in the regulation text. |
 
 ## 2. Policy, owners and authority
 
@@ -133,4 +133,4 @@ Not run yet.
 | Policy | Computed from files in this repo | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Owners | Computed from files in this repo | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Authority slices | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
-| Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T15:17:05+00:00 | 2026-12-16T15:17:05+00:00 |
+| Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T15:17:05+00:00 | 2026-12-16T17:30:21+00:00 |

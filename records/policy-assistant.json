@@ -96,6 +96,17 @@
       "model": null,
       "cost_usd": 0,
       "produced_at": "2026-12-16T15:17:05+00:00"
+    },
+    {
+      "id": "p008",
+      "section": "tier",
+      "engine": "underwritten with eu-ai-act-scanner",
+      "engine_version": "underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527",
+      "mode": "replay",
+      "recorded_at": "2026-12-16T15:17:04+00:00",
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T17:30:21+00:00"
     }
   ],
   "inventory": {
@@ -139,7 +150,7 @@
   },
   "tier": {
     "status": "complete",
-    "provenance_id": "p007",
+    "provenance_id": "p008",
     "data": {
       "eu_ai_act": {
         "scanner_output": {
@@ -180,10 +191,10 @@
         {
           "title": "EU AI Act, Regulation (EU) 2024/1689",
           "section": "Article 50(1): people must be told they are interacting with an AI system",
-          "source_url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50",
+          "source_url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02024R1689-20260727",
           "verified_on": "2026-12-16",
           "applies_when": "Reference only. The duty falls on providers. Whether the Act reaches this insurer has not been assessed.",
-          "note": "Checked on the European Commission's AI Act Service Desk, not in the Official Journal."
+          "note": "Checked in the EUR-Lex consolidated text of Regulation (EU) 2024/1689 as of 27.07.2026, which includes amendment M1, Regulation (EU) 2026/1744 of 8 July 2026 (Digital Omnibus on AI)."
         }
       ]
     }
