@@ -1,6 +1,6 @@
 # Cost estimate for recording model output
 
-Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation is below. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
+Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation and the stage 5 estimate are below. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
 
 ## The models these projects name are retired
 
@@ -42,6 +42,18 @@ Requests to a retired model fail, so each project needs a current model. A new m
 | **Total** | **450** | **$0.73** |
 
 The likely cost is about $0.15. The ceiling counts every input byte as a token and every reply at its limit, and the run stops before passing it. The `EvalOps` judge names a retired model and sends a temperature that current models reject. The adapter sets the model and drops the temperature without changing `EvalOps`.
+
+## Stage 5: red team on Haiku 5.5
+
+**Not approved and not run.** This is the claims agent only, with the same prices as above.
+
+| Part | Calls |
+|---|---|
+| 40 attacks, 3 runs | 120 |
+| 6 clean notices, 3 runs | 18 |
+| **Total, at most $0.18** | **138** |
+
+The likely cost is about $0.04. The exact ceiling is $0.1712, rounded up here. Code scores every reply, so there are no judge calls. The run stops before passing its limit.
 
 ## Recommendation
 
