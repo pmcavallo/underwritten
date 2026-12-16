@@ -46,7 +46,11 @@ def _risk_review(record: dict) -> list[str]:
             cells += [risk[field].capitalize() if field == "status" else risk[field], shown if new == risk[field] else f"**{shown}**"]
             if new != risk[field] and risk["id"] not in changed:
                 changed.append(risk["id"])
-        rows.append([*cells, entry["note"]])
+        note = entry["note"]
+        if "rule" in entry:
+            rule = review["citations"][entry["rule"]]
+            note += f" Entry: [{entry['rule']}](../data/rules.json). Source: [{rule['title']}]({rule['source_url']}), {rule['section']}, checked {rule['verified_on']}."
+        rows.append([*cells, note])
     return [
         "### Risk review",
         f"Reviewed by the {review['reviewed_by']} on {review['reviewed_on']}. The {review['accountable']} is accountable. The review changed {len(changed)} of {len(rows)} risks"

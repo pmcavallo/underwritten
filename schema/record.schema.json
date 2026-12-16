@@ -936,9 +936,21 @@
                   "owner": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "rule": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Key of the data/rules.json entry that backs the note"
                   }
                 }
               }
+            },
+            "citations": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/citation"
+              },
+              "description": "The data/rules.json entries that the risks name, copied in by stage 3"
             }
           }
         }

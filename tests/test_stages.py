@@ -259,6 +259,7 @@ def test_review_shows_both_values_and_leaves_the_register_alone(recordings):
     ({"risks": {"R-01": {"status": "open", "note": "x"}}}, "R-02"),
     ({"risks": {"R-01": {"status": "open", "note": "x", "owner": "Alex Testperson"}, "R-02": {"status": "open", "note": "x"}}}, "must name a role"),
     ({"risks": {"R-01": {"status": "open", "note": "x", "severity": "High"}, "R-02": {"status": "open", "note": "x"}}}, "matches the recorded value"),
+    ({"risks": {"R-01": {"status": "open", "note": "x", "rule": "no-such-rule"}, "R-02": {"status": "open", "note": "x"}}}, "not in data/rules.json"),
     ({"note": "Something else"}, "Project author review"),
 ])
 def test_bad_reviews_are_refused(recordings, changes, message):
@@ -266,6 +267,15 @@ def test_bad_reviews_are_refused(recordings, changes, message):
     (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
     with pytest.raises(GovernanceError, match=message):
         run_stages(d, made_up_review(**changes))
+
+
+def test_review_links_the_rule_it_names(recordings):
+    d, review = definition(), made_up_review()
+    (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
+    review["risks"]["R-02"]["rule"] = "naic-bulletin"
+    rule = read_json(ROOT / "data" / "rules.json")["naic-bulletin"]
+    text = casefile.render(run_stages(d, review))
+    assert f"[naic-bulletin](../data/rules.json). Source: [{rule['title']}]({rule['source_url']})" in text
 
 
 def test_memo_must_cover_all_eight_checks():

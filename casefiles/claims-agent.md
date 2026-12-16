@@ -236,7 +236,7 @@ Reviewed by the Compliance Officer on 2026-12-16. The AI Governance Committee is
 | OPS-04 | High | High | Claims Operations Manager | Claims Operations Manager | Open | Open | Reviewed, no change. |
 | CMP-02 | High | High | Compliance Officer | Compliance Officer | Open | Open | Reviewed, no change. |
 | CMP-03 | Medium | **Low** | Compliance Officer | Compliance Officer | Open | **Partly addressed** | Partly addressed. The routing reason is logged, per the inventory. Drafted notes do not cite their sources. |
-| CMP-04 | High | High | Compliance Officer | Compliance Officer | Open | Open | Reviewed, no change. |
+| CMP-04 | High | High | Compliance Officer | Compliance Officer | Open | Open | The NAIC reference is the NAIC Model Bulletin, verified in data/rules.json (naic-bulletin). Entry: [naic-bulletin](../data/rules.json). Source: [NAIC Model Bulletin: Use of Artificial Intelligence Systems by Insurers (adopted December 4, 2023)](https://content.naic.org/sites/default/files/inline-files/2023-12-4%20Model%20Bulletin_Adopted_0.pdf), Section 3, checked 2026-12-16. |
 | INF-01 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
 | INF-02 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
 | INT-01 | Medium | Medium | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
@@ -269,4 +269,4 @@ Not run yet.
 | Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T15:17:04+00:00 | 2026-12-16T15:17:05+00:00 |
 | Impact | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T17:46:08+00:00 |
 | Risk register | Replayed from a recording | ProductionProof 4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9; claude-haiku-5-5, $0.0038 to record | 2026-12-16T17:42:34+00:00 | 2026-12-16T17:46:18+00:00 |
-| Risk review | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T17:49:20+00:00 |
+| Risk review | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T17:49:25+00:00 |

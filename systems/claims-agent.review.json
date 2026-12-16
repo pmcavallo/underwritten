@@ -73,7 +73,8 @@
     },
     "CMP-04": {
       "status": "open",
-      "note": "Reviewed, no change."
+      "note": "The NAIC reference is the NAIC Model Bulletin, verified in data/rules.json (naic-bulletin).",
+      "rule": "naic-bulletin"
     },
     "INF-01": {
       "status": "open",

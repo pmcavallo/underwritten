@@ -58,6 +58,16 @@ def check_review(review: dict, register: dict, recording: dict, assignments: dic
                 raise GovernanceError(f"{risk_id}: the {field} override matches the recorded value. Remove it.")
 
 
+def cited_rules(review: dict) -> dict:
+    """The checked citations that the review names."""
+    rules = read_json(ROOT / "data" / "rules.json")
+    cited = {risk_id: entry["rule"] for risk_id, entry in review["risks"].items() if "rule" in entry}
+    for risk_id, key in cited.items():
+        if key not in rules:
+            raise GovernanceError(f"{risk_id}: {key!r} is not in data/rules.json.")
+    return {key: rules[key] for key in cited.values()}
+
+
 def run(record: dict, definition: dict, review: dict | None = None) -> None:
     """Skips systems whose impact assessment has not been written yet."""
     if "impact" not in definition:
@@ -78,6 +88,6 @@ def run(record: dict, definition: dict, review: dict | None = None) -> None:
         engine=recording["engine"], engine_version=recording["engine_version"],
         mode="replay", recorded_at=recording["recorded_at"], model=recording["model"], cost_usd=recording["cost_usd"])
     if review:
-        put(record, "risk_review", review, status="complete", engine="underwritten", engine_version=__version__, mode="human")
+        put(record, "risk_review", {**review, "citations": cited_rules(review)}, status="complete", engine="underwritten", engine_version=__version__, mode="human")
     else:
         record.pop("risk_review", None)
