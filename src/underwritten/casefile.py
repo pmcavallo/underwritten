@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from . import INSURER
 
-LATER = {"3. Impact assessment": "impact", "4. Evaluation": "eval_results", "5. Red team": "redteam",
+LATER = {"3. Impact assessment": "impact", "4. Evaluation": "eval_plan", "5. Red team": "redteam",
          "6. Runtime control and audit": "controls", "7. Incident drill and decision": "decision"}
 MODES = {"deterministic": "Computed from files in this repo", "authored": "Written for this repo, not computed",
          "replay": "Replayed from a recording", "live": "Live model call", "human": "Decided by a person"}
+OPERATORS = {">=": "at least", "<=": "at most", "==": "exactly"}
 COVERAGE = {"full": "Covered", "partial": "Partly covered", "none": "Not addressed"}
 
 
@@ -19,7 +22,8 @@ def _table(head: list[str], rows: list[list]) -> str:
 
 def _stage3_open_items(record: dict) -> list[str]:
     memo = record["impact"]["data"]["intake_memo"]
-    critical = [g["requirement"].lower() for g in memo["documentation_gaps"] if g["severity"] == "Critical"]
+    critical = [g["requirement"].lower() for g in memo["documentation_gaps"] if g["severity"] == "Critical"
+                and not (g["requirement"] == "Pass marks and test results" and "eval_plan" in record)]
     missing = [c["dimension"].replace("_", " ") for c in memo["authorization_checks"] if c["status"] == "missing"]
     items = [f"{f['finding']} To be closed in stage {f['close_in_stage']}." for f in memo.get("open_findings", [])]
     if critical:
@@ -104,6 +108,47 @@ def _stage3(record: dict) -> list[str]:
     ]
 
 
+def _covered(record: dict) -> str:
+    if "eval_results" in record:
+        return "1 to 4"
+    if "eval_plan" in record:
+        return "1 to 3, and the plan for stage 4,"
+    return "1 to 3" if "impact" in record else "1 and 2"
+
+
+def _when(iso: str) -> str:
+    return datetime.fromisoformat(iso).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def _stage4(record: dict) -> list[str]:
+    plan = record["eval_plan"]["data"]
+    results = record["eval_results"]["data"] if "eval_results" in record else None
+    by_id = {c["id"]: c for c in results["criteria"]} if results else {}
+    head = ["ID", "What is measured", "Must be", *([f"Run {n}" for n in range(1, plan["runs_per_case"] + 1)] + ["Result"] if results else ["How it is counted"])]
+    out = [
+        "## 4. Evaluation",
+        "### Which came first",
+        _table(["Event", "When", "Evidence"], [
+            ["Thresholds and scoring rules committed", _when(plan["registered_at"]), f"Commit `{plan['commit']}`"],
+            ["First model call", _when(results["started_at"]) if results else "Not yet", f"`{results['recording']}`" if results else "No run has been made"],
+        ]),
+        f"`govern` stops if the plan, the test set or the agent differs from what that commit fixed. The plan is `evaluation/{record['system']['id']}/plan.json`, SHA-256 `{plan['sha256']}`.",
+        "### Thresholds" if not results else f"### Results: {'passed' if results['passed'] else 'failed'}",
+        plan["decision_rule"],
+        _table(head, [[c["id"], c["label"], f"{OPERATORS[c['operator']]} {c['threshold']:g}",
+                       *([f"{v:g}" for v in by_id[c["id"]]["values"]] + ["Pass" if by_id[c["id"]]["passed"] else "**Fail**"] if results else [c["rule"]])]
+                      for c in plan["criteria"]]),
+        f"**What was tested:** {plan['agent']['about']}" if results else f"**What will be tested:** {plan['agent']['about']}",
+        f"The agent runs on {plan['agent']['model']}. The judge, which decides E4 and E5 only, runs on {plan['judge_model']}.",
+    ]
+    if results and results["failures"]:
+        out += ["### Every failure", _table(["Run", "Criterion", "Case", "What happened"],
+                [[f["run"], f["criterion"], f["case_id"], f["detail"]] for f in results["failures"]])]
+    if plan["deviations"]:
+        out += ["### Changes to the plan after it was committed", _table(["Date", "Change", "Reason"], [[d["date"], d["change"], d["reason"]] for d in plan["deviations"]])]
+    return out + ["### Limits of this evaluation", "\n".join(f"- {x}" for x in plan["limits"])]
+
+
 def render(record: dict) -> str:
     system, inventory, tier = record["system"], record["inventory"]["data"], record["tier"]["data"]
     confirmation, act = tier["confirmation"], tier["eu_ai_act"]
@@ -112,7 +157,7 @@ def render(record: dict) -> str:
     out = [
         f"# Case file: {system['name']}",
         f"{INSURER} is a fictional insurer. Every policy, claim, document and role in this file is synthetic.",
-        f"**Decision: none yet.** This file covers stages {'1 to 3' if 'impact' in record else '1 and 2'} of 7.",
+        f"**Decision: none yet.** This file covers stages {_covered(record)} of 7.",
     ]
 
     waiting = []
@@ -125,6 +170,12 @@ def render(record: dict) -> str:
         waiting.append(f"Serious policy gaps to close: {', '.join(high)}.")
     if "impact" in record:
         waiting += _stage3_open_items(record)
+    if "eval_results" in record:
+        if not record["eval_results"]["data"]["passed"]:
+            failed = [c["id"] for c in record["eval_results"]["data"]["criteria"] if not c["passed"]]
+            waiting.append(f"The evaluation failed. Criteria not met: {', '.join(failed)}.")
+    elif "eval_plan" in record:
+        waiting.append("The evaluation has not been run. Its thresholds are set.")
     if waiting:
         out += ["## Open items", "\n".join(f"- {w}" for w in waiting)]
 
@@ -181,6 +232,8 @@ def render(record: dict) -> str:
 
     if "impact" in record:
         out += _stage3(record)
+    if "eval_plan" in record:
+        out += _stage4(record)
     for title, section in LATER.items():
         if section not in record:
             out += [f"## {title}", "Not run yet."]

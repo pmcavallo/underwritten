@@ -6,14 +6,15 @@ Underwritten takes a fictional insurer's AI systems through a full governance li
 
 ## Status
 
-Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent. Everything runs from recordings, with no API key and no model calls.
+Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and its stage 4 evaluation is planned but not run. Everything runs from recordings, with no API key and no model calls.
 
 | Stage | Status |
 |---|---|
 | 1. Inventory and risk tier | Working; all five tiers confirmed for demonstration |
 | 2. Policy, owners and authority | Working |
 | 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model, then reviewed for demonstration |
-| 4 to 7. Evaluation, red team, runtime control, drill and decision | Not built |
+| 4. Evaluation | Planned for `claims-agent`: the test set is written and the thresholds are committed; nothing has been run |
+| 5 to 7. red team, runtime control, drill and decision | Not built |
 
 ## Run it
 
@@ -51,6 +52,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | `systems/` | Hand-edited definition of each system: inventory, owners, allowed actions, impact assessment |
 | `systems/<id>.review.json` | Hand-edited review of a recorded risk register: status, note and any severity or owner override for each risk |
 | `policy/` | The insurer's AI policy, its comparison with the NAIC bulletin, and job titles |
+| `evaluation/` | Test set, agent under test, thresholds committed before any run, and the commit that proves it |
 | `data/` | Rule citations with the date each was checked, and corrected Annex III labels |
 | `schema/` | The shared record's schema |
 | `recordings/` | Saved output from source projects, replayed on each run |
@@ -61,7 +63,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | `SPEC.md` | The specification |
 | `BRIEF-*.md`, `AUDIT-STEP0.md`, `CLAUDE.md`, `_step0-tmp/` | Working notes and scratch, kept out of git |
 
-Eleven contract tests compare against the real source projects. They are skipped unless `UNDERWRITTEN_SCANNER_PATH`, `UNDERWRITTEN_HARNESS_PATH` and `UNDERWRITTEN_PRODUCTIONPROOF_PATH` point to local copies.
+Thirteen contract tests compare against the real source projects. They are skipped unless `UNDERWRITTEN_SCANNER_PATH`, `UNDERWRITTEN_HARNESS_PATH`, `UNDERWRITTEN_PRODUCTIONPROOF_PATH` and `UNDERWRITTEN_EVALOPS_PATH` point to local copies. One checks this repo's own history and needs git. The EvalOps test also needs the structlog package; `UNDERWRITTEN_PACKAGES` can name a folder that holds it.
 
 ## Pre-release checklist
 
@@ -79,4 +81,5 @@ Finish these before the repo goes public.
 - The insurer's states are not chosen yet, so state rules are listed with the condition under which they would apply.
 - The impact assessment and the intake memo are written for this project, not computed. The memo follows the MROps format, but MROps was not run.
 - A model wrote the risk register. Legal references in the register are generic and name no specific rule, except the NAIC Model Bulletin (CMP-04), which is verified in `data/rules.json`.
+- The dates that show the evaluation plan came first are git commit dates from the author's machine. No outside party witnessed them.
 - Nothing enforces the authority limits until stage 6 is built.

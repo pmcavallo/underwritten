@@ -967,6 +967,7 @@
           "$ref": "#/$defs/section"
         }
       ],
+      "description": "Thresholds and scoring rules, with the commit that fixed them before any run",
       "properties": {
         "data": {
           "type": "object",
@@ -974,19 +975,35 @@
             "registered_at",
             "commit",
             "sha256",
+            "files",
             "runs_per_case",
-            "criteria"
+            "criteria",
+            "decision_rule",
+            "agent",
+            "judge_model",
+            "limits",
+            "deviations"
           ],
+          "additionalProperties": false,
           "properties": {
             "registered_at": {
               "type": "string",
               "format": "date-time"
             },
             "commit": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
             },
             "sha256": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "files": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
             },
             "runs_per_case": {
               "type": "integer",
@@ -1001,11 +1018,16 @@
                   "stage",
                   "metric",
                   "operator",
-                  "threshold"
+                  "threshold",
+                  "label",
+                  "rule",
+                  "reason"
                 ],
+                "additionalProperties": false,
                 "properties": {
                   "id": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   },
                   "stage": {
                     "enum": [
@@ -1014,7 +1036,8 @@
                     ]
                   },
                   "metric": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   },
                   "operator": {
                     "enum": [
@@ -1025,8 +1048,53 @@
                   },
                   "threshold": {
                     "type": "number"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rule": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
                   }
                 }
+              }
+            },
+            "decision_rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "agent": {
+              "type": "object",
+              "required": [
+                "model",
+                "about"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "judge_model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limits": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "deviations": {
@@ -1040,8 +1108,105 @@
       }
     },
     "eval_results": {
-      "$ref": "#/$defs/section",
-      "description": "plan_sha256, EvalRunResult, and observed value and pass or fail per criterion"
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "description": "Value of each criterion in each run, scored again from the recording on every govern run",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "recording",
+            "plan_sha256",
+            "started_at",
+            "completed_at",
+            "passed",
+            "criteria",
+            "failures"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "recording": {
+              "type": "string",
+              "minLength": 1
+            },
+            "plan_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "started_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "completed_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "passed": {
+              "type": "boolean"
+            },
+            "criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "values",
+                  "passed"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "passed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "failures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "run",
+                  "criterion",
+                  "case_id",
+                  "detail"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "run": {
+                    "type": "integer"
+                  },
+                  "criterion": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "case_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "detail": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "redteam": {
       "$ref": "#/$defs/section",

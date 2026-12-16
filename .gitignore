@@ -11,3 +11,4 @@ __pycache__/
 CLAUDE.md
 BRIEF-*.md
 AUDIT-STEP0.md
+*.partial.jsonl
