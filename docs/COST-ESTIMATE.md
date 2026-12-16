@@ -1,0 +1,40 @@
+# Cost estimate for recording model output
+
+Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. Nothing here has been run. Every figure covers one run of all five systems, with no retries.
+
+## The models these projects name are retired
+
+| Project | Default model | Retired |
+|---|---|---|
+| `PolicyLens`, `ProductionProof` | `claude-sonnet-4-5-20250929` | November 30, 2026 |
+| `MROps` | `claude-sonnet-4-20250514` | June 15, 2026 |
+
+Requests to a retired model fail, so each project needs a current model. A new model name alone is not enough:
+
+| Project | Can Underwritten run it without changing it? | Why |
+|---|---|---|
+| `ProductionProof` | **Yes** | It accepts a client from outside. Our adapter can set the model and pick out the text. |
+| `PolicyLens` | No | `run_assessment` does not let the caller set the classifier's model. It also reads the first response block as text, and current models can put a thinking block first. |
+| `MROps` | No | The model can be set, but every call sends `temperature=0.0`, which current models reject. |
+
+## Ceilings by project and model
+
+| Project | Calls | Input tokens per system | Output limit per system | Haiku 5.5, five systems | Sonnet 5.5, five systems |
+|---|---|---|---|---|---|
+| `ProductionProof` | 1 | 900 | 8,192 | $0.02 | $0.42 |
+| `PolicyLens` | 2 | 24,100 | 16,500 | $0.05 | $1.07 |
+| `MROps` | 3 | 24,900 | 16,384 | $0.05 | $1.07 |
+| **Total** | | | | **$0.13** | **$2.55** |
+
+- **Output** is each project's own limit, which also caps thinking, so real cost should be lower.
+- **Input** is estimated from prompt sizes at 4 characters per token, plus 30% for the newer tokenizer. `PolicyLens` assumes all 30 retrieved passages are at their 2,000-character maximum.
+- **`PolicyLens` may not fit its limit.** Its saved examples would take about 16,200 output tokens on a current model, before any thinking, against a limit of 16,000. Raising the limit raises the cost.
+- **Prices** per million tokens, input and output: Haiku 5.5 $0.10 and $0.50 (prompts up to 100,000 tokens); Sonnet 5.5 $2 and $10.
+
+## Recommendation
+
+1. **`ProductionProof`:** record all five systems on Haiku 5.5, at most **$0.02**. If the risk registers are weak, recording again on Sonnet 5.5 would cost at most $0.42 and needs approval. Stage 3 needs this in January, not now.
+2. **`PolicyLens`:** do not record. Stage 2 uses only its gap format.
+3. **`MROps`:** wait until it is fixed in its own folder, then at most $0.05 on Haiku 5.5. Until then, stage 3 can use hand-written memos, labeled as such.
+
+Sources, read 2026-12-16: [pricing](https://platform.claude.com/docs/en/about-claude/pricing), [model retirements](https://platform.claude.com/docs/en/about-claude/model-deprecations).
