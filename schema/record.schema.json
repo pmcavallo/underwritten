@@ -999,6 +999,14 @@
         }
       }
     },
+    "risk_register_v3": {
+      "$ref": "#/properties/risk_register",
+      "description": "Version 3's own register. Version 1's stays in risk_register."
+    },
+    "risk_review_v3": {
+      "$ref": "#/properties/risk_review",
+      "description": "The review of version 3's register. Absent until a person has reviewed it."
+    },
     "eval_plan": {
       "allOf": [
         {

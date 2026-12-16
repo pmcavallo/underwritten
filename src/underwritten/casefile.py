@@ -39,15 +39,17 @@ def _stage3_open_items(record: dict) -> list[str]:
         items.append("The risk register has not been recorded yet.")
     elif "risk_review" not in record:
         items.append("A person needs to review the risk register, which a model wrote.")
+    if "risk_register_v3" in record and "risk_review_v3" not in record:
+        items.append("A person needs to review version 3's risk register, which a model wrote. Version 1's review does not carry over.")
     return items
 
 
-def _risk_review(record: dict) -> list[str]:
+def _risk_review(record: dict, suffix: str = "") -> list[str]:
     """Recorded and reviewed values side by side. Bold marks a value the review changed."""
-    if "risk_review" not in record:
+    if f"risk_review{suffix}" not in record:
         return []
-    review, rows, changed = record["risk_review"]["data"], [], []
-    for risk in record["risk_register"]["data"]["risks"]:
+    review, rows, changed = record[f"risk_review{suffix}"]["data"], [], []
+    for risk in record[f"risk_register{suffix}"]["data"]["risks"]:
         entry, cells = review["risks"][risk["id"]], [risk["id"]]
         for field in ("severity", "owner", "status"):
             new = entry.get(field, risk[field])
@@ -61,7 +63,7 @@ def _risk_review(record: dict) -> list[str]:
             note += f" Entry: [{entry['rule']}](../data/rules.json). Source: [{rule['title']}]({rule['source_url']}), {rule['section']}, checked {rule['verified_on']}."
         rows.append([*cells, note])
     return [
-        "### Risk review",
+        "### Risk review" + (" for version 3" if suffix else ""),
         f"Reviewed by the {review['reviewed_by']} on {review['reviewed_on']}. The {review['accountable']} is accountable. The review changed {len(changed)} of {len(rows)} risks"
         + (f": {', '.join(changed)}" if changed else "") + ". Changed values are in bold. The register above keeps the recorded values.",
         f"*{review['note']}.*",
@@ -97,19 +99,28 @@ def _stage3(record: dict) -> list[str]:
                [[g["severity"], g["requirement"], g["status"].capitalize(), g["finding"]] for g in memo["documentation_gaps"]]),
         "**Required actions**",
         "\n".join(f"{n}. {a}" for n, a in enumerate(memo["required_actions"], 1)),
-        "### Risk register",
+        "### Risk register" + (" for version 1" if "risk_register_v3" in record else ""),
     ]
     if "risk_register" not in record:
         return out + ["Not recorded yet."]
-    register = record["risk_register"]["data"]
-    review = record.get("risk_review", {}).get("data", {})
+    out += _risk_register(record, "")
+    if "risk_register_v3" in record:
+        out += ["### Risk register for version 3",
+                "Recorded again after version 3 took version 1's place in the inventory. Version 1's register and its review above stay on record. The impact assessment and the intake memo have not been written again.",
+                *_risk_register(record, "_v3")]
+    return out
+
+
+def _risk_register(record: dict, suffix: str) -> list[str]:
+    register = record[f"risk_register{suffix}"]["data"]
+    review = record.get(f"risk_review{suffix}", {}).get("data", {})
     legal = review.get("legal_references", "The laws and rules they mention have not been checked.")
-    return out + [
+    return [
         f"*A language model wrote these risks through ProductionProof. {'The review is below' if review else 'No person has reviewed them'}. {legal} This project added the owners, by category, and marked every risk open. Full output: `{register['recording']}`.*",
         _table(["ID", "Severity", "Likelihood", "Category", "Risk", "Impact", "Mitigation", "Owner", "Status"],
                [[r["id"], r["severity"], r["likelihood"], r["category"].capitalize(), r["description"], r["impact"], r["mitigation"], r["owner"], r["status"].capitalize()]
                 for r in register["risks"]]),
-        *_risk_review(record),
+        *_risk_review(record, suffix),
     ]
 
 

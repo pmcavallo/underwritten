@@ -5,7 +5,10 @@ local copy of ProductionProof and makes one paid model call:
 
     python -m underwritten.adapters.productionproof PATH_TO_PRODUCTIONPROOF SYSTEM_ID
 
-That prints the cost estimate and stops. Add --approve to make the call.
+That prints the cost estimate and stops. Add --approve and --limit DOLLARS to
+make the call; it is refused if it could cost more than the limit. A system
+whose inventory has moved to a later version has one recording for each:
+--version 3 records the entry now in the inventory.
 It needs the anthropic package. The key comes from the environment, or from a
 file named with --env-file (which also needs python-dotenv).
 """
@@ -23,7 +26,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import ROOT, SYSTEM_IDS, GovernanceError
+from .. import ROOT, SYSTEM_IDS, VERSION_3, GovernanceError
 from ..record import intake, read_json, write_text
 
 ENGINE = "ProductionProof"
@@ -70,6 +73,8 @@ print(json.dumps({"text": text, "usage": usage, **seen}))
 def project_text(definition: dict) -> str:
     """The description ProductionProof assesses, built only from the system's definition."""
     system, inventory = definition["system"], definition["inventory"]
+    state = definition.get("state_at_assessment", {
+        "limits": "Nothing enforces these limits yet.", "testing": "No evaluation, attack testing, monitoring or switch-off drill has been done."})
 
     def actions(allowed: bool, human_approval: bool = False) -> str:
         return "; ".join(s["action"] for s in definition["slices"]
@@ -84,8 +89,8 @@ def project_text(definition: dict) -> str:
         f"Third parties: {inventory['third_party']}.",
         f"Actions it may take without a person's approval: {actions(True)}.",
         f"Actions a person must approve first: {actions(True, human_approval=True)}.",
-        f"Actions not allowed: {actions(False)}. Nothing enforces these limits yet.",
-        f"Life cycle stage: {inventory['lifecycle_stage']}. No evaluation, attack testing, monitoring or switch-off drill has been done.",
+        f"Actions not allowed: {actions(False)}. {state['limits']}",
+        f"Life cycle stage: {inventory['lifecycle_stage']}. {state['testing']}",
     ])
 
 
@@ -174,20 +179,32 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Record one ProductionProof risk register. Prints the cost and stops unless --approve is given.")
     parser.add_argument("source", type=Path)
     parser.add_argument("system", choices=SYSTEM_IDS)
+    parser.add_argument("--version", type=int, choices=(1, 3), default=1, help="which version of the system's entry to assess")
     parser.add_argument("--approve", action="store_true", help="make the paid call")
+    parser.add_argument("--limit", type=float, default=0, help="hard stop in dollars; required with --approve")
     parser.add_argument("--env-file", default="", help="file that holds ANTHROPIC_API_KEY")
     args = parser.parse_args(argv)
-    text = project_text(intake(read_json(ROOT / "systems" / f"{args.system}.json")))
+    if args.version == 3 and args.system not in VERSION_3:
+        parser.error(f"{args.system} has no version 3.")
+    definition = read_json(ROOT / "systems" / f"{args.system}.json")
+    text = project_text(definition if args.version == 3 else intake(definition))
+    name = VERSION_3[args.system] if args.version == 3 else args.system
     tokens, most = ceiling(text)
-    print(f"{ENGINE} for {args.system}: 1 call to {MODEL}, no retries.\n"
+    print(f"{ENGINE} for {name}: 1 call to {MODEL}, no retries.\n"
           f"Input: at most {tokens:,} tokens at ${INPUT_PRICE:.2f} per million.\n"
           f"Output: at most {MAX_OUTPUT:,} tokens at ${OUTPUT_PRICE:.2f} per million.\n"
-          f"Cost: at most ${most:.4f}.")
+          f"Cost: at most ${most:.6f}.")
     if not args.approve:
-        print("No call made. Add --approve to make it.")
+        print("No call made. Add --approve and --limit to make it.")
         return 0
+    if most > args.limit:
+        print(f"No call made. It could cost ${most:.6f}, more than the limit of ${args.limit:.6f}.", file=sys.stderr)
+        return 1
+    if (RECORDINGS / f"{name}.json").exists():
+        print(f"No call made. {name} is already recorded, and a recording is never replaced.", file=sys.stderr)
+        return 1
     try:
-        saved = record(args.source, args.system, text, str(Path(args.env_file).resolve()) if args.env_file else "")
+        saved = record(args.source, name, text, str(Path(args.env_file).resolve()) if args.env_file else "")
         print(f"Recorded. Cost ${saved['cost_usd']:.4f}. Stop reason: {saved['stop_reason']}.")
         print(f"{len(parse_risks(saved['output']))} risks read.")
     except GovernanceError as error:

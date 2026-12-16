@@ -299,6 +299,10 @@
       "how_to_undo": "Switch it off again."
     }
   ],
+  "state_at_assessment": {
+    "limits": "These limits are enforced and logged on a simulated claims desk.",
+    "testing": "Version 3 failed its evaluation, mainly on notes not faithful to the notice, and its red team. No monitoring or switch-off drill has been done."
+  },
   "tier_confirmation": {
     "tier": "high",
     "confirmed_by": "Compliance Officer",

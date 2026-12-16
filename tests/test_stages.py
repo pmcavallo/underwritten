@@ -346,3 +346,36 @@ def test_committed_outputs_match_the_code(tmp_path):
         assert govern(system_id, tmp_path) == saved
         for name in (f"scopes/{system_id}.toml", f"casefiles/{system_id}.md"):
             assert (tmp_path / name).read_text(encoding="utf-8") == (ROOT / name).read_text(encoding="utf-8")
+
+
+def test_a_paid_call_needs_room_under_the_hard_stop_and_replaces_nothing(monkeypatch, recordings, capsys):
+    calls = []
+    monkeypatch.setattr(productionproof, "record", lambda source, name, *rest: calls.append(name) or {"cost_usd": 0, "usage": {}, "stop_reason": "end_turn", "output": REGISTER})
+    run = ["no-such-folder", "claims-agent", "--version", "3", "--approve"]
+    assert productionproof.main(run) == 1 and productionproof.main([*run, "--limit", "0.004"]) == 1 and not calls
+    assert "more than the limit" in capsys.readouterr().err
+    (recordings / "claims-agent-v3.json").write_text("{}", encoding="utf-8")
+    assert productionproof.main([*run, "--limit", "0.0045"]) == 1 and not calls
+    (recordings / "claims-agent-v3.json").unlink()
+    productionproof.main([*run, "--limit", "0.0045"])
+    assert calls == ["claims-agent-v3"]
+
+
+def test_version_3_has_its_own_register_and_version_1s_review_does_not_carry_over(recordings):
+    first, current = definition("claims-agent.v1"), definition()
+    (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(first)), encoding="utf-8")
+    (recordings / "claims-agent-v3.json").write_text(json.dumps(made_up_recording(current)), encoding="utf-8")
+    waiting = {"status": "unreviewed", "recording_sha256": productionproof.fingerprint(REGISTER)}
+    record = run_stages(current, made_up_review())
+    before = record["risk_register"], record["risk_review"]
+    for review in (None, waiting):
+        stage3.run(record, current, made_up_review(), review)
+        validate(record)
+        assert "risk_review_v3" not in record and record["risk_register_v3"]["status"] == "awaiting_confirmation"
+        assert "needs to review version 3's risk register" in casefile.render(record)
+    stage3.run(record, current, made_up_review(), made_up_review())
+    validate(record)
+    assert record["risk_register_v3"]["status"] == "complete" and "### Risk review for version 3" in casefile.render(record)
+    assert (record["risk_register"], record["risk_review"]) == before
+    with pytest.raises(GovernanceError, match="another recording"):
+        stage3.run(record, current, made_up_review(), {**waiting, "recording_sha256": "0" * 64})

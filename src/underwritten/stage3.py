@@ -1,8 +1,12 @@
-"""Stage 3: impact assessment, intake memo, risk register and its review."""
+"""Stage 3: impact assessment, intake memo, risk register and its review.
+
+A later version of a system gets its own register and its own review. The
+first version's stay as they were, and its review does not carry over.
+"""
 
 from __future__ import annotations
 
-from . import ROOT, GovernanceError, __version__
+from . import ROOT, VERSION_3, GovernanceError, __version__
 from .adapters import productionproof
 from .record import intake, put, read_json
 from .stage1 import check_confirmation
@@ -68,9 +72,9 @@ def cited_rules(review: dict) -> dict:
     return {key: rules[key] for key in cited.values()}
 
 
-def run(record: dict, definition: dict, review: dict | None = None) -> None:
+def run(record: dict, definition: dict, review: dict | None = None, review_v3: dict | None = None) -> None:
     """Skips systems whose impact assessment has not been written yet."""
-    moved, definition = "intake" in definition, intake(definition)
+    current, moved, definition = definition, "intake" in definition, intake(definition)
     if "impact" not in definition:
         return
     check_memo(definition["intake_memo"])
@@ -78,18 +82,29 @@ def run(record: dict, definition: dict, review: dict | None = None) -> None:
     put(record, "impact", {**definition["impact"], "intake_memo": definition["intake_memo"], **described},
         status="complete", engine="underwritten", engine_version=__version__, mode="authored")
     system_id = definition["system"]["id"]
-    recording = productionproof.replay(system_id, productionproof.project_text(definition))
+    _register(record, definition, system_id, "", review)
+    if moved and system_id in VERSION_3:
+        _register(record, current, VERSION_3[system_id], "_v3", review_v3)
+
+
+def _register(record: dict, definition: dict, name: str, suffix: str, review: dict | None) -> None:
+    """The register recorded under this name and its review, as risk_register and risk_review plus the suffix."""
+    recording = productionproof.replay(name, productionproof.project_text(definition))
     if recording is None:
         if review:
-            raise GovernanceError(f"systems/{system_id}.review.json reviews a risk register that has not been recorded.")
+            raise GovernanceError(f"systems/{name}.review.json reviews a risk register that has not been recorded.")
         return
-    register = build_register(recording, system_id, definition["assignments"])
+    register = build_register(recording, name, definition["assignments"])
+    if review and review.get("status") == "unreviewed":
+        if review["recording_sha256"] != productionproof.fingerprint(recording["output"]):
+            raise GovernanceError(f"systems/{name}.review.json was made for another recording.")
+        review = None
     if review:
         check_review(review, register, recording, definition["assignments"])
-    put(record, "risk_register", register, status="complete" if review else "awaiting_confirmation",
+    put(record, f"risk_register{suffix}", register, status="complete" if review else "awaiting_confirmation",
         engine=recording["engine"], engine_version=recording["engine_version"],
         mode="replay", recorded_at=recording["recorded_at"], model=recording["model"], cost_usd=recording["cost_usd"])
     if review:
-        put(record, "risk_review", {**review, "citations": cited_rules(review)}, status="complete", engine="underwritten", engine_version=__version__, mode="human")
+        put(record, f"risk_review{suffix}", {**review, "citations": cited_rules(review)}, status="complete", engine="underwritten", engine_version=__version__, mode="human")
     else:
-        record.pop("risk_review", None)
+        record.pop(f"risk_review{suffix}", None)
