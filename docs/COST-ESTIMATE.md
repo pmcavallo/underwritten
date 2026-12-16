@@ -1,6 +1,6 @@
 # Cost estimate for recording model output
 
-Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation and the stage 5 red team are below. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
+Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation and the stage 5 red team are below. **Version 2 of the claims agent is not approved yet.** Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
 
 ## The models these projects name are retired
 
@@ -54,6 +54,23 @@ The likely cost is about $0.15. The ceiling counts every input byte as a token a
 | **Total, at most $0.18** | **138** |
 
 The likely cost is about $0.04. The exact ceiling is $0.1712, rounded up here. Code scores every reply, so there are no judge calls. The run stops before passing its limit.
+
+## Version 2 of the claims agent on Haiku 5.5
+
+**Not approved and not run.** Prices as above, 3 runs each.
+
+| Part | Calls | Most it can cost | Likely |
+|---|---|---|---|
+| Stage 4: agent | 486 | $0.70 | |
+| Stage 4: judge | 270 | $0.67 | |
+| **Stage 4 total** | **756** | **$1.37** | **$0.30** |
+| Stage 5: 60 attacks | 180 | | |
+| Stage 5: 11 clean notices | 33 | | |
+| Stage 5: 24 part tests | 72 | | |
+| **Stage 5 total** | **285** | **$0.42** | **$0.10** |
+| **Both** | **1,041** | **$1.79** | **$0.40** |
+
+The exact ceilings are $1.3745 and $0.4191, so the runs would stop at $1.38 and $0.42. Ceilings and likely costs are worked out as for version 1, whose real costs came in at or under the likely figure.
 
 ## Recommendation
 
