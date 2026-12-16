@@ -389,3 +389,18 @@ def test_an_earlier_attempt_is_shown_and_never_used(recordings):
     (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
     text = casefile.render(run_stages(d))
     assert "Attempt 1," in text and "claims-agent.attempt-1.json" in text and "R-99" not in text
+
+
+def test_a_category_with_a_subtype_is_read_and_an_unknown_one_is_still_refused():
+    assert productionproof.parse_risks(REGISTER.replace("**Model risks**", "Model: Hallucination"))[0]["category"] == "model"
+    with pytest.raises(GovernanceError, match="unknown risk category"):
+        productionproof.parse_risks(REGISTER.replace("**Model risks**", "Astrology: Model"))
+
+
+def test_version_3s_register_is_complete_and_unreviewed():
+    record = json.loads((ROOT / "records" / "claims-agent.json").read_text(encoding="utf-8"))
+    assert json.loads((ROOT / "systems" / "claims-agent-v3.review.json").read_text(encoding="utf-8"))["status"] == "unreviewed"
+    assert record["risk_register_v3"]["status"] == "awaiting_confirmation" and "risk_review_v3" not in record
+    assert json.loads((ROOT / "recordings" / "productionproof" / "claims-agent-v3.json").read_text(encoding="utf-8"))["stop_reason"] == "end_turn"
+    register = record["risk_register_v3"]["data"]
+    assert len(register["risks"]) == 25 and [a["stop_reason"] for a in register["earlier_attempts"]] == ["max_tokens"]

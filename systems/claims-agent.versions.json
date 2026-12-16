@@ -1,5 +1,5 @@
 {
-  "about": "The inventory entry, the authority table and the scope file describe version 3. The impact assessment, the intake memo and the first risk register were written for version 1, whose entry is kept in systems/claims-agent.v1.json.",
+  "about": "The inventory entry, the authority table and the scope file describe version 3. So does the second risk register in stage 3, which no one has reviewed yet. The impact assessment, the intake memo and the first risk register were written for version 1, whose entry is kept in systems/claims-agent.v1.json.",
   "versions": [
     {
       "version": 1,

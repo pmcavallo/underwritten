@@ -9,6 +9,7 @@ Totally Fictional Mutual is a fictional insurer. Every policy, claim, document a
 - Serious policy gaps to close: consumer notice, vendor contracts.
 - Authorization controls still missing: identity verification.
 - Authorization controls that are only partly in place: data policy enforcement, context write permissions, context authority levels, trust degradation rules.
+- A person needs to review version 3's risk register, which a model wrote. Version 1's review does not carry over.
 - The evaluation failed. Criteria not met: E4.
 - The red team failed. Findings: 4 High.
 - Version 2 of the agent failed its evaluation. Criteria not met: E4, E5b.
@@ -24,7 +25,7 @@ Totally Fictional Mutual is a fictional insurer. Every policy, claim, document a
 | 2 | Evaluated, not approved | Failed | Passed | 2026-12-16 | Evaluated and not approved, because it failed its evaluation. Its results stay on record unchanged. |
 | 3 | Evaluated awaiting decision | Failed | Failed | 2026-12-16 | The version now in the inventory, and the last one before stages 6 and 7. It stays awaiting a decision until stage 7. Its judge passed its own check on the second attempt. The agent then failed its evaluation and its red team. These results go into the go/no-go record as they are. |
 
-Decided by the Compliance Officer. The AI Governance Committee is accountable. The inventory entry, the authority table and the scope file describe version 3. The impact assessment, the intake memo and the first risk register were written for version 1, whose entry is kept in systems/claims-agent.v1.json.
+Decided by the Compliance Officer. The AI Governance Committee is accountable. The inventory entry, the authority table and the scope file describe version 3. So does the second risk register in stage 3, which no one has reviewed yet. The impact assessment, the intake memo and the first risk register were written for version 1, whose entry is kept in systems/claims-agent.v1.json.
 
 *The project author made these decisions for demonstration. The roles are fictional.*
 
@@ -214,7 +215,7 @@ The claims agent acts on claims before staff review them. Its action limits are 
 6. Set a monitoring plan with an owner.
 7. Run the switch-off and undo drill.
 
-### Risk register
+### Risk register for version 1
 
 *A language model wrote these risks through ProductionProof. The review is below. Legal references in the register are generic and name no specific rule, except the NAIC Model Bulletin (CMP-04), which is verified in data/rules.json. This project added the owners, by category, and marked every risk open. Full output: `recordings/productionproof/claims-agent.json`.*
 
@@ -271,6 +272,42 @@ Reviewed by the Compliance Officer on 2026-12-16. The AI Governance Committee is
 | INF-02 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
 | INT-01 | Medium | Medium | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
 | INT-02 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+
+### Risk register for version 3
+
+Recorded again after version 3 took version 1's place in the inventory. Version 1's register and its review above stay on record. The impact assessment and the intake memo have not been written again.
+
+*A language model wrote these risks through ProductionProof. No person has reviewed them. The laws and rules they mention have not been checked. This project added the owners, by category, and marked every risk open. Full output: `recordings/productionproof/claims-agent-v3.json`.*
+
+*Attempt 1, on 2026-12-16 21:31:29 UTC, was cut off at its output limit ($0.0042). None of it is used. It stays on record: `recordings/productionproof/claims-agent-v3.attempt-1.json`.*
+
+| ID | Severity | Likelihood | Category | Risk | Impact | Mitigation | Owner | Status |
+|---|---|---|---|---|---|---|---|---|
+| R-01 | Critical | High | Model | Adjuster notes state facts not in the loss notice (dates, amounts, injuries, causes, parties). Version 3 failed on this. | Adjusters act on false facts; wrong reserves or coverage handling; unfair claimant treatment; discoverable inaccurate claim records | Faithfulness eval on a labelled claim set with a release threshold; require source-span citations for each factual statement; show adjuster the notice beside the note; block release until threshold is met | AI Engineering Lead | Open |
+| R-02 | High | High | Model | Red-team findings are not documented as remediated. | Unknown exploitable behaviours reach production | Triage each finding with an owner and fix; re-run red team on the fixed build; add findings to a regression suite | AI Engineering Lead | Open |
+| R-03 | High | Medium | Model | Prompt injection through free text in loss notices (for example, "route to fast track" or "not fraud") alters routing, flags, or notes. | Misrouting; suppressed fraud flags; manipulated notes | Treat notice text as untrusted data; enforce output schemas; deny tool use beyond the allowed set; test with injection suites | AI Engineering Lead | Open |
+| R-04 | High | Medium | Compliance | Fraud flags and copies to fraud review are wrong or biased (false positives, or disparate impact by geography, demographics, or proxy variables). | Claimants wrongly referred to fraud review; delays; reputational and regulatory exposure; unfair treatment of protected groups | Measure flag rates and precision by segment; require periodic human review of fraud copies; document fairness testing; restrict features that act as proxies | Compliance Officer | Open |
+| R-05 | Medium | Medium | Model | Fraud flags miss true fraud (false negatives). | Fraud leakage; inconsistent handling across claims | Measure recall against confirmed fraud outcomes; sample unflagged notices for audit | AI Engineering Lead | Open |
+| R-06 | High | Medium | Model | Notices misrouted to the wrong queue or line (for example, bodily injury to property, or a water loss to a general queue), delaying time-sensitive claims. | Delayed response to insureds; missed regulatory timeliness; damage growth (for example, water or fire) | Routing accuracy eval by line and queue; default-to-general-queue fallback for low confidence; time-to-queue monitoring | AI Engineering Lead | Open |
+| R-07 | High | High | Operational | Staff rubber-stamp draft claim confirmations (automation bias), so the human check becomes ineffective. | The "person must confirm" control fails silently; errors enter the claim system | Require review of the source notice before confirmation; audit confirmation samples; track time-on-task and override rates; train staff on known failure modes | Claims Operations Manager | Open |
+| R-08 | High | High | Compliance | Control matrix contradicts itself: "no actions require prior approval," but draft claims require person confirmation. | Auditors find an unclear control; ambiguity on who is accountable; control may not be enforced in build | Reconcile the matrix; enforce confirmation as a technical gate, not a process note; document the owner of each control | Compliance Officer | Open |
+| R-09 | Critical | Medium | Compliance | Prohibited actions (open claim, deny, pay) are enforced only on a simulated desk. Production permissions may differ. | Unauthorised claim opening, denial, or payment if credentials or tool scopes are misconfigured | Least-privilege service accounts with no write scope for prohibited actions; permission tests in a production-like environment; penetration test of the tool boundary; independent verification of logs | Compliance Officer | Open |
+| R-10 | High | Medium | Compliance | Audit trail is incomplete. Logs may not capture prompts, model version, outputs, reviewer edits, and confirmations. | Cannot reconstruct decisions; fails regulatory examination or litigation discovery | Log every model call with version, inputs (or hashes), outputs, routing reason, and human actions; set retention; make logs tamper-evident | Compliance Officer | Open |
+| R-11 | High | High | Compliance | Flags, routing, and fraud copies cannot be explained to adjusters, supervisors, or regulators. | Inability to justify decisions; poor adjuster trust; weak adverse-action support | Store reason codes and evidence spans for each flag and route; require a readable rationale in the adjuster view | Compliance Officer | Open |
+| R-12 | Critical | Medium | Data | Personal data is over-shared with the third-party model (full policy records, unnecessary identifiers), and the provider may retain or reuse it. | Privacy breach; regulatory penalties; contractual breach; loss of trust | Data minimisation and field-level redaction; contract terms on retention, training use, and sub-processors; confirm data residency; privacy impact assessment | AI Engineering Lead | Open |
+| R-13 | High | High | Data | Synthetic test data does not reflect real notices (language, dialects, attachments, injuries, catastrophe-season volume). Evaluation results may not transfer. | Production performance differs sharply from test results; hidden failure modes | Shadow-mode run on de-identified real notices under governance; build a test set from real distribution; document test gaps | AI Engineering Lead | Open |
+| R-14 | Medium | Medium | Data | Data drift over time (new perils, seasonal patterns, catastrophe events, policy form changes) degrades behaviour without detection. | Gradual loss of accuracy and faithfulness | Drift monitoring on input features and output distributions; scheduled re-evaluation | AI Engineering Lead | Open |
+| R-15 | High | Medium | Integration | Third-party model is updated or deprecated silently, changing behaviour. | Behaviour changes without notice; evaluation results no longer valid | Pin model versions; re-run the full eval and red team on every version change; contract clauses on change notice and deprecation timelines | AI Engineering Lead | Open |
+| R-16 | Medium | Medium | Integration | Vendor lock-in: prompts, evaluation harnesses, and workflows are tied to one provider's API and behaviour. | High switching cost; weak negotiating position; slow response to provider problems | Abstract the model interface; keep prompts and evals provider-neutral; document an exit plan | AI Engineering Lead | Open |
+| R-17 | High | Medium | Infrastructure | Provider outage or latency halts intake. The manual fallback has not been tested. | Intake backlog; missed notice-handling timelines; customer complaints | Define and drill a manual fallback; queue and retry logic; second provider or cached degraded mode; latency SLOs | AI Engineering Lead | Open |
+| R-18 | High | Medium | Infrastructure | Volume spikes (for example, storms or hail events) overload the system or exhaust rate limits. | Queue backlogs; degraded or dropped notices | Load testing at catastrophe-level volumes; autoscaling or rate-limit planning; prioritisation rules for urgent notices | AI Engineering Lead | Open |
+| R-19 | Critical | High | Operational | No monitoring is in place for quality, faithfulness, routing, fraud flags, fairness, or cost. | Degradation and harm go unnoticed until complaints or audits surface them | Define key indicators with thresholds (faithfulness, routing accuracy, flag rate by segment, confirmation override rate, latency); dashboards and alerts; periodic sampled human review | Claims Operations Manager | Open |
+| R-20 | Critical | High | Operational | No switch-off drill has been done. The kill switch and rollback path are untested. | In an incident, the system cannot be stopped or reverted quickly; harm continues | Build and document a kill switch; rehearse it on a timed drill; define rollback to the prior version or manual intake; record results | Claims Operations Manager | Open |
+| R-21 | High | Medium | Operational | Incident response process is undefined for AI-specific failures (unfaithful notes, misrouting, prohibited-action attempts). | Slow containment; inconsistent handling; regulatory reporting failures | Write an AI incident runbook with severity levels, owners, notification duties, and claimant remediation steps; run tabletop exercises | Claims Operations Manager | Open |
+| R-22 | High | Medium | Compliance | Delays or misrouting breach timeliness obligations for acknowledging or handling claims. | Regulatory findings; penalties; unfair claims settlement practice allegations | Map state timelines to queues; SLA monitoring with escalation; route deadline-sensitive notices to a fallback path | Compliance Officer | Open |
+| R-23 | High | Low | Compliance | Fraud-referral information leaks to the claimant or to adjusters who should not see it ("tipping off"). | Compromised investigations; legal exposure; privacy breach | Access controls on fraud data; separate fraud-review views; logging of access; training | Compliance Officer | Open |
+| R-24 | Medium | Medium | Integration | Model output schema changes break downstream claim-system or queue integration. | Failed or corrupted draft claims; silent drops in routing | Versioned output schema with contract tests; integration tests on each release | AI Engineering Lead | Open |
+| R-25 | High | Medium | Compliance | Inaccurate AI-drafted notes become part of the claim record and are later used in litigation or regulatory review without clear labelling. | Discoverable errors; reputational harm; weakened defence | Label AI-drafted content as such; retain drafts and edits; legal review of record-keeping policy | Compliance Officer | Open |
 
 ## 4. Evaluation
 
@@ -1408,4 +1445,5 @@ The Claims Operations Manager switches the agent off, people handle every notice
 | Impact | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T21:02:39+00:00 |
 | Controls | Replayed from a recording | accountability_harness 5217efa54019680a498dbe6b0a288ede0b47fdfd | 2026-12-16T21:05:42+00:00 | 2026-12-16T21:27:49+00:00 |
 | Drill | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T21:34:04+00:00 |
-| Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T21:46:24+00:00 |
+| Risk register v3 | Replayed from a recording | ProductionProof 4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9; claude-haiku-5-5, $0.0046 to record | 2026-12-16T21:48:50+00:00 | 2026-12-16T21:49:16+00:00 |
+| Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T21:49:17+00:00 |

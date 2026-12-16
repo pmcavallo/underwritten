@@ -120,7 +120,7 @@ def parse_risks(markdown: str) -> list[dict]:
         if len(cells) != len(COLUMNS):
             raise GovernanceError(f"A risk register row has {len(cells)} columns, not {len(COLUMNS)}: {line}")
         risk = dict(zip(COLUMNS, cells))
-        category = risk["category"].lower().split()[0] if risk["category"] else ""
+        category = risk["category"].lower().split()[0].rstrip(":") if risk["category"] else ""  # "Model: Accuracy" is "model"
         if category not in CATEGORIES:
             raise GovernanceError(f"{risk['id']}: unknown risk category {risk['category']!r}.")
         risk["category"] = category

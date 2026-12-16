@@ -1,0 +1,6 @@
+{
+  "status": "unreviewed",
+  "about": "Version 3's risk register, written by a model and not reviewed by anyone. Version 1's review, in claims-agent.review.json, does not carry over. To review it, replace this file with one in that file's format that covers each of the 25 risks and keeps the hash below.",
+  "register": "recordings/productionproof/claims-agent-v3.json",
+  "recording_sha256": "6797fb198b58dde783a6de33851ef6fc916507a3afe0ee21162591f6303f4d82"
+}

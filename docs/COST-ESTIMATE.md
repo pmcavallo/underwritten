@@ -90,7 +90,7 @@ The exact ceilings are $1.3745 and $0.4191, so the runs were set to stop at $1.3
 
 ## Version 3's risk register
 
-**Approved and run on 2026-12-16: 1 call to Haiku 5.5, $0.0042.** The ceiling was $0.004475, under a hard stop of $0.0045. The reply reached its output limit and was cut off in its recommendations, so it is refused. It stays on record as the first attempt.
+**Approved and run on 2026-12-16: 2 calls to Haiku 5.5, $0.0088 in all.** The first cost $0.0042. Its ceiling was $0.004475, under a hard stop of $0.0045. The reply reached its output limit and was cut off in its recommendations, so it is refused. It stays on record as the first attempt. The second, with an output limit of 19,000 tokens, cost $0.0046. Its ceiling was $0.009879, under a hard stop of $0.01. It finished.
 
 ## Recommendation
 

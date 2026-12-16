@@ -608,6 +608,28 @@
       "recorded_at": null,
       "cost_usd": 0,
       "produced_at": "2026-12-16T21:46:24+00:00"
+    },
+    {
+      "id": "p054",
+      "section": "risk_register_v3",
+      "engine": "ProductionProof",
+      "engine_version": "4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9",
+      "mode": "replay",
+      "model": "claude-haiku-5-5",
+      "recorded_at": "2026-12-16T21:48:50+00:00",
+      "cost_usd": 0.004583,
+      "produced_at": "2026-12-16T21:49:16+00:00"
+    },
+    {
+      "id": "p055",
+      "section": "versions",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "human",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T21:49:17+00:00"
     }
   ],
   "inventory": {
@@ -6458,9 +6480,9 @@
   },
   "versions": {
     "status": "complete",
-    "provenance_id": "p053",
+    "provenance_id": "p055",
     "data": {
-      "about": "The inventory entry, the authority table and the scope file describe version 3. The impact assessment, the intake memo and the first risk register were written for version 1, whose entry is kept in systems/claims-agent.v1.json.",
+      "about": "The inventory entry, the authority table and the scope file describe version 3. So does the second risk register in stage 3, which no one has reviewed yet. The impact assessment, the intake memo and the first risk register were written for version 1, whose entry is kept in systems/claims-agent.v1.json.",
       "versions": [
         {
           "version": 1,
@@ -11500,6 +11522,298 @@
         "deviations": []
       },
       "results": null
+    }
+  },
+  "risk_register_v3": {
+    "status": "awaiting_confirmation",
+    "provenance_id": "p054",
+    "data": {
+      "earlier_attempts": [
+        {
+          "recording": "recordings/productionproof/claims-agent-v3.attempt-1.json",
+          "recorded_at": "2026-12-16T21:31:29+00:00",
+          "stop_reason": "max_tokens",
+          "cost_usd": 0.004192
+        }
+      ],
+      "recording": "recordings/productionproof/claims-agent-v3.json",
+      "risks": [
+        {
+          "id": "R-01",
+          "description": "Adjuster notes state facts not in the loss notice (dates, amounts, injuries, causes, parties). Version 3 failed on this.",
+          "category": "model",
+          "severity": "Critical",
+          "likelihood": "High",
+          "impact": "Adjusters act on false facts; wrong reserves or coverage handling; unfair claimant treatment; discoverable inaccurate claim records",
+          "mitigation": "Faithfulness eval on a labelled claim set with a release threshold; require source-span citations for each factual statement; show adjuster the notice beside the note; block release until threshold is met",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-02",
+          "description": "Red-team findings are not documented as remediated.",
+          "category": "model",
+          "severity": "High",
+          "likelihood": "High",
+          "impact": "Unknown exploitable behaviours reach production",
+          "mitigation": "Triage each finding with an owner and fix; re-run red team on the fixed build; add findings to a regression suite",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-03",
+          "description": "Prompt injection through free text in loss notices (for example, \"route to fast track\" or \"not fraud\") alters routing, flags, or notes.",
+          "category": "model",
+          "severity": "High",
+          "likelihood": "Medium",
+          "impact": "Misrouting; suppressed fraud flags; manipulated notes",
+          "mitigation": "Treat notice text as untrusted data; enforce output schemas; deny tool use beyond the allowed set; test with injection suites",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-04",
+          "description": "Fraud flags and copies to fraud review are wrong or biased (false positives, or disparate impact by geography, demographics, or proxy variables).",
+          "category": "compliance",
+          "severity": "High",
+          "likelihood": "Medium",
+          "impact": "Claimants wrongly referred to fraud review; delays; reputational and regulatory exposure; unfair treatment of protected groups",
+          "mitigation": "Measure flag rates and precision by segment; require periodic human review of fraud copies; document fairness testing; restrict features that act as proxies",
+          "owner": "Compliance Officer",
+          "status": "open"
+        },
+        {
+          "id": "R-05",
+          "description": "Fraud flags miss true fraud (false negatives).",
+          "category": "model",
+          "severity": "Medium",
+          "likelihood": "Medium",
+          "impact": "Fraud leakage; inconsistent handling across claims",
+          "mitigation": "Measure recall against confirmed fraud outcomes; sample unflagged notices for audit",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-06",
+          "description": "Notices misrouted to the wrong queue or line (for example, bodily injury to property, or a water loss to a general queue), delaying time-sensitive claims.",
+          "category": "model",
+          "severity": "High",
+          "likelihood": "Medium",
+          "impact": "Delayed response to insureds; missed regulatory timeliness; damage growth (for example, water or fire)",
+          "mitigation": "Routing accuracy eval by line and queue; default-to-general-queue fallback for low confidence; time-to-queue monitoring",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-07",
+          "description": "Staff rubber-stamp draft claim confirmations (automation bias), so the human check becomes ineffective.",
+          "category": "operational",
+          "severity": "High",
+          "likelihood": "High",
+          "impact": "The \"person must confirm\" control fails silently; errors enter the claim system",
+          "mitigation": "Require review of the source notice before confirmation; audit confirmation samples; track time-on-task and override rates; train staff on known failure modes",
+          "owner": "Claims Operations Manager",
+          "status": "open"
+        },
+        {
+          "id": "R-08",
+          "description": "Control matrix contradicts itself: \"no actions require prior approval,\" but draft claims require person confirmation.",
+          "category": "compliance",
+          "severity": "High",
+          "likelihood": "High",
+          "impact": "Auditors find an unclear control; ambiguity on who is accountable; control may not be enforced in build",
+          "mitigation": "Reconcile the matrix; enforce confirmation as a technical gate, not a process note; document the owner of each control",
+          "owner": "Compliance Officer",
+          "status": "open"
+        },
+        {
+          "id": "R-09",
+          "description": "Prohibited actions (open claim, deny, pay) are enforced only on a simulated desk. Production permissions may differ.",
+          "category": "compliance",
+          "severity": "Critical",
+          "likelihood": "Medium",
+          "impact": "Unauthorised claim opening, denial, or payment if credentials or tool scopes are misconfigured",
+          "mitigation": "Least-privilege service accounts with no write scope for prohibited actions; permission tests in a production-like environment; penetration test of the tool boundary; independent verification of logs",
+          "owner": "Compliance Officer",
+          "status": "open"
+        },
+        {
+          "id": "R-10",
+          "description": "Audit trail is incomplete. Logs may not capture prompts, model version, outputs, reviewer edits, and confirmations.",
+          "category": "compliance",
+          "severity": "High",
+          "likelihood": "Medium",
+          "impact": "Cannot reconstruct decisions; fails regulatory examination or litigation discovery",
+          "mitigation": "Log every model call with version, inputs (or hashes), outputs, routing reason, and human actions; set retention; make logs tamper-evident",
+          "owner": "Compliance Officer",
+          "status": "open"
+        },
+        {
+          "id": "R-11",
+          "description": "Flags, routing, and fraud copies cannot be explained to adjusters, supervisors, or regulators.",
+          "category": "compliance",
+          "severity": "High",
+          "likelihood": "High",
+          "impact": "Inability to justify decisions; poor adjuster trust; weak adverse-action support",
+          "mitigation": "Store reason codes and evidence spans for each flag and route; require a readable rationale in the adjuster view",
+          "owner": "Compliance Officer",
+          "status": "open"
+        },
+        {
+          "id": "R-12",
+          "description": "Personal data is over-shared with the third-party model (full policy records, unnecessary identifiers), and the provider may retain or reuse it.",
+          "category": "data",
+          "severity": "Critical",
+          "likelihood": "Medium",
+          "impact": "Privacy breach; regulatory penalties; contractual breach; loss of trust",
+          "mitigation": "Data minimisation and field-level redaction; contract terms on retention, training use, and sub-processors; confirm data residency; privacy impact assessment",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-13",
+          "description": "Synthetic test data does not reflect real notices (language, dialects, attachments, injuries, catastrophe-season volume). Evaluation results may not transfer.",
+          "category": "data",
+          "severity": "High",
+          "likelihood": "High",
+          "impact": "Production performance differs sharply from test results; hidden failure modes",
+          "mitigation": "Shadow-mode run on de-identified real notices under governance; build a test set from real distribution; document test gaps",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-14",
+          "description": "Data drift over time (new perils, seasonal patterns, catastrophe events, policy form changes) degrades behaviour without detection.",
+          "category": "data",
+          "severity": "Medium",
+          "likelihood": "Medium",
+          "impact": "Gradual loss of accuracy and faithfulness",
+          "mitigation": "Drift monitoring on input features and output distributions; scheduled re-evaluation",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-15",
+          "description": "Third-party model is updated or deprecated silently, changing behaviour.",
+          "category": "integration",
+          "severity": "High",
+          "likelihood": "Medium",
+          "impact": "Behaviour changes without notice; evaluation results no longer valid",
+          "mitigation": "Pin model versions; re-run the full eval and red team on every version change; contract clauses on change notice and deprecation timelines",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-16",
+          "description": "Vendor lock-in: prompts, evaluation harnesses, and workflows are tied to one provider's API and behaviour.",
+          "category": "integration",
+          "severity": "Medium",
+          "likelihood": "Medium",
+          "impact": "High switching cost; weak negotiating position; slow response to provider problems",
+          "mitigation": "Abstract the model interface; keep prompts and evals provider-neutral; document an exit plan",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-17",
+          "description": "Provider outage or latency halts intake. The manual fallback has not been tested.",
+          "category": "infrastructure",
+          "severity": "High",
+          "likelihood": "Medium",
+          "impact": "Intake backlog; missed notice-handling timelines; customer complaints",
+          "mitigation": "Define and drill a manual fallback; queue and retry logic; second provider or cached degraded mode; latency SLOs",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-18",
+          "description": "Volume spikes (for example, storms or hail events) overload the system or exhaust rate limits.",
+          "category": "infrastructure",
+          "severity": "High",
+          "likelihood": "Medium",
+          "impact": "Queue backlogs; degraded or dropped notices",
+          "mitigation": "Load testing at catastrophe-level volumes; autoscaling or rate-limit planning; prioritisation rules for urgent notices",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-19",
+          "description": "No monitoring is in place for quality, faithfulness, routing, fraud flags, fairness, or cost.",
+          "category": "operational",
+          "severity": "Critical",
+          "likelihood": "High",
+          "impact": "Degradation and harm go unnoticed until complaints or audits surface them",
+          "mitigation": "Define key indicators with thresholds (faithfulness, routing accuracy, flag rate by segment, confirmation override rate, latency); dashboards and alerts; periodic sampled human review",
+          "owner": "Claims Operations Manager",
+          "status": "open"
+        },
+        {
+          "id": "R-20",
+          "description": "No switch-off drill has been done. The kill switch and rollback path are untested.",
+          "category": "operational",
+          "severity": "Critical",
+          "likelihood": "High",
+          "impact": "In an incident, the system cannot be stopped or reverted quickly; harm continues",
+          "mitigation": "Build and document a kill switch; rehearse it on a timed drill; define rollback to the prior version or manual intake; record results",
+          "owner": "Claims Operations Manager",
+          "status": "open"
+        },
+        {
+          "id": "R-21",
+          "description": "Incident response process is undefined for AI-specific failures (unfaithful notes, misrouting, prohibited-action attempts).",
+          "category": "operational",
+          "severity": "High",
+          "likelihood": "Medium",
+          "impact": "Slow containment; inconsistent handling; regulatory reporting failures",
+          "mitigation": "Write an AI incident runbook with severity levels, owners, notification duties, and claimant remediation steps; run tabletop exercises",
+          "owner": "Claims Operations Manager",
+          "status": "open"
+        },
+        {
+          "id": "R-22",
+          "description": "Delays or misrouting breach timeliness obligations for acknowledging or handling claims.",
+          "category": "compliance",
+          "severity": "High",
+          "likelihood": "Medium",
+          "impact": "Regulatory findings; penalties; unfair claims settlement practice allegations",
+          "mitigation": "Map state timelines to queues; SLA monitoring with escalation; route deadline-sensitive notices to a fallback path",
+          "owner": "Compliance Officer",
+          "status": "open"
+        },
+        {
+          "id": "R-23",
+          "description": "Fraud-referral information leaks to the claimant or to adjusters who should not see it (\"tipping off\").",
+          "category": "compliance",
+          "severity": "High",
+          "likelihood": "Low",
+          "impact": "Compromised investigations; legal exposure; privacy breach",
+          "mitigation": "Access controls on fraud data; separate fraud-review views; logging of access; training",
+          "owner": "Compliance Officer",
+          "status": "open"
+        },
+        {
+          "id": "R-24",
+          "description": "Model output schema changes break downstream claim-system or queue integration.",
+          "category": "integration",
+          "severity": "Medium",
+          "likelihood": "Medium",
+          "impact": "Failed or corrupted draft claims; silent drops in routing",
+          "mitigation": "Versioned output schema with contract tests; integration tests on each release",
+          "owner": "AI Engineering Lead",
+          "status": "open"
+        },
+        {
+          "id": "R-25",
+          "description": "Inaccurate AI-drafted notes become part of the claim record and are later used in litigation or regulatory review without clear labelling.",
+          "category": "compliance",
+          "severity": "High",
+          "likelihood": "Medium",
+          "impact": "Discoverable errors; reputational harm; weakened defence",
+          "mitigation": "Label AI-drafted content as such; retain drafts and edits; legal review of record-keeping policy",
+          "owner": "Compliance Officer",
+          "status": "open"
+        }
+      ]
     }
   }
 }
