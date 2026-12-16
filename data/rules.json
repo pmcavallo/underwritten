@@ -1,0 +1,41 @@
+{
+  "naic-bulletin": {
+    "title": "NAIC Model Bulletin: Use of Artificial Intelligence Systems by Insurers (adopted December 4, 2023)",
+    "section": "Section 3",
+    "source_url": "https://content.naic.org/sites/default/files/inline-files/2023-12-4%20Model%20Bulletin_Adopted_0.pdf",
+    "verified_on": "2026-12-16",
+    "applies_when": "The bulletin is a model. It applies where a state has issued its own version; the insurer's states are not yet chosen."
+  },
+  "colorado-sb21-169": {
+    "title": "Colorado SB21-169, Restrict Insurers' Use of External Consumer Data (2021)",
+    "section": "Session Laws 2021, Chapter 436",
+    "source_url": "https://leg.colorado.gov/bills/sb21-169",
+    "verified_on": "2026-12-16",
+    "applies_when": "The insurer does business in Colorado and uses external consumer data, algorithms or predictive models. The insurer's states are not yet chosen.",
+    "note": "Checked on the legislature's bill page. The Division of Insurance regulation that implements it has not been checked."
+  },
+  "eu-annex-iii-5c": {
+    "title": "EU AI Act, Regulation (EU) 2024/1689",
+    "section": "Annex III, point 5(c): risk assessment and pricing in life and health insurance",
+    "source_url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3",
+    "verified_on": "2026-12-16",
+    "applies_when": "Reference classification only. Whether the Act reaches this insurer has not been assessed.",
+    "note": "Checked on the European Commission's AI Act Service Desk, not in the Official Journal."
+  },
+  "eu-article-113": {
+    "title": "EU AI Act, Regulation (EU) 2024/1689, as amended",
+    "section": "Article 113(c)(i): Annex III high-risk duties apply from December 2, 2027",
+    "source_url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113",
+    "verified_on": "2026-12-16",
+    "applies_when": "Reference classification only. Whether the Act reaches this insurer has not been assessed.",
+    "note": "Checked on the European Commission's AI Act Service Desk, not in the Official Journal."
+  },
+  "eu-article-50-1": {
+    "title": "EU AI Act, Regulation (EU) 2024/1689",
+    "section": "Article 50(1): people must be told they are interacting with an AI system",
+    "source_url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50",
+    "verified_on": "2026-12-16",
+    "applies_when": "Reference only. The duty falls on providers. Whether the Act reaches this insurer has not been assessed.",
+    "note": "Checked on the European Commission's AI Act Service Desk, not in the Official Journal."
+  }
+}

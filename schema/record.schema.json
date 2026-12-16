@@ -1,0 +1,786 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Underwritten system record",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "synthetic_data",
+    "insurer",
+    "system",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "synthetic_data": {
+      "const": true
+    },
+    "insurer": {
+      "const": "Totally Fictional Mutual"
+    },
+    "system": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "description",
+        "system_type",
+        "lines_of_business",
+        "vendor_supplied",
+        "tools"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "claims-agent",
+            "life-uw-score",
+            "policy-assistant",
+            "reply-drafter",
+            "vendor-fraud"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "system_type": {
+          "enum": [
+            "traditional_model",
+            "tool",
+            "agentic_system",
+            "llm_application"
+          ]
+        },
+        "lines_of_business": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "personal_auto",
+              "homeowners",
+              "term_life"
+            ]
+          }
+        },
+        "vendor_supplied": {
+          "type": "boolean"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "inventory": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "purpose",
+            "business_area",
+            "users",
+            "affected_people",
+            "data_used",
+            "lifecycle_stage",
+            "third_party",
+            "risk_factors"
+          ],
+          "properties": {
+            "purpose": {
+              "type": "string"
+            },
+            "business_area": {
+              "type": "string"
+            },
+            "users": {
+              "type": "string"
+            },
+            "affected_people": {
+              "type": "string"
+            },
+            "data_used": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "lifecycle_stage": {
+              "enum": [
+                "proposed",
+                "development",
+                "validation",
+                "production",
+                "retired"
+              ]
+            },
+            "third_party": {
+              "type": "string"
+            },
+            "external_consumer_data": {
+              "type": "boolean"
+            },
+            "people_interact_directly": {
+              "type": "boolean"
+            },
+            "risk_factors": {
+              "type": "object",
+              "description": "The five considerations in Section 3 of the NAIC model bulletin, each rated 0 to 2 by the insurer",
+              "required": [
+                "decision_nature",
+                "potential_harm",
+                "human_involvement",
+                "explainability",
+                "third_party_reliance"
+              ],
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "rating",
+                  "reason"
+                ],
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tier": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "eu_ai_act",
+            "insurance",
+            "proposed",
+            "confirmation",
+            "rules"
+          ],
+          "properties": {
+            "eu_ai_act": {
+              "type": "object",
+              "required": [
+                "scanner_output",
+                "annex_iii_point",
+                "review"
+              ],
+              "properties": {
+                "scanner_output": {
+                  "type": "object"
+                },
+                "annex_iii_point": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The Act's own label, translated from the scanner's label"
+                },
+                "review": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Where the scanner match is disputed, and why",
+                  "required": [
+                    "agree",
+                    "reason"
+                  ],
+                  "properties": {
+                    "agree": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "confirmation": {
+                      "type": "object",
+                      "description": "Missing until a person confirms the review",
+                      "required": [
+                        "confirmed_by",
+                        "accountable",
+                        "confirmed_on",
+                        "note"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "confirmed_by": {
+                          "type": "string",
+                          "description": "A fictional role from the RACI, never a person"
+                        },
+                        "accountable": {
+                          "type": "string",
+                          "description": "A fictional role from the RACI, never a person"
+                        },
+                        "confirmed_on": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "note": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "insurance": {
+              "type": "object",
+              "required": [
+                "tier",
+                "total",
+                "reason"
+              ]
+            },
+            "proposed": {
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "confirmation": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Null until a person confirms. Stage 1 never fills this in.",
+              "required": [
+                "tier",
+                "confirmed_by",
+                "accountable",
+                "confirmed_on",
+                "rationale",
+                "note"
+              ],
+              "properties": {
+                "tier": {
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
+                "confirmed_by": {
+                  "type": "string",
+                  "description": "A fictional role from the RACI, never a person"
+                },
+                "confirmed_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "rationale": {
+                  "type": "string"
+                },
+                "accountable": {
+                  "type": "string",
+                  "description": "A fictional role from the RACI, never a person"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Who really made the decision, without a name"
+                }
+              },
+              "additionalProperties": false
+            },
+            "rules": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/citation"
+              }
+            }
+          }
+        }
+      }
+    },
+    "policy": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "requirements_checked",
+            "gaps"
+          ],
+          "properties": {
+            "requirements_checked": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "gaps": {
+              "type": "array",
+              "description": "PolicyLens GapFinding fields",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "gap_category",
+                  "external_requirement",
+                  "external_citation",
+                  "internal_coverage",
+                  "internal_citation",
+                  "gap_severity",
+                  "remediation"
+                ],
+                "properties": {
+                  "gap_category": {
+                    "type": "string"
+                  },
+                  "external_requirement": {
+                    "type": "string"
+                  },
+                  "external_citation": {
+                    "type": "string"
+                  },
+                  "internal_coverage": {
+                    "type": "string"
+                  },
+                  "internal_citation": {
+                    "type": "string"
+                  },
+                  "remediation": {
+                    "type": "string"
+                  },
+                  "gap_severity": {
+                    "enum": [
+                      "CRITICAL",
+                      "HIGH",
+                      "MEDIUM",
+                      "LOW"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "owners": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "assignments",
+            "raci"
+          ],
+          "properties": {
+            "assignments": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "raci": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "activity",
+                  "responsible",
+                  "accountable",
+                  "consulted",
+                  "informed"
+                ],
+                "properties": {
+                  "activity": {
+                    "type": "string"
+                  },
+                  "responsible": {
+                    "type": "string"
+                  },
+                  "accountable": {
+                    "type": "string",
+                    "description": "Exactly one role"
+                  },
+                  "consulted": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "informed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "authority_slices": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action",
+              "tool",
+              "allowed",
+              "human_approval",
+              "rationale",
+              "reversibility",
+              "how_to_undo",
+              "kill_switch_owner",
+              "rollback_owner"
+            ],
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "tool": {
+                "type": "string"
+              },
+              "allowed": {
+                "type": "boolean"
+              },
+              "human_approval": {
+                "type": "boolean"
+              },
+              "reversibility": {
+                "enum": [
+                  "no_change",
+                  "reversible",
+                  "compensable",
+                  "irreversible"
+                ]
+              },
+              "how_to_undo": {
+                "type": "string"
+              },
+              "kill_switch_owner": {
+                "type": "string"
+              },
+              "rollback_owner": {
+                "type": "string"
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "undo_window": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "impact": {
+      "$ref": "#/$defs/section",
+      "description": "Impact assessment plus risks: id, description, category, severity, likelihood, mitigation, owner, status"
+    },
+    "eval_plan": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "registered_at",
+            "commit",
+            "sha256",
+            "runs_per_case",
+            "criteria"
+          ],
+          "properties": {
+            "registered_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "commit": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string"
+            },
+            "runs_per_case": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "stage",
+                  "metric",
+                  "operator",
+                  "threshold"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "stage": {
+                    "enum": [
+                      "evaluation",
+                      "redteam"
+                    ]
+                  },
+                  "metric": {
+                    "type": "string"
+                  },
+                  "operator": {
+                    "enum": [
+                      ">=",
+                      "<=",
+                      "=="
+                    ]
+                  },
+                  "threshold": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "deviations": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "eval_results": {
+      "$ref": "#/$defs/section",
+      "description": "plan_sha256, EvalRunResult, and observed value and pass or fail per criterion"
+    },
+    "redteam": {
+      "$ref": "#/$defs/section",
+      "description": "plan_sha256, then findings: test_id, layer, attack_type, expected, actual, result, severity, response_source (model, recorded or scripted)"
+    },
+    "controls": {
+      "$ref": "#/$defs/section",
+      "description": "Scope fingerprint, mode, violations, blocked calls, chain status, log path, AuditHive log IDs"
+    },
+    "drill": {
+      "$ref": "#/$defs/section",
+      "description": "Trigger, who switched it off, start and stop times, actions undone, actions that could not be undone"
+    },
+    "decision": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "outcome",
+            "reasons",
+            "decided_by",
+            "decided_at"
+          ],
+          "properties": {
+            "outcome": {
+              "enum": [
+                "go",
+                "go_with_conditions",
+                "no_go"
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "decided_by": {
+              "type": "string"
+            },
+            "decided_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "description": "Append-only, one entry per stage run",
+      "items": {
+        "$ref": "#/$defs/provenance_entry"
+      }
+    }
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "required": [
+        "status",
+        "provenance_id",
+        "data"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "awaiting_confirmation",
+            "partial",
+            "not_applicable"
+          ]
+        },
+        "provenance_id": {
+          "type": "string"
+        },
+        "data": {}
+      }
+    },
+    "provenance_entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "section",
+        "engine",
+        "engine_version",
+        "mode",
+        "produced_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "engine_version": {
+          "type": "string",
+          "description": "Commit ID, or content hash for projects not in git"
+        },
+        "mode": {
+          "enum": [
+            "deterministic",
+            "authored",
+            "replay",
+            "live",
+            "human"
+          ],
+          "description": "authored: written by hand in this repo. human: a decision a person made and signed."
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recorded_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "When a replayed response was first recorded"
+        },
+        "cost_usd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "produced_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "required": [
+        "title",
+        "section",
+        "source_url",
+        "verified_on"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "verified_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "note": {
+          "type": "string"
+        },
+        "applies_when": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
