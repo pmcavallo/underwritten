@@ -397,10 +397,13 @@ def test_a_category_with_a_subtype_is_read_and_an_unknown_one_is_still_refused()
         productionproof.parse_risks(REGISTER.replace("**Model risks**", "Astrology: Model"))
 
 
-def test_version_3s_register_is_complete_and_unreviewed():
+def test_version_3s_register_is_complete_and_reviewed():
+    """Only R-08 changed. The register keeps its recorded values."""
     record = json.loads((ROOT / "records" / "claims-agent.json").read_text(encoding="utf-8"))
-    assert json.loads((ROOT / "systems" / "claims-agent-v3.review.json").read_text(encoding="utf-8"))["status"] == "unreviewed"
-    assert record["risk_register_v3"]["status"] == "awaiting_confirmation" and "risk_review_v3" not in record
+    risks, text = record["risk_review_v3"]["data"]["risks"], casefile.render(record)
+    assert record["risk_register_v3"]["status"] == "complete" and {i for i, r in risks.items() if r["status"] != "open"} == {"R-08"}
+    assert not any("severity" in r or "owner" in r for r in risks.values()) and "The review changed 1 of 25 risks: R-08." in text
+    assert "| **Not a system risk** | Description ambiguity, not a system risk." in text and "needs to review version 3's risk register" not in text
     assert json.loads((ROOT / "recordings" / "productionproof" / "claims-agent-v3.json").read_text(encoding="utf-8"))["stop_reason"] == "end_turn"
     register = record["risk_register_v3"]["data"]
     assert len(register["risks"]) == 25 and [a["stop_reason"] for a in register["earlier_attempts"]] == ["max_tokens"]

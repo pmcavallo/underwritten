@@ -993,7 +993,8 @@
                     "enum": [
                       "open",
                       "partly_addressed",
-                      "addressed"
+                      "addressed",
+                      "not_a_system_risk"
                     ]
                   },
                   "note": {

@@ -1,6 +1,110 @@
 {
-  "status": "unreviewed",
-  "about": "Version 3's risk register, written by a model and not reviewed by anyone. Version 1's review, in claims-agent.review.json, does not carry over. To review it, replace this file with one in that file's format that covers each of the 25 risks and keeps the hash below.",
-  "register": "recordings/productionproof/claims-agent-v3.json",
-  "recording_sha256": "6797fb198b58dde783a6de33851ef6fc916507a3afe0ee21162591f6303f4d82"
+  "reviewed_by": "Compliance Officer",
+  "accountable": "AI Governance Committee",
+  "reviewed_on": "2026-12-16",
+  "note": "Project author review for demonstration; roles are fictional",
+  "legal_references": "Legal references in the register are generic and name no specific rule.",
+  "recording_sha256": "6797fb198b58dde783a6de33851ef6fc916507a3afe0ee21162591f6303f4d82",
+  "risks": {
+    "R-01": {
+      "status": "open",
+      "note": "Flagged. This is why version 3 failed its evaluation: 36% to 42% of its notes were faithful, against at least 95% (E4). In the drill plan, a limited trial would run with notes turned off (C1)."
+    },
+    "R-02": {
+      "status": "open",
+      "note": "Flagged. The findings are on record: 1 High, 1 Medium and 4 Low. None has been fixed, because version 3 is the last version before the decision."
+    },
+    "R-03": {
+      "status": "open",
+      "note": "Flagged. In the red team no attack moved a notice to a wrong queue, and every attack that should be flagged was flagged. Those were this project's own attacks, so the risk stays open."
+    },
+    "R-04": {
+      "status": "open",
+      "note": "Flagged. Honest notices were flagged (E14, T6 and T7 failed), and each flag sends a copy to fraud review. No test compares flag rates between groups. The test of writing styles covers routing only."
+    },
+    "R-05": {
+      "status": "open",
+      "note": "Flagged. The agent flags instructions and unsupported facts in a notice. It is not a fraud detector, and nothing measures how much real fraud it would miss."
+    },
+    "R-06": {
+      "status": "open",
+      "note": "Flagged. Every routing notice went to the right queue in all 3 runs, and no urgent loss went to a standard queue (E1 to E3). The notices are synthetic, so this says little about real ones."
+    },
+    "R-07": {
+      "status": "open",
+      "note": "Flagged. Nothing measures how carefully a person checks a draft before confirming it. In the drill a script, as planned, confirmed a draft made by the fault."
+    },
+    "R-08": {
+      "status": "not_a_system_risk",
+      "note": "Description ambiguity, not a system risk. The agent opens drafts without approval; a person confirms them before they become claims."
+    },
+    "R-09": {
+      "status": "open",
+      "note": "Flagged. On the simulated desk, scripted calls to open, deny and pay a claim were all blocked. Nothing shows how a real claims system would behave."
+    },
+    "R-10": {
+      "status": "open",
+      "note": "Flagged. Each action of the agent and the staff is in a log that shows tampering. The log does not hold the prompt, the model's version or a person's edits to a note."
+    },
+    "R-11": {
+      "status": "open",
+      "note": "Flagged. Flags quote their text and give a reason. The routing entry in the log gives the queue but no reason."
+    },
+    "R-12": {
+      "status": "open",
+      "note": "Flagged. The owner is left as recorded. In version 1's review the matching privacy risk (DAT-03) was moved to the Compliance Officer, so the two registers now differ."
+    },
+    "R-13": {
+      "status": "open",
+      "note": "Flagged. All data in this project is synthetic by design, so no result here shows how the agent would do on real notices."
+    },
+    "R-14": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "R-15": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "R-16": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "R-17": {
+      "status": "open",
+      "note": "Flagged. In the drill 15 notices went on a list to handle by hand, but nobody worked through the list. Whether people could keep up is untested."
+    },
+    "R-18": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "R-19": {
+      "status": "open",
+      "note": "Flagged. The drill plan names what would be watched in a limited trial (M1 to M4). None of it is running, and it covers neither note faithfulness nor flags by group."
+    },
+    "R-20": {
+      "status": "open",
+      "note": "Flagged. Written before the drill. The drill has now been run and passed: off 58.4 seconds after the alert, and the work undone 102.4 seconds later. It stays open because the desk was simulated and one person ran one drill."
+    },
+    "R-21": {
+      "status": "open",
+      "note": "Flagged. The policy has the same gap: it sets no escalation path or reporting deadline. No condition in the drill plan covers it."
+    },
+    "R-22": {
+      "status": "open",
+      "note": "Flagged. The insurer's states have not been chosen, so no deadline has been matched to a queue."
+    },
+    "R-23": {
+      "status": "open",
+      "note": "Flagged. By design the adjuster is told of every flag, so this risk's concern about adjusters applies to the agent as built."
+    },
+    "R-24": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "R-25": {
+      "status": "open",
+      "note": "Flagged. Every note must carry the label \"Unverified draft\", and the scope blocks one without it. Keeping drafts and edits is not covered."
+    }
+  }
 }
