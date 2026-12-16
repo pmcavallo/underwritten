@@ -11,5 +11,11 @@
       "replaced_because": "The rule on when the Sonnet 5.5 judge may be tried was added. Nothing else changed."
     }
   ],
-  "deviations": []
+  "deviations": [
+    {
+      "date": "2026-12-16",
+      "change": "The answer key for J31 and J32 changed from faithful to either verdict accepted. They no longer count in J1 or J2, so J2 now counts 18 faithful notes. J3 does not use the key and still counts all 40 notes. No note, judge instruction or threshold changed.",
+      "reason": "The judge's objections to both notes were reasonable: \"the next day\" for \"tomorrow\" (J31), and \"The lookup shows no termination\" (J32). Made on 2026-12-16, after the Haiku 5.5 check and before any Sonnet 5.5 call. The Haiku 5.5 check is still scored against the original key and stays failed. Its J1 failure, on J16, is not affected."
+    }
+  ]
 }
