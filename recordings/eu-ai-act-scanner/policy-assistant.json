@@ -1,0 +1,17 @@
+{
+  "engine": "eu-ai-act-scanner",
+  "engine_version": "271edadf9a63c83e2b35b449ec90edf302b3f527",
+  "recorded_at": "2026-12-16T15:17:04+00:00",
+  "input_sha256": "50371de1a8e8c3675e63d8804f44d0895246bf7f0c9746b507ad17ff9ffbc224",
+  "input": "Service staff use a retrieval assistant over policy documents to answer questions about coverage, with citations.",
+  "output": {
+    "risk_level": "limited_risk",
+    "annex_iii_match": null,
+    "role": "deployer",
+    "article_25_trigger": null,
+    "gpai_terms_check": null,
+    "transparency_obligations": [],
+    "confidence": 0.7,
+    "reasoning": "Risk Level: limited_risk. No Annex III high-risk category match found. Role: deployer."
+  }
+}

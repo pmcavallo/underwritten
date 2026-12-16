@@ -1,0 +1,26 @@
+{
+  "engine": "eu-ai-act-scanner",
+  "engine_version": "271edadf9a63c83e2b35b449ec90edf302b3f527",
+  "recorded_at": "2026-12-16T15:17:04+00:00",
+  "input_sha256": "d4eba552433de9cc4266e6e5913712f64afd61f8ca0890d492cfb653a02aff57",
+  "input": "We use a life insurance underwriting risk score with LLM-derived features to assess and price individual term life applicants.",
+  "output": {
+    "risk_level": "high_risk",
+    "annex_iii_match": {
+      "category_id": 5,
+      "subcategory_id": "5b",
+      "category_name": "Access to and Enjoyment of Essential Private Services and Public Services and Benefits",
+      "description": "AI systems intended to be used for risk assessment and pricing in relation to natural persons in the case of life and health insurance",
+      "confidence": 1.0,
+      "reasoning": "Matched Annex III 5b (Access to and Enjoyment of Essential Private Services and Public Services and Benefits) based on: life insurance, underwriting, insurance underwriting, example: Automated life insurance underwriting..., example: Risk scoring for insurance applicants..."
+    },
+    "role": "deployer",
+    "article_25_trigger": null,
+    "gpai_terms_check": null,
+    "transparency_obligations": [
+      "Inform the natural person that they are interacting with an AI system, unless this is obvious from the circumstances and context of use. The information shall be provided in a clear and distinguishable manner at the latest at the time of the first interaction."
+    ],
+    "confidence": 1.0,
+    "reasoning": "Risk Level: high_risk. Annex III match: Category 5b (Access to and Enjoyment of Essential Private Services and Public Services and Benefits) \u2014 Matched Annex III 5b (Access to and Enjoyment of Essential Private Services and Public Services and Benefits) based on: life insurance, underwriting, insurance underwriting, example: Automated life insurance underwriting..., example: Risk scoring for insurance applicants.... Role: deployer."
+  }
+}
