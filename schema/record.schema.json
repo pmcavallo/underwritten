@@ -2692,42 +2692,329 @@
           "$ref": "#/$defs/section"
         }
       ],
+      "description": "The go or no-go record, from systems/<id>.decision.json. It is a draft until a person fills in the outcome.",
       "properties": {
         "data": {
           "type": "object",
           "required": [
+            "about",
+            "system_id",
+            "plan_sha256",
+            "drill_log_hash",
+            "drafted_on",
             "outcome",
-            "reasons",
             "decided_by",
-            "decided_at"
+            "accountable",
+            "decided_at",
+            "disagreement",
+            "note",
+            "recommendation",
+            "reasons",
+            "evidence",
+            "failed_criteria",
+            "open_items",
+            "no_go_rules",
+            "conditions",
+            "before_asking_again"
           ],
+          "additionalProperties": false,
           "properties": {
+            "about": {
+              "type": "string",
+              "minLength": 1
+            },
+            "system_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "plan_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "drill_log_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Last hash of the staff log of the drill this record rests on"
+            },
+            "drafted_on": {
+              "type": "string",
+              "format": "date"
+            },
             "outcome": {
-              "enum": [
-                "go",
-                "go_with_conditions",
-                "no_go"
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "enum": [
+                    "go",
+                    "go_with_conditions",
+                    "no_go"
+                  ]
+                }
+              ],
+              "description": "Empty until a person decides"
+            },
+            "decided_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "accountable": {
+              "type": "string",
+              "minLength": 1
+            },
+            "decided_at": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date-time"
+                }
               ]
+            },
+            "disagreement": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ],
+              "description": "Any disagreement from the roles consulted, or a statement that there was none"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            },
+            "recommendation": {
+              "type": "object",
+              "required": [
+                "outcome",
+                "summary",
+                "case_for_a_trial",
+                "why_not"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "go",
+                    "go_with_conditions",
+                    "no_go"
+                  ]
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "case_for_a_trial": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "why_not": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
             },
             "reasons": {
               "type": "array",
               "minItems": 1,
               "items": {
-                "type": "string"
+                "type": "object",
+                "required": [
+                  "reason",
+                  "rests_on"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "rests_on": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "evidence": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "stage",
+                  "shows",
+                  "source"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "stage": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "shows": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "failed_criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "what",
+                  "covered_by"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "what": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "covered_by": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            },
+            "open_items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "item",
+                  "source",
+                  "covered_by"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "covered_by": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            },
+            "no_go_rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "rule",
+                  "applies",
+                  "why"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "rule": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "applies": {
+                    "type": "boolean"
+                  },
+                  "why": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
               }
             },
             "conditions": {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "object",
+                "required": [
+                  "id",
+                  "condition",
+                  "covers",
+                  "owner",
+                  "due",
+                  "check",
+                  "today"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "condition": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "covers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "due": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    ]
+                  },
+                  "check": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "today": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
               }
             },
-            "decided_by": {
-              "type": "string"
-            },
-            "decided_at": {
-              "type": "string",
-              "format": "date-time"
+            "before_asking_again": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         }

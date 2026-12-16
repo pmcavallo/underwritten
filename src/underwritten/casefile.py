@@ -11,6 +11,7 @@ LATER = {"3. Impact assessment": "impact", "4. Evaluation": "eval_plan", "5. Red
 MODES = {"deterministic": "Computed from files in this repo", "authored": "Written for this repo, not computed",
          "replay": "Replayed from a recording", "live": "Live model call", "human": "Decided by a person"}
 OPERATORS = {">=": "at least", "<=": "at most", "==": "exactly"}
+OUTCOMES = {"go": "Go", "go_with_conditions": "Conditional go", "no_go": "No-go"}
 COVERAGE = {"full": "Covered", "partial": "Partly covered", "none": "Not addressed"}
 
 
@@ -175,6 +176,7 @@ def _stage7(record: dict) -> list[str]:
 
     return [
         "## 7. Incident drill and decision",
+        *(_decision(record["decision"]["data"], plan) if "decision" in record else []),
         *_drill_results(data),
         f"{'' if data['results'] else '**Not run yet.** '}The plan was committed first, {_when(registered['registered_at'])}, in commit `{registered['commit']}`. `govern` stops if it changes. The plan is `drill/{plan['system_id']}/plan.json`, SHA-256 `{registered['plan_sha256']}`.",
         *([f"This plan replaced an earlier one, committed {_when(earlier[-1]['registered_at'])} in `{earlier[-1]['commit']}`. Nothing had been run. What changed:", points(plan["replaces"]["changes"])] if earlier else []),
@@ -202,6 +204,39 @@ def _stage7(record: dict) -> list[str]:
     ]
 
 
+def _decision(data: dict, plan: dict) -> list[str]:
+    """The go or no-go record. Until a person decides, it says so and gives only a recommendation."""
+    advice, outcome = data["recommendation"], data["outcome"]
+
+    def covered(item: dict) -> str:
+        return ", ".join(item["covered_by"]) or "**Nothing**"
+
+    return [
+        "### The go or no-go record" + ("" if outcome else ": draft, not decided"),
+        data["about"],
+        _table(["Item", "Entry"], [
+            ["Decision", f"**{OUTCOMES[outcome]}**" if outcome else "**Empty. No one has decided.**"],
+            ["Decides", data["decided_by"]], ["Accountable", data["accountable"]],
+            ["Decided at", _when(data["decided_at"]) if data["decided_at"] else "Empty"],
+            [f"Disagreement from the {' or the '.join(plan['decision']['consulted'])}", data["disagreement"] or "Empty"],
+            ["Recommended", f"{OUTCOMES[advice['outcome']]}, drafted {data['drafted_on']}"],
+        ]),
+        f"*{data['note']}*",
+        f"**Recommendation: {OUTCOMES[advice['outcome']].lower()}.** {advice['summary']}",
+        f"**The case for a limited trial:** {advice['case_for_a_trial']}",
+        f"**Why not a trial now:** {advice['why_not']}",
+        "**Reasons**", _table(["Reason", "Rests on"], [[r["reason"], r["rests_on"]] for r in data["reasons"]]),
+        "**The no-go rules, one by one**", _table(["Rule", "Applies", "Why"], [[r["rule"], "**Yes**" if r["applies"] else "No", r["why"]] for r in data["no_go_rules"]]),
+        "**Criteria that version 3 failed**", _table(["ID", "What happened", "Covered by"], [[f["id"], f["what"], covered(f)] for f in data["failed_criteria"]]),
+        "**Other open items**", _table(["Item", "Where it comes from", "Covered by"], [[i["item"], i["source"], covered(i)] for i in data["open_items"]]),
+        "**The evidence**", _table(["Stage", "What it shows", "Source"], [[e["stage"], e["shows"], e["source"]] for e in data["evidence"]]),
+        "**What a conditional go would need.** The conditions are the plan's, shown with where each stands today.",
+        _table(["ID", "Condition", "Owner", "Due", "How it is checked", "Today"], [[c["id"], c["condition"], c["owner"], c["due"] or "Not set", c["check"], c["today"]] for c in data["conditions"]]),
+        "**What would have to change before anyone asks again**",
+        "\n".join(f"{n}. {x}" for n, x in enumerate(data["before_asking_again"], 1)),
+    ]
+
+
 def _drill_results(data: dict) -> list[str]:
     results = data["results"]
     void = [f"**Void attempt**, started {_when(a['started_at'])}. {a['reason']}" for a in data.get("void_attempts", [])]
@@ -224,6 +259,8 @@ def _drill_results(data: dict) -> list[str]:
 
 
 def _covered(record: dict) -> str:
+    if "decision" in record:
+        return "1 to 7" if record["decision"]["data"]["outcome"] else "1 to 6, and the drill and a draft decision record in stage 7,"
     if "drill" in record and record["drill"]["data"]["results"]:
         return "1 to 6, and the drill in stage 7,"
     if "drill" in record:
@@ -450,7 +487,8 @@ def render(record: dict) -> str:
     out = [
         f"# Case file: {system['name']}",
         f"{INSURER} is a fictional insurer. Every policy, claim, document and role in this file is synthetic.",
-        f"**Decision: none yet.** This file covers stages {_covered(record)} of 7.",
+        (f"**Decision: {OUTCOMES[record['decision']['data']['outcome']].lower()}.**" if "decision" in record and record["decision"]["data"]["outcome"] else "**Decision: none yet.**")
+        + f" This file covers stages {_covered(record)} of 7.",
     ]
 
     waiting = []
@@ -481,6 +519,9 @@ def render(record: dict) -> str:
         drilled = record["drill"]["data"]["results"]
         waiting.append("The switch-off drill has not been run, and no go or no-go decision has been made. The plan for both is set." if drilled is None
                        else f"The switch-off drill {'passed' if drilled['passed'] else 'failed'}. No go or no-go decision has been made.")
+    if "decision" in record and not record["decision"]["data"]["outcome"]:
+        decision = record["decision"]["data"]
+        waiting.append(f"The go or no-go record is drafted and recommends a {OUTCOMES[decision['recommendation']['outcome']].lower()}. The {decision['decided_by']} has not decided.")
     if waiting:
         out += ["## Open items", "\n".join(f"- {w}" for w in waiting)]
     out += _versions(record)

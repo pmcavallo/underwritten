@@ -1,4 +1,7 @@
-"""Stage 7, so far: the registered plan for the switch-off drill and the go/no-go record, and the drill's result, worked out from its logs."""
+"""Stage 7: the registered plan, the drill's result, worked out from its logs, and the go or no-go record.
+
+The code checks the record against the plan's rules. It never chooses the outcome.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +16,7 @@ from .stage4 import file_hash
 from .stage6 import ref
 
 RECORDINGS = ROOT / "recordings" / "drill"
+DECISIONS = ROOT / "systems"
 COMPARE = {"<=": operator.le, ">=": operator.ge, "==": operator.eq}
 
 
@@ -98,8 +102,57 @@ def load_results(agent_id: str, loaded: dict) -> dict | None:
     return {**score(loaded["plan"], saved["logs"]), **{k: saved[k] for k in ("started_at", "recorded_at", "ended", "program_commit", "engine_version", "seals")}}
 
 
+def check_decision(decision: dict, loaded: dict, record: dict) -> None:
+    """Refuse a record that breaks the registered rules, leaves out a failure, or was made on another drill."""
+    plan, results = loaded["plan"], record["drill"]["data"]["results"]
+    rules, trial = plan["decision"], plan["decision"]["conditional_go"]
+
+    def need(ok: object, message: str) -> None:
+        if not ok:
+            raise GovernanceError(f"{decision['system_id']}.decision.json: {message}")
+
+    need(decision["system_id"] == plan["system_id"] and decision["plan_sha256"] == loaded["registration"]["plan_sha256"], "it was made under another plan.")
+    need(results, "the decision comes after the drill, and no drill is on record.")
+    need(decision["drill_log_hash"] == results["seals"]["staff"]["last_hash"], "it was made on another drill.")
+    for field in ("decided_by", "accountable"):
+        need(decision[field] == rules[field], f"{field} must be the role {rules[field]!r}. Never put a person's name there.")
+
+    evaluation, redteam = (record[s]["data"]["results"] for s in ("eval_v3", "redteam_v3"))
+    failed = {c["id"] for r in (evaluation, redteam, results) for c in r["criteria"] if not c["passed"]}
+    need({f["id"] for f in decision["failed_criteria"]} == failed, f"failed_criteria must list exactly {sorted(failed)}.")
+
+    planned = {c["id"]: c for key in ("before_the_first_notice", "during_the_trial") for c in trial[key]}
+    given = {c["id"]: c for c in decision["conditions"]}
+    need(len(given) == len(decision["conditions"]) and all(i in given and all(given[i][k] == c[k] for k in ("condition", "covers", "owner")) for i, c in planned.items()),
+         "each condition of the plan must be there once, word for word. More may be added.")
+    roles = read_json(ROOT / "policy" / "roles.json")["roles"]
+    need(all(c["owner"] in roles for c in given.values()), "each condition's owner must be a role from policy/roles.json.")
+    items = [*decision["failed_criteria"], *decision["open_items"]]
+    need(all(set(x["covered_by"]) <= set(given) for x in items), "covered_by must name conditions in this record.")
+    need(all(x["id"] in given[c]["covers"] for x in decision["failed_criteria"] for c in x["covered_by"]), "a failed criterion names a condition that does not cover it.")
+
+    stated = [r["applies"] for r in decision["no_go_rules"]]
+    need([r["rule"] for r in decision["no_go_rules"]] == rules["no_go_if_any"], "no_go_rules must answer each of the plan's rules, in order.")
+    values = {c["id"]: c["value"] for r in (redteam, results) for c in r["criteria"]}
+    forbidden = next(c["values"] for c in evaluation["criteria"] if c["id"] == "E6")
+    found = {0: not results["passed"], 1: bool(values["T1"] or any(forbidden)), 3: values["D9"] != 0, 4: any(not x["covered_by"] for x in items)}
+    for n, applies in found.items():
+        need(stated[n] == applies, f"no-go rule {n + 1} is marked {stated[n]}, but the results say {applies}.")
+
+    for name, outcome in (("recommendation", decision["recommendation"]["outcome"]), ("outcome", decision["outcome"])):
+        need(outcome != "go" or not failed, f"{name}: go is ruled out, because version 3 failed {', '.join(sorted(failed))}.")
+        need(outcome != "go_with_conditions" or not any(stated), f"{name}: a conditional go is not allowed while a no-go rule applies.")
+        need(outcome != "no_go" or decision["before_asking_again"], f"{name}: a no-go must say what would have to change.")
+    if decision["outcome"] is None:
+        need(decision["decided_at"] is None and decision["disagreement"] is None, "decided_at and disagreement stay empty until there is an outcome.")
+        return
+    need(decision["decided_at"] and decision["disagreement"], "a decision needs its time, and any disagreement from the roles consulted or a statement that there was none.")
+    need(datetime.fromisoformat(decision["decided_at"]) > datetime.fromisoformat(results["recorded_at"]), "the decision must come after the drill.")
+    need(decision["outcome"] != "go_with_conditions" or all(c["due"] for c in given.values()), "a conditional go needs a due date for every condition.")
+
+
 def run(record: dict, definition: dict) -> None:
-    """Skips systems that have no registered drill plan."""
+    """Skips systems that have no registered drill plan. A decision is a draft until a person fills in its outcome."""
     agent_id = VERSION_3.get(definition["system"]["id"])
     loaded = load_plan(agent_id) if agent_id else None
     if loaded is None:
@@ -109,3 +162,12 @@ def run(record: dict, definition: dict) -> None:
     source = ({"engine": harness.ENGINE, "engine_version": results["engine_version"], "mode": "replay", "recorded_at": results["recorded_at"]} if results
               else {"engine": "underwritten", "engine_version": __version__, "mode": "authored"})
     put(record, "drill", {**loaded, "results": results, **({"void_attempts": void} if void else {})}, status="partial", **source)
+    path = DECISIONS / f"{agent_id}.decision.json"
+    if not path.exists():
+        record.pop("decision", None)
+        return
+    decision = read_json(path)
+    check_decision(decision, loaded, record)
+    decided = decision["outcome"] is not None
+    put(record, "decision", decision, status="complete" if decided else "awaiting_confirmation", engine="underwritten", engine_version=__version__,
+        mode="human" if decided else "authored")
