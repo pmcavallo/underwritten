@@ -12,7 +12,7 @@ Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agen
 |---|---|
 | 1. Inventory and risk tier | Working; all five tiers confirmed for demonstration |
 | 2. Policy, owners and authority | Working |
-| 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model and still needs a person's review |
+| 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model, then reviewed for demonstration |
 | 4 to 7. Evaluation, red team, runtime control, drill and decision | Not built |
 
 ## Run it

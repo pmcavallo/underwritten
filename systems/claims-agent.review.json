@@ -1,0 +1,94 @@
+{
+  "reviewed_by": "Compliance Officer",
+  "reviewed_on": "2026-12-16",
+  "note": "Project author review for demonstration; roles are fictional",
+  "recording_sha256": "24eb6f62fdf3ba41d73fb3135af55b5e973bef0c673af2a9726231a498f03cdd",
+  "risks": {
+    "CMP-01": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "OPS-01": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "MOD-01": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "MOD-02": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "MOD-03": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "MOD-04": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "MOD-05": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "DAT-01": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "DAT-02": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "DAT-03": {
+      "status": "open",
+      "owner": "Compliance Officer",
+      "note": "Privacy risk: data goes to a third party, so Compliance owns it."
+    },
+    "DAT-04": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "OPS-02": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "OPS-03": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "OPS-04": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "CMP-02": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "CMP-03": {
+      "status": "partly_addressed",
+      "severity": "Low",
+      "note": "Partly addressed. The routing reason is logged, per the inventory. Drafted notes do not cite their sources."
+    },
+    "CMP-04": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "INF-01": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "INF-02": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "INT-01": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    },
+    "INT-02": {
+      "status": "open",
+      "note": "Reviewed, no change."
+    }
+  }
+}

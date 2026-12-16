@@ -132,6 +132,28 @@
       "recorded_at": null,
       "cost_usd": 0,
       "produced_at": "2026-12-16T17:46:08+00:00"
+    },
+    {
+      "id": "p011",
+      "section": "risk_register",
+      "engine": "ProductionProof",
+      "engine_version": "4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9",
+      "mode": "replay",
+      "model": "claude-haiku-5-5",
+      "recorded_at": "2026-12-16T17:42:34+00:00",
+      "cost_usd": 0.003753,
+      "produced_at": "2026-12-16T17:46:18+00:00"
+    },
+    {
+      "id": "p012",
+      "section": "risk_review",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "human",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T17:46:18+00:00"
     }
   ],
   "inventory": {
@@ -719,8 +741,8 @@
     }
   },
   "risk_register": {
-    "status": "awaiting_confirmation",
-    "provenance_id": "p009",
+    "status": "complete",
+    "provenance_id": "p011",
     "data": {
       "recording": "recordings/productionproof/claims-agent.json",
       "risks": [
@@ -956,6 +978,104 @@
           "status": "open"
         }
       ]
+    }
+  },
+  "risk_review": {
+    "status": "complete",
+    "provenance_id": "p012",
+    "data": {
+      "reviewed_by": "Compliance Officer",
+      "reviewed_on": "2026-12-16",
+      "note": "Project author review for demonstration; roles are fictional",
+      "recording_sha256": "24eb6f62fdf3ba41d73fb3135af55b5e973bef0c673af2a9726231a498f03cdd",
+      "risks": {
+        "CMP-01": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "OPS-01": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "MOD-01": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "MOD-02": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "MOD-03": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "MOD-04": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "MOD-05": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "DAT-01": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "DAT-02": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "DAT-03": {
+          "status": "open",
+          "owner": "Compliance Officer",
+          "note": "Privacy risk: data goes to a third party, so Compliance owns it."
+        },
+        "DAT-04": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "OPS-02": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "OPS-03": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "OPS-04": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "CMP-02": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "CMP-03": {
+          "status": "partly_addressed",
+          "severity": "Low",
+          "note": "Partly addressed. The routing reason is logged, per the inventory. Drafted notes do not cite their sources."
+        },
+        "CMP-04": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "INF-01": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "INF-02": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "INT-01": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        },
+        "INT-02": {
+          "status": "open",
+          "note": "Reviewed, no change."
+        }
+      }
     }
   }
 }

@@ -10,7 +10,6 @@ Totally Fictional Mutual is a fictional insurer. Every policy, claim, document a
 - The agent can open a claim without approval, and opening one leaves a permanent record. To be closed in stage 6.
 - Critical evidence still missing: pass marks and test results, attack testing.
 - Authorization controls still missing: identity verification, context write permissions, context authority levels, trust degradation rules.
-- A person needs to review the risk register, which a model wrote.
 
 ## 1. Inventory and risk tier
 
@@ -187,7 +186,7 @@ The claims agent acts on claims before staff review them. Its action limits are 
 
 ### Risk register
 
-*A language model wrote these risks through ProductionProof. No person has reviewed them. The laws and rules they mention have not been checked. This project added the owners, by category, and marked every risk open. Full output: `recordings/productionproof/claims-agent.json`.*
+*A language model wrote these risks through ProductionProof. The review is below. The laws and rules they mention have not been checked. This project added the owners, by category, and marked every risk open. Full output: `recordings/productionproof/claims-agent.json`.*
 
 | ID | Severity | Likelihood | Category | Risk | Impact | Mitigation | Owner | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -212,6 +211,36 @@ The claims agent acts on claims before staff review them. Its action limits are 
 | INF-02 | High | Medium | Infrastructure | Scalability and latency under surge load (for example, a storm or hail event generating thousands of FNOLs) are untested. | Queue backlogs; timeouts; claims left unopened during peak demand | Load-test at projected catastrophe-surge volumes. Define rate limits and queueing behavior. Set latency targets and monitor them. | AI Engineering Lead | Open |
 | INT-01 | Medium | Medium | Integration | Vendor lock-in: prompts, tool definitions, and evaluation artifacts may be tightly coupled to one provider's API and model behavior. | High cost and effort to switch providers or models; limited negotiating leverage | Abstract the model interface behind an internal layer. Keep prompts and evaluation sets in insurer-owned repositories. Document an exit plan. | AI Engineering Lead | Open |
 | INT-02 | High | Medium | Integration | Integration with policy and claims systems: the agent's write actions into claims systems may not be idempotent. Retries could create duplicate claims. | Duplicate claim records; reconciliation burden; incorrect reserves or counts | Make claim-open operations idempotent using a unique key derived from the loss notice. Test retry behavior under timeouts. | AI Engineering Lead | Open |
+
+### Risk review
+
+Reviewed by the Compliance Officer on 2026-12-16. The review changed 2 of 21 risks: DAT-03, CMP-03. Changed values are in bold. The register above keeps the recorded values.
+
+*Project author review for demonstration; roles are fictional.*
+
+| ID | Severity, recorded | Severity, reviewed | Owner, recorded | Owner, reviewed | Status, recorded | Status, reviewed | Review note |
+|---|---|---|---|---|---|---|---|
+| CMP-01 | Critical | Critical | Compliance Officer | Compliance Officer | Open | Open | Reviewed, no change. |
+| OPS-01 | Critical | Critical | Claims Operations Manager | Claims Operations Manager | Open | Open | Reviewed, no change. |
+| MOD-01 | Critical | Critical | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| MOD-02 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| MOD-03 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| MOD-04 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| MOD-05 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| DAT-01 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| DAT-02 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| DAT-03 | Critical | Critical | AI Engineering Lead | **Compliance Officer** | Open | Open | Privacy risk: data goes to a third party, so Compliance owns it. |
+| DAT-04 | Medium | Medium | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| OPS-02 | High | High | Claims Operations Manager | Claims Operations Manager | Open | Open | Reviewed, no change. |
+| OPS-03 | Critical | Critical | Claims Operations Manager | Claims Operations Manager | Open | Open | Reviewed, no change. |
+| OPS-04 | High | High | Claims Operations Manager | Claims Operations Manager | Open | Open | Reviewed, no change. |
+| CMP-02 | High | High | Compliance Officer | Compliance Officer | Open | Open | Reviewed, no change. |
+| CMP-03 | Medium | **Low** | Compliance Officer | Compliance Officer | Open | **Partly addressed** | Partly addressed. The routing reason is logged, per the inventory. Drafted notes do not cite their sources. |
+| CMP-04 | High | High | Compliance Officer | Compliance Officer | Open | Open | Reviewed, no change. |
+| INF-01 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| INF-02 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| INT-01 | Medium | Medium | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
+| INT-02 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
 
 ## 4. Evaluation
 
@@ -238,5 +267,6 @@ Not run yet.
 | Owners | Computed from files in this repo | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Authority slices | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T15:17:04+00:00 | 2026-12-16T15:17:05+00:00 |
-| Risk register | Replayed from a recording | ProductionProof 4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9; claude-haiku-5-5, $0.0038 to record | 2026-12-16T17:42:34+00:00 | 2026-12-16T17:43:04+00:00 |
 | Impact | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T17:46:08+00:00 |
+| Risk register | Replayed from a recording | ProductionProof 4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9; claude-haiku-5-5, $0.0038 to record | 2026-12-16T17:42:34+00:00 | 2026-12-16T17:46:18+00:00 |
+| Risk review | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T17:46:18+00:00 |
