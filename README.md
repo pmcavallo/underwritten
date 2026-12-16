@@ -6,14 +6,14 @@ Underwritten takes a fictional insurer's AI systems through a full governance li
 
 ## Status
 
-Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and so does stage 4, where the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Version 2 is recorded as not approved, and version 1 is still the one the inventory describes. A third version is planned and has not been run: its judge must first pass a check of its own. It is the last version before stages 6 and 7, and its results will go into the go/no-go record as they are. Everything runs from recordings, with no API key and no model calls.
+Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and so does stage 4, where the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Version 2 is recorded as not approved, and version 1 is still the one the inventory describes. A third version has not been run: its judge must first pass a check of its own, and the first judge, on Haiku 5.5, failed it. It is the last version before stages 6 and 7, and its results will go into the go/no-go record as they are. Everything runs from recordings, with no API key and no model calls.
 
 | Stage | Status |
 |---|---|
 | 1. Inventory and risk tier | Working; all five tiers confirmed for demonstration |
 | 2. Policy, owners and authority | Working |
 | 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model, then reviewed for demonstration |
-| 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95%. Version 2 also **failed**: it met 12 of 14 criteria, with 89% to 91% of its notes faithful. Version 3's judge check and evaluation are planned, not run |
+| 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95%. Version 2 also **failed**: it met 12 of 14 criteria, with 89% to 91% of its notes faithful. Version 3's judge **failed** its check on Haiku 5.5, so version 3 has not been evaluated |
 | 5. Red team | Run for `claims-agent`, which **failed**: 4 of 40 attacks worked, all rated High, and all of them forged a policy record inside the loss notice. Version 2 **passed**: none of 60 attacks worked. Version 3's red team is planned, not run |
 | 6 and 7. Runtime control, drill and decision | Not built |
 
