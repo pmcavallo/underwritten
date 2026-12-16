@@ -6,13 +6,13 @@ Underwritten takes a fictional insurer's AI systems through a full governance li
 
 ## Status
 
-Stages 1 and 2 of 7 work for all five systems. Stage 3 is in progress for the claims agent. Everything runs from recordings, with no API key and no model calls.
+Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent. Everything runs from recordings, with no API key and no model calls.
 
 | Stage | Status |
 |---|---|
 | 1. Inventory and risk tier | Working; all five tiers confirmed for demonstration |
 | 2. Policy, owners and authority | Working |
-| 3. Impact assessment and risk register | In progress for `claims-agent`: the impact assessment and an intake memo are done; the risk register has not been recorded |
+| 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model and still needs a person's review |
 | 4 to 7. Evaluation, red team, runtime control, drill and decision | Not built |
 
 ## Run it
@@ -77,4 +77,5 @@ Finish these before the repo goes public.
 - The EU AI Act entries were checked in the EUR-Lex consolidated text, not in the printed Official Journal issues.
 - The insurer's states are not chosen yet, so state rules are listed with the condition under which they would apply.
 - The impact assessment and the intake memo are written for this project, not computed. The memo follows the MROps format, but MROps was not run.
+- A model wrote the risk register. The laws and rules it mentions have not been checked.
 - Nothing enforces the authority limits until stage 6 is built.

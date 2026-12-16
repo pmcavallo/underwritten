@@ -1,6 +1,6 @@
 # Cost estimate for recording model output
 
-Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. Nothing here has been run. Every figure covers one run of all five systems, with no retries.
+Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
 
 ## The models these projects name are retired
 
