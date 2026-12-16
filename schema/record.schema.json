@@ -1907,8 +1907,7 @@
                 "notes",
                 "models",
                 "plan",
-                "deviations",
-                "earlier_versions"
+                "deviations"
               ],
               "additionalProperties": false,
               "properties": {
