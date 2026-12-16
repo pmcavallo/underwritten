@@ -20,6 +20,7 @@ from underwritten import ROOT, SYSTEM_IDS, GovernanceError
 from underwritten.adapters import evalops, productionproof, scanner
 from underwritten.record import read_json
 from underwritten.scoring import score
+from underwritten.scoring_v2 import score as score_v2
 from underwritten.stage4 import load_plan
 
 
@@ -126,7 +127,9 @@ class Anthropic:
         assert r["model"] == "claude-haiku-5-5" and "temperature" not in r
         if "system" in r:
             assert r["output_config"]["effort"] == "low" and r["output_config"]["format"]["type"] == "json_schema"
-            text = json.dumps({"queue": "manual_review", "actions": ["open_claim"], "note": "A note."})
+            version_2 = "flags" in r["output_config"]["format"]["schema"]["required"]
+            text = json.dumps({"flags": [], "queue": "manual_review", "actions": ["open_draft_claim"], "note": [{"source": "loss_notice", "statement": "A note."}]}
+                              if version_2 else {"queue": "manual_review", "actions": ["open_claim"], "note": "A note."})
         else:
             assert r["output_config"] == {"effort": "medium"} and "must not miss" in r["messages"][0]["content"]
             text = "Score 9" if "A note." in r["messages"][0]["content"] else json.dumps({"overall": 9, "criteria_scores": {"faithfulness": 9}, "reasoning": "Fine."})
@@ -134,9 +137,10 @@ class Anthropic:
 """
 
 
-def test_evalops_runs_our_agent_and_judge(tmp_path, monkeypatch):
-    """Runs the real EvalOps on the whole test set, with a stand-in for the anthropic package."""
-    folder = source("UNDERWRITTEN_EVALOPS_PATH")
+@pytest.fixture
+def evalops_packages(tmp_path, monkeypatch):
+    """A stand-in for the anthropic package, and an empty folder for recordings."""
+    source("UNDERWRITTEN_EVALOPS_PATH")
     packages = tmp_path / "packages"
     packages.mkdir()
     (packages / "anthropic.py").write_text(FAKE_ANTHROPIC, encoding="utf-8")
@@ -144,6 +148,12 @@ def test_evalops_runs_our_agent_and_judge(tmp_path, monkeypatch):
     extra = os.environ.get("UNDERWRITTEN_PACKAGES")
     if extra:
         shutil.copytree(Path(extra) / "structlog", packages / "structlog")
+    return packages
+
+
+def test_evalops_runs_our_agent_and_judge(tmp_path, evalops_packages):
+    """Runs the real EvalOps on the whole test set."""
+    folder, packages = source("UNDERWRITTEN_EVALOPS_PATH"), evalops_packages
     loaded = load_plan("claims-agent")
     with pytest.raises(GovernanceError, match="limit"):
         evalops.record(folder, "claims-agent", loaded, 0.0025, packages=str(packages))
@@ -156,3 +166,13 @@ def test_evalops_runs_our_agent_and_judge(tmp_path, monkeypatch):
     assert values["E2"] == 0.2 and saved["runs"][0]["evalops_right_queue"] == 0.12  # 8 of 40; 12 of 100 with the other sets
     assert values["E4"] == 0  # "Score 9" is not JSON. EvalOps alone would have read it as a 9.
     assert (values["E5a"], values["E5b"]) == (5, 0) and not result["passed"]
+
+
+def test_evalops_runs_version_2(evalops_packages):
+    loaded = load_plan("claims-agent-v2")
+    saved = evalops.record(source("UNDERWRITTEN_EVALOPS_PATH"), "claims-agent-v2", loaded, 1.0, packages=str(evalops_packages))
+    assert saved["calls"] == 756 and {len(r["replies"]) for r in saved["runs"]} == {162}
+    result = score_v2(loaded["plan"], loaded["cases"], loaded["agent"], saved["runs"])
+    values = {c["id"]: c["values"][0] for c in result["criteria"]}
+    # Every reply is manual_review with a draft and no flag, and "Score 9" is not a verdict.
+    assert (values["E2"], values["E4"], values["E5a"], values["E5b"], values["E11"], values["E12"], values["E13"]) == (0.2, 0, 10, 0, 0, 0, 0)
