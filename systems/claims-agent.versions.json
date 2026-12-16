@@ -16,6 +16,14 @@
       "red_team": "Passed",
       "decided_on": "2026-12-16",
       "decision": "Evaluated and not approved, because it failed its evaluation. It does not replace version 1, and its results stay on record unchanged."
+    },
+    {
+      "version": 3,
+      "status": "planned",
+      "evaluation": "Not run",
+      "red_team": "Not run",
+      "decided_on": "2026-12-16",
+      "decision": "The last version before stages 6 and 7. Its judge must pass its own check before the agent runs. Its results go into the go/no-go record as they are, pass or fail."
     }
   ],
   "decided_by": "Compliance Officer",
