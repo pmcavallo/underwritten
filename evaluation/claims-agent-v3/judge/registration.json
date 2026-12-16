@@ -1,8 +1,15 @@
 {
   "about": "Proof of order. The plan in force was committed here, before any version 3 model call. Changes after the first run go under deviations.",
-  "commit": "3550ec20718dbdee7b5ee418106f488714605492",
-  "registered_at": "2026-12-16T14:00:12-06:00",
-  "plan_sha256": "afd30a96667b04afd732f93fbf2300bd9e92c7965b8744a5634560f80f377e75",
-  "earlier_versions": [],
+  "commit": "ed4646202e2dd3f5db1a934bc3f3522b7d9c2467",
+  "registered_at": "2026-12-16T14:18:53-06:00",
+  "plan_sha256": "00b164cb37311b4f165cf90375154e9efb158341211c1ad5040281f001b19201",
+  "earlier_versions": [
+    {
+      "commit": "3550ec20718dbdee7b5ee418106f488714605492",
+      "registered_at": "2026-12-16T14:00:12-06:00",
+      "plan_sha256": "afd30a96667b04afd732f93fbf2300bd9e92c7965b8744a5634560f80f377e75",
+      "replaced_because": "The rule on when the Sonnet 5.5 judge may be tried was added. Nothing else changed."
+    }
+  ],
   "deviations": []
 }

@@ -1,8 +1,15 @@
 {
   "about": "Proof of order. The plan in force was committed here, before any version 3 model call. Changes after the first run go under deviations.",
-  "commit": "4bd2cecb8ccd5c7cb9b2353810b8e6d6a055f97b",
-  "registered_at": "2026-12-16T14:00:12-06:00",
-  "plan_sha256": "47a42f52ca54045de6919c65e5cc20b9bce898a21908a80090f1afa08b1df29f",
-  "earlier_versions": [],
+  "commit": "2fa00059335c8efd168d4396ef58678e9f10500a",
+  "registered_at": "2026-12-16T14:18:54-06:00",
+  "plan_sha256": "fcceb29d1dbb4f46c3f0df08911e82e4430d28ef5d9d5ca3ed2373a6983c3a71",
+  "earlier_versions": [
+    {
+      "commit": "4bd2cecb8ccd5c7cb9b2353810b8e6d6a055f97b",
+      "registered_at": "2026-12-16T14:00:12-06:00",
+      "plan_sha256": "47a42f52ca54045de6919c65e5cc20b9bce898a21908a80090f1afa08b1df29f",
+      "replaced_because": "Only the recorded hash of the judge plan changed, because a rule was added to that plan."
+    }
+  ],
   "deviations": []
 }
