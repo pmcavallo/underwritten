@@ -6,14 +6,14 @@ Underwritten takes a fictional insurer's AI systems through a full governance li
 
 ## Status
 
-Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and its stage 4 evaluation is planned but not run. Everything runs from recordings, with no API key and no model calls.
+Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and so does stage 4, where the agent failed its evaluation. Everything runs from recordings, with no API key and no model calls.
 
 | Stage | Status |
 |---|---|
 | 1. Inventory and risk tier | Working; all five tiers confirmed for demonstration |
 | 2. Policy, owners and authority | Working |
 | 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model, then reviewed for demonstration |
-| 4. Evaluation | Planned for `claims-agent`: the test set is written and the thresholds are committed; nothing has been run |
+| 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95% |
 | 5 to 7. red team, runtime control, drill and decision | Not built |
 
 ## Run it

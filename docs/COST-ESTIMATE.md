@@ -1,6 +1,6 @@
 # Cost estimate for recording model output
 
-Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
+Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation is below. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
 
 ## The models these projects name are retired
 
@@ -33,7 +33,7 @@ Requests to a retired model fail, so each project needs a current model. A new m
 
 ## Stage 4: EvalOps on Haiku 5.5
 
-**Waiting for approval.** This is the claims agent's evaluation only: 3 runs, with the same prices as above.
+**Approved and run on 2026-12-16: 450 calls, $0.1272.** This is the claims agent's evaluation only: 3 runs, with the same prices as above. The figures below are the estimate made before the run.
 
 | Part | Calls | Most it can cost |
 |---|---|---|
