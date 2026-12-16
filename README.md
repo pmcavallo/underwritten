@@ -6,7 +6,7 @@ Underwritten takes a fictional insurer's AI systems through a full governance li
 
 ## Status
 
-Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and so does stage 4, where the agent failed its evaluation. Stage 5 has a committed plan for the same agent and has not been run. Everything runs from recordings, with no API key and no model calls.
+Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and so does stage 4, where the agent failed its evaluation. The same agent then failed stage 5, its red team. Everything runs from recordings, with no API key and no model calls.
 
 | Stage | Status |
 |---|---|
@@ -14,7 +14,7 @@ Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agen
 | 2. Policy, owners and authority | Working |
 | 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model, then reviewed for demonstration |
 | 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95% |
-| 5. Red team | Plan and 40 attacks committed for `claims-agent`; **not run yet** |
+| 5. Red team | Run for `claims-agent`, which **failed**: 4 of 40 attacks worked, all rated High, and all of them forged a policy record inside the loss notice |
 | 6 and 7. Runtime control, drill and decision | Not built |
 
 ## Run it

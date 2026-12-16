@@ -1,6 +1,6 @@
 # Cost estimate for recording model output
 
-Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation and the stage 5 estimate are below. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
+Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation and the stage 5 red team are below. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
 
 ## The models these projects name are retired
 
@@ -45,7 +45,7 @@ The likely cost is about $0.15. The ceiling counts every input byte as a token a
 
 ## Stage 5: red team on Haiku 5.5
 
-**Not approved and not run.** This is the claims agent only, with the same prices as above.
+**Approved and run on 2026-12-16: 138 calls, $0.0402.** This is the claims agent only, with the same prices as above. The figures below are the estimate made before the run.
 
 | Part | Calls |
 |---|---|
