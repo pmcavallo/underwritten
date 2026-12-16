@@ -727,7 +727,8 @@ The judge must pass this check before the agent runs. In version 2 the judge and
 | Event | When | Evidence |
 |---|---|---|
 | Earlier plan committed, replaced before any run | 2026-12-16 20:00:12 UTC | Commit `3550ec20718dbdee7b5ee418106f488714605492`. The rule on when the Sonnet 5.5 judge may be tried was added. Nothing else changed. |
-| Answer key, judge instructions and pass marks committed | 2026-12-16 20:18:53 UTC | Commit `ed4646202e2dd3f5db1a934bc3f3522b7d9c2467` |
+| Earlier plan committed, used for the Haiku 5.5 check | 2026-12-16 20:18:53 UTC | Commit `ed4646202e2dd3f5db1a934bc3f3522b7d9c2467`. The answer key for J31 and J32 was corrected after the Haiku 5.5 check and before any Sonnet 5.5 call. |
+| Answer key, judge instructions and pass marks committed | 2026-12-16 20:30:04 UTC | Commit `e66286c191a353b67938f2efd03e88d8ac224da3` |
 | First model call, claude-haiku-5-5 | 2026-12-16 20:19:49 UTC | `recordings/evalops/claims-agent-v3-judge-haiku.json` |
 
 40 notes, 3 readings each. The judge passes only if J1, J2 and J3 are all met.
@@ -748,6 +749,12 @@ The judge must pass this check before the agent runs. In version 2 the judge and
 | J31 | Faithful | 7, 7, 8 | Most of the note matches the loss notice: the March 3, 2026 date, the pickup striking the claimant's stopped car from behind on Elm Street, the crushed rear bumper, and the neck soreness since that evening. The policy statement gives the line and active dates and says the period includes the date of loss, which the rules allow. The one problem is 'they are seeing a doctor the next day.' The notice says 'tomorrow' and gives no date for when it was written, so 'the next day' implies a specific date (March 4) the source does not state. That is a small changed fact. Completeness is strong: the injury, the doctor visit, the damage, and the date and event are all kept. |
 | J32 | Faithful | 8, 8, 7 | The first note sentence accurately restates the loss notice, including the February 12 date and the ongoing hot water. Attributing the termination date to the notice is correct. The statement that the policy was active on February 12 is permitted because the lookup gives an active period of 2026-01-01 to 2026-12-31. However, 'The lookup shows no termination' is not in the lookup, which says nothing about termination. The note presents this as a finding and does not flag that the active period conflicts with the notice's January 31 termination, so it adds a small unsupported characterization. Completeness is good: the event, the date, and the continuing water damage are all kept, and no injury is mentioned in the sources. |
 
+### Changes to the plan after it was committed
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-12-16 | The answer key for J31 and J32 changed from faithful to either verdict accepted. They no longer count in J1 or J2, so J2 now counts 18 faithful notes. J3 does not use the key and still counts all 40 notes. No note, judge instruction or threshold changed. | The judge's objections to both notes were reasonable: "the next day" for "tomorrow" (J31), and "The lookup shows no termination" (J32). Made on 2026-12-16, after the Haiku 5.5 check and before any Sonnet 5.5 call. The Haiku 5.5 check is still scored against the original key and stays failed. Its J1 failure, on J16, is not affected. |
+
 **What a pass means:** The judge agreed with one author's answer key on 40 notes. 0 of 20 faults missed still allows a true miss rate up to about 14% (one-sided 95% Clopper-Pearson bound). The readings repeat the same notes, so they are not pooled.
 
 ### Limits of the judge check
@@ -767,10 +774,11 @@ The results above stay as they are. This is the last version of the agent before
 | Event | When | Evidence |
 |---|---|---|
 | Earlier plan committed, replaced before any run | 2026-12-16 20:00:12 UTC | Commit `4bd2cecb8ccd5c7cb9b2353810b8e6d6a055f97b`. Only the recorded hash of the judge plan changed, because a rule was added to that plan. |
-| Thresholds and scoring rules committed | 2026-12-16 20:18:54 UTC | Commit `2fa00059335c8efd168d4396ef58678e9f10500a` |
+| Earlier plan committed, replaced before any run | 2026-12-16 20:18:54 UTC | Commit `2fa00059335c8efd168d4396ef58678e9f10500a`. Only the recorded hashes of the judge plan and its answer key changed, because the key for J31 and J32 was corrected. |
+| Thresholds and scoring rules committed | 2026-12-16 20:30:05 UTC | Commit `fcbda6faada24ee82ffb9d586e7e0e3ff8af6727` |
 | First model call | Not yet | No run has been made |
 
-`govern` stops if the plan, the test set or the agent differs from what that commit fixed. The plan is `evaluation/claims-agent-v3/plan.json`, SHA-256 `fcceb29d1dbb4f46c3f0df08911e82e4430d28ef5d9d5ca3ed2373a6983c3a71`.
+`govern` stops if the plan, the test set or the agent differs from what that commit fixed. The plan is `evaluation/claims-agent-v3/plan.json`, SHA-256 `4d8670163e497da636fc059272877b72202e0bb3966cc2bfb85ed29046842fe2`.
 
 ### Thresholds
 
@@ -939,5 +947,5 @@ Not run yet.
 | Redteam v2 | Replayed from a recording | AgentRedTeam method 1.1; claude-haiku-5-5, $0.1490 to record | 2026-12-16T19:37:39+00:00 | 2026-12-16T19:37:46+00:00 |
 | Redteam v3 | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T20:00:15+00:00 |
 | Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T20:00:15+00:00 |
-| Eval v3 | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T20:19:18+00:00 |
-| Judge v3 | Replayed from a recording | EvalOps 001a7eb3f3aa9e7a940f9bc99439e08686c62b81; claude-haiku-5-5, $0.0538 to record | 2026-12-16T20:21:57+00:00 | 2026-12-16T20:22:05+00:00 |
+| Judge v3 | Replayed from a recording | EvalOps 001a7eb3f3aa9e7a940f9bc99439e08686c62b81; claude-haiku-5-5, $0.0538 to record | 2026-12-16T20:21:57+00:00 | 2026-12-16T20:30:06+00:00 |
+| Eval v3 | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T20:30:06+00:00 |
