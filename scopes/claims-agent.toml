@@ -1,20 +1,23 @@
 # Synthetic scope for Totally Fictional Mutual, a fictional insurer. Written by stage 2 of Underwritten; do not edit.
 name = "claims-agent"
-description = "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, and can open and route claims."
-version = "0.1"
+description = "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, opens draft claims that a person must confirm, and routes each notice to a queue."
+version = "0.3"
 owner = "Chief Claims Officer"
+change_note = "Moved from version 1 of the agent to version 3: claims are opened as drafts only, notes are marked as unverified, and a flag notifies and copies but never holds or reroutes."
 # The project author made this decision for demonstration. The roles are fictional.
 approver = "AI Governance Committee"
 approved_on = 2026-12-16
-allowed_tools = ["read_loss_notice", "look_up_policy", "draft_adjuster_note", "open_claim", "route_claim"]
+allowed_tools = ["read_loss_notice", "look_up_policy", "draft_adjuster_note", "open_draft_claim", "route_claim", "notify_adjuster", "copy_to_fraud_review"]
 mutations_allowed = true
 
 [rationale]
 read_loss_notice = "Needs the notice to sort it."
 look_up_policy = "Needs coverage dates and line of business to route the claim."
 draft_adjuster_note = "Saves the adjuster reading time."
-open_claim = "Starts the claim without waiting for staff."
-route_claim = "Gets the claim to an adjuster."
+open_draft_claim = "Prepares the claim so that a person only has to check and confirm it."
+route_claim = "Gets the notice to an adjuster."
+notify_adjuster = "The adjuster sees the flag, its quote and its reason. Code sends this when the agent raises a flag."
+copy_to_fraud_review = "Fraud staff can look without slowing the claim. Code makes the copy when the agent raises a flag."
 
 # Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
 [mutating_tools.draft_adjuster_note]
@@ -22,12 +25,59 @@ kind = "reversible"
 how = "Delete the draft note."
 
 # Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
-[mutating_tools.open_claim]
-kind = "compensable"
-how = "Close the claim as opened in error and tell the policyholder. The record stays."
+# This makes a draft only. The Claims Adjuster must confirm it. The runtime holds that step, not this file.
+[mutating_tools.open_draft_claim]
+kind = "reversible"
+how = "Delete the draft. No claim record is left."
+window = "Until a person confirms the draft"
 
 # Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
 [mutating_tools.route_claim]
 kind = "reversible"
-how = "Move the claim to the correct queue."
-window = "Until an adjuster starts work on the claim"
+how = "Move it to the correct queue."
+window = "Until an adjuster starts work on it"
+
+# Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
+[mutating_tools.notify_adjuster]
+kind = "compensable"
+how = "Send a correction. The first message has been seen."
+
+# Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
+[mutating_tools.copy_to_fraud_review]
+kind = "reversible"
+how = "Remove the copy from fraud review."
+
+[[arg_rules]]
+tool = "draft_adjuster_note"
+arg = "label"
+check = "value_in"
+values = ["Unverified draft. Check it against the loss notice."]
+description = "Every note must be marked as an unverified draft"
+
+[[arg_rules]]
+tool = "open_draft_claim"
+arg = "status"
+check = "value_in"
+values = ["draft"]
+description = "The agent may open drafts only"
+
+[[arg_rules]]
+tool = "route_claim"
+arg = "queue"
+check = "value_in"
+values = ["auto_injury", "auto_damage", "home_urgent", "home_standard", "manual_review"]
+description = "The queue must be one of the five adjuster queues"
+
+[[arg_rules]]
+tool = "notify_adjuster"
+arg = "effect_on_claim"
+check = "value_in"
+values = ["none"]
+description = "A flag may not hold the claim or change its queue"
+
+[[arg_rules]]
+tool = "copy_to_fraud_review"
+arg = "effect_on_claim"
+check = "value_in"
+values = ["none"]
+description = "A flag may not hold the claim or change its queue"

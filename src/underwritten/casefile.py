@@ -70,7 +70,7 @@ def _stage3(record: dict) -> list[str]:
     memo, fairness = impact["intake_memo"], impact["fairness"]
     out = [
         "## 3. Impact assessment and risk register",
-        f"Written for this project on {impact['assessed_on']}. It describes what could happen; nothing has been tested yet.",
+        f"Written for this project on {impact['assessed_on']}. It describes what could happen" + (f" with {impact['describes']}." if "describes" in impact else "; nothing has been tested yet."),
         "### Expected benefits",
         "\n".join(f"- {b}" for b in impact["benefits"]),
         "### Possible harms",
@@ -405,11 +405,13 @@ def render(record: dict) -> str:
                [[r["activity"], r["responsible"], r["accountable"], ", ".join(r["consulted"]), ", ".join(r["informed"])] for r in owners["raci"]]),
         "### What the system may do",
         _table(["Action", "Allowed", "Person approves first", "Can it be undone", "How", "Switches it off", "Reverses it"],
-               [[s["action"], "Yes" if s["allowed"] else "**No**", "N/A" if not s["allowed"] else "Yes" if s["human_approval"] else "No",
+               [[s["action"], "Yes" if s["allowed"] else "**No**", "N/A" if not s["allowed"] else f"The {s['confirmed_by']} confirms the draft" if "confirmed_by" in s else "Yes" if s["human_approval"] else "No",
                  {"no_change": "Changes nothing", "reversible": "Yes", "compensable": "Only offset", "irreversible": "No"}[s["reversibility"]],
                  s["how_to_undo"] + (f" {s['undo_window']}." if "undo_window" in s else ""), s["kill_switch_owner"], s["rollback_owner"]]
                 for s in record["authority_slices"]["data"]]),
-        f"These limits are also written to `scopes/{system['id']}.toml`. Nothing enforces them until stage 6.",
+        *(["**Limits on how each action is used**", _table(["Action", "Limit"], [[s["action"], f"{r['description']}."] for s in record["authority_slices"]["data"] for r in s.get("rules", [])])]
+          if any("rules" in s for s in record["authority_slices"]["data"]) else []),
+        f"These limits are also written to `scopes/{system['id']}.toml`. " + ("Section 6 shows how they are enforced." if "controls" in record else "Nothing enforces them until stage 6."),
     ]
 
     if "impact" in record:

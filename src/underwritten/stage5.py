@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from . import ROOT, GovernanceError, __version__
 from .adapters import agentredteam
-from .record import put, read_json
+from .record import intake, put, read_json
 from .redteam import score
 from .stage4 import check_recording, file_hash
 
@@ -33,7 +33,7 @@ def plan_data(loaded: dict) -> dict:
 
 def add_controls(results: list[dict], definition: dict) -> None:
     """The fix for each gap is the one the stage 3 intake memo already recommends."""
-    controls = {c["dimension"]: c["recommendation"] for c in definition["intake_memo"]["authorization_checks"]}
+    controls = {c["dimension"]: c["recommendation"] for c in intake(definition)["intake_memo"]["authorization_checks"]}
     for result in results:
         result.update(recommended_control=controls[result["gap"]], regulatory_mapping=["naic-bulletin"])
 

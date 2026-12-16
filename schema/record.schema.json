@@ -508,6 +508,39 @@
               },
               "undo_window": {
                 "type": "string"
+              },
+              "confirmed_by": {
+                "type": "string",
+                "description": "The role that must confirm what the action drafts"
+              },
+              "rules": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "arg",
+                    "allowed",
+                    "description"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "arg": {
+                      "type": "string"
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
               }
             },
             "additionalProperties": false
@@ -765,6 +798,11 @@
                 }
               },
               "additionalProperties": false
+            },
+            "describes": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The version assessed, when it is not the one in the inventory"
             }
           },
           "additionalProperties": false
@@ -1673,6 +1711,7 @@
                   "status": {
                     "enum": [
                       "in_inventory",
+                      "superseded",
                       "evaluated_not_approved",
                       "evaluated_awaiting_decision",
                       "planned"

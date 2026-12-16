@@ -86,7 +86,7 @@ def test_productionproof_accepts_our_client(tmp_path):
         "        return N(model=request['model'], stop_reason='end_turn', content=blocks, usage=N(input_tokens=7, output_tokens=3))\n",
         encoding="utf-8")
     source_path = source("UNDERWRITTEN_PRODUCTIONPROOF_PATH")
-    text = productionproof.project_text(read_json(ROOT / "systems" / "claims-agent.json"))
+    text = productionproof.project_text(read_json(ROOT / "systems" / "claims-agent.v1.json"))
     done = subprocess.run(
         [sys.executable, "-B", "-c", productionproof._WORKER, str(source_path / "src"), productionproof.MODEL, str(productionproof.MAX_OUTPUT), ""],
         input=text, capture_output=True, encoding="utf-8", cwd=tmp_path,

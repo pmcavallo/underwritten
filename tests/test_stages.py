@@ -7,6 +7,7 @@ import pytest
 
 from underwritten import ROOT, SYSTEM_IDS, GovernanceError, casefile, stage1, stage2, stage3
 from underwritten.adapters import productionproof
+from underwritten.adapters.harness import staff_slices
 from underwritten.cli import govern, main
 from underwritten.record import load_or_new, read_json, validate
 
@@ -182,23 +183,25 @@ def recordings(tmp_path, monkeypatch):
 
 
 def run_stages(d, review=None):
-    record = load_or_new(ROOT / "no-such-record.json", d["system"])
-    stage1.run(record, d)
-    stage2.run(record, d)
+    """Stages 1 and 2 on the inventory's entry, then stage 3 on the one it assessed."""
+    current = definition()
+    record = load_or_new(ROOT / "no-such-record.json", current["system"])
+    stage1.run(record, current)
+    stage2.run(record, current)
     stage3.run(record, d, review)
     validate(record)
     return record
 
 
 def test_stage_3_says_when_the_register_is_not_recorded(recordings):
-    record = run_stages(definition())
+    record = run_stages(definition("claims-agent.v1"))
     text = casefile.render(record)
     assert "risk_register" not in record and "Not recorded yet." in text and "covers stages 1 to 3" in text
     assert "MROps was not run" in text and record["provenance"][-1]["mode"] == "authored"
 
 
 def test_stage_3_builds_the_register_from_a_recording(recordings):
-    d = definition()
+    d = definition("claims-agent.v1")
     (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
     record = run_stages(d)
     first, second = record["risk_register"]["data"]["risks"]
@@ -219,7 +222,7 @@ def test_stage_3_builds_the_register_from_a_recording(recordings):
     ({"output": REGISTER.replace("R-02", "R-01")}, "repeats a risk ID"),
 ])
 def test_bad_recordings_are_refused(recordings, changes, message):
-    d = definition()
+    d = definition("claims-agent.v1")
     (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d, **changes)), encoding="utf-8")
     with pytest.raises(GovernanceError, match=message):
         run_stages(d)
@@ -234,7 +237,7 @@ def made_up_review(**changes):
 
 
 def test_review_shows_both_values_and_leaves_the_register_alone(recordings):
-    d = definition()
+    d = definition("claims-agent.v1")
     path = recordings / "claims-agent.json"
     path.write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
     before = path.read_bytes()
@@ -265,14 +268,14 @@ def test_review_shows_both_values_and_leaves_the_register_alone(recordings):
     ({"note": "Something else"}, "Project author review"),
 ])
 def test_bad_reviews_are_refused(recordings, changes, message):
-    d = definition()
+    d = definition("claims-agent.v1")
     (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
     with pytest.raises(GovernanceError, match=message):
         run_stages(d, made_up_review(**changes))
 
 
 def test_review_links_the_rule_it_names(recordings):
-    d, review = definition(), made_up_review()
+    d, review = definition("claims-agent.v1"), made_up_review()
     (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
     review["risks"]["R-02"]["rule"] = "naic-bulletin"
     rule = read_json(ROOT / "data" / "rules.json")["naic-bulletin"]
@@ -280,8 +283,35 @@ def test_review_links_the_rule_it_names(recordings):
     assert f"[naic-bulletin](../data/rules.json). Source: [{rule['title']}]({rule['source_url']})" in text
 
 
+def test_stage_3_assessed_version_1_and_says_so(tmp_path):
+    """The inventory moved to version 3. The documents written for version 1 are kept and labeled."""
+    old, new = definition("claims-agent.v1"), definition()
+    record = govern("claims-agent", tmp_path)
+    assert record["impact"]["data"]["intake_memo"] == old["intake_memo"] and "impact" not in new and "intake_memo" not in new
+    assert "version 1 of the agent" in record["impact"]["data"]["describes"] and "with version 1 of the agent" in casefile.render(record)
+
+
+def test_version_3_authority():
+    slices = {s["tool"]: s for s in definition()["slices"]}
+    agent = read_json(ROOT / "evaluation" / "claims-agent-v3" / "agent.json")
+    assert set(slices) == {*agent["tools"], *agent["on_flag"]["effects"], "open_claim"}
+    assert {t for t, s in slices.items() if not s["allowed"]} == {"open_claim", "deny_claim", "issue_payment"}
+    rules = {t: {r["arg"]: r["allowed"] for r in s["rules"]} for t, s in slices.items() if "rules" in s}
+    assert slices["open_draft_claim"]["confirmed_by"] == "Claims Adjuster" and rules["open_draft_claim"] == {"status": ["draft"]}
+    assert rules["draft_adjuster_note"]["label"][0].startswith("Unverified draft") and rules["route_claim"]["queue"] == list(agent["queues"])
+    assert all(rules[t] == {"effect_on_claim": ["none"]} for t in agent["on_flag"]["effects"])
+
+
+def test_staff_actions_name_known_roles():
+    d = definition()
+    assert {r["allowed"][0] for s in staff_slices(d["staff_actions"], d["assignments"]) if s["tool"] == "switch_off" for r in s["rules"]} == {"Claims Operations Manager"}
+    d["staff_actions"][0]["roles"] = ["Alex Testperson"]
+    with pytest.raises(GovernanceError, match="roles must come from"):
+        staff_slices(d["staff_actions"], d["assignments"])
+
+
 def test_memo_must_cover_all_eight_checks():
-    memo = definition()["intake_memo"]
+    memo = definition("claims-agent.v1")["intake_memo"]
     memo["authorization_checks"][1] = memo["authorization_checks"][0]
     with pytest.raises(GovernanceError, match="eight authorization checks"):
         stage3.check_memo(memo)

@@ -6,7 +6,7 @@ Underwritten takes a fictional insurer's AI systems through a full governance li
 
 ## Status
 
-Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and so does stage 4, where the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Version 2 is recorded as not approved, and version 1 is still the one the inventory describes. A third version failed both stages. Its judge had to pass a check of its own first: Haiku 5.5 failed it and Sonnet 5.5 passed. It is the last version before stages 6 and 7, and its results go into the go/no-go record as they are. Everything runs from recordings, with no API key and no model calls.
+Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and so does stage 4, where the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Version 2 is recorded as not approved. A third version failed both stages. Its judge had to pass a check of its own first: Haiku 5.5 failed it and Sonnet 5.5 passed. It is the last version before stages 6 and 7, the inventory now describes it, and its results go into the go/no-go record as they are. Everything runs from recordings, with no API key and no model calls.
 
 | Stage | Status |
 |---|---|
@@ -51,6 +51,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | Path | Contents |
 |---|---|
 | `systems/` | Hand-edited definition of each system: inventory, owners, allowed actions, impact assessment |
+| `systems/claims-agent.v1.json` | The claims agent's entry as it was when stage 3 assessed it |
 | `systems/<id>.review.json` | Hand-edited review of a recorded risk register: status, note and any severity or owner override for each risk |
 | `systems/<id>.versions.json` | Hand-edited status of each version of an agent. `govern` refuses one that disagrees with the results |
 | `policy/` | The insurer's AI policy, its comparison with the NAIC bulletin, and job titles |

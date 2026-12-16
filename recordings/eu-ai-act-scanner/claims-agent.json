@@ -1,9 +1,9 @@
 {
   "engine": "eu-ai-act-scanner",
   "engine_version": "271edadf9a63c83e2b35b449ec90edf302b3f527",
-  "recorded_at": "2026-12-16T15:17:04+00:00",
-  "input_sha256": "dc24ba76c6ac286693210fc13afcbb88b80a798be4edf45b407f07fd5f1537ff",
-  "input": "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, and can open and route claims.",
+  "recorded_at": "2026-12-16T21:02:38+00:00",
+  "input_sha256": "5ae32b41e9bff589dde7b9ca7975e1c1bd5d72d5479765902741f9078f080c6b",
+  "input": "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, opens draft claims that a person must confirm, and routes each notice to a queue.",
   "output": {
     "risk_level": "high_risk",
     "annex_iii_match": {

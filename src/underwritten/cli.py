@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import ROOT, SYSTEM_IDS, GovernanceError, casefile, stage1, stage2, stage3, stage4, stage5, version2, version3, versions
-from .adapters.harness import to_scope_toml
+from .adapters.harness import staff_slices, to_scope_toml
 from .record import load_or_new, read_json, save, write_text
 
 
@@ -25,8 +25,12 @@ def govern(system_id: str, out: Path = ROOT) -> dict:
     version3.run(record, definition)
     versions.run(record, definition)
     save(record, record_path)
-    write_text(out / "scopes" / f"{system_id}.toml", to_scope_toml(
-        definition["system"], definition["assignments"]["business_owner"], definition["slices"], definition["tier_confirmation"]))
+    owner, signed, scope = definition["assignments"]["business_owner"], definition["tier_confirmation"], definition.get("scope")
+    write_text(out / "scopes" / f"{system_id}.toml", to_scope_toml(definition["system"], owner, definition["slices"], signed, scope))
+    if "staff_actions" in definition:
+        write_text(out / "scopes" / f"{system_id}-staff.toml", to_scope_toml(
+            {"id": f"{system_id}-staff", "description": f"What staff may do to the work of the {definition['system']['name']}, by role."},
+            owner, staff_slices(definition["staff_actions"], definition["assignments"]), signed, {"version": "0.1", "change_note": "First version, written for stage 6."}))
     write_text(out / "casefiles" / f"{system_id}.md", casefile.render(record))
     return record
 

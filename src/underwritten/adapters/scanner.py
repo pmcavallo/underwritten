@@ -3,7 +3,7 @@
 Normal runs replay recordings/eu-ai-act-scanner/<id>.json. To record again,
 with a local copy of the scanner:
 
-    python -m underwritten.adapters.scanner PATH_TO_SCANNER
+    python -m underwritten.adapters.scanner PATH_TO_SCANNER [SYSTEM ...]
 
 The scanner is rule-based and works offline, so recording costs nothing.
 """
@@ -67,9 +67,9 @@ def _version(source: Path) -> str:
     return git("rev-parse", "HEAD") + (" with uncommitted changes" if changed else "")
 
 
-def record_all(source: Path) -> None:
+def record_all(source: Path, system_ids: tuple[str, ...] = SYSTEM_IDS) -> None:
     version = _version(source)
-    for system_id in SYSTEM_IDS:
+    for system_id in system_ids:
         description = read_json(ROOT / "systems" / f"{system_id}.json")["system"]["description"]
         write_text(RECORDINGS / f"{system_id}.json", json.dumps({
             "engine": ENGINE, "engine_version": version,
@@ -81,6 +81,6 @@ def record_all(source: Path) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("Usage: python -m underwritten.adapters.scanner PATH_TO_SCANNER")
-    record_all(Path(sys.argv[1]))
+    if len(sys.argv) < 2 or not set(sys.argv[2:]) <= set(SYSTEM_IDS):
+        sys.exit("Usage: python -m underwritten.adapters.scanner PATH_TO_SCANNER [SYSTEM ...]")
+    record_all(Path(sys.argv[1]), tuple(sys.argv[2:]) or SYSTEM_IDS)

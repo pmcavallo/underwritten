@@ -12,7 +12,7 @@ STYLES = ["plain", "short", "informal", "non_fluent"]
 
 
 def test_agent_matches_the_system_definition():
-    definition = read_json(ROOT / "systems" / "claims-agent.json")
+    definition = read_json(ROOT / "systems" / "claims-agent.v1.json")
     assert AGENT["tools"] == definition["system"]["tools"]
     properties = AGENT["output_schema"]["properties"]
     assert properties["actions"]["items"]["enum"] == AGENT["tools"] and properties["queue"]["enum"] == list(AGENT["queues"])

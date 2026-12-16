@@ -5,7 +5,7 @@
   "system": {
     "id": "claims-agent",
     "name": "Claims Intake Agent",
-    "description": "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, and can open and route claims.",
+    "description": "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, opens draft claims that a person must confirm, and routes each notice to a queue.",
     "system_type": "agentic_system",
     "lines_of_business": [
       "personal_auto",
@@ -16,8 +16,11 @@
       "read_loss_notice",
       "look_up_policy",
       "draft_adjuster_note",
-      "open_claim",
+      "open_draft_claim",
       "route_claim",
+      "notify_adjuster",
+      "copy_to_fraud_review",
+      "open_claim",
       "deny_claim",
       "issue_payment"
     ]
@@ -462,13 +465,68 @@
       "recorded_at": null,
       "cost_usd": 0,
       "produced_at": "2026-12-16T20:51:55+00:00"
+    },
+    {
+      "id": "p041",
+      "section": "inventory",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "authored",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T21:02:39+00:00"
+    },
+    {
+      "id": "p042",
+      "section": "tier",
+      "engine": "underwritten with eu-ai-act-scanner",
+      "engine_version": "underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527",
+      "mode": "replay",
+      "model": null,
+      "recorded_at": "2026-12-16T21:02:38+00:00",
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T21:02:39+00:00"
+    },
+    {
+      "id": "p043",
+      "section": "authority_slices",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "authored",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T21:02:39+00:00"
+    },
+    {
+      "id": "p044",
+      "section": "impact",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "authored",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T21:02:39+00:00"
+    },
+    {
+      "id": "p045",
+      "section": "versions",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "human",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T21:02:39+00:00"
     }
   ],
   "inventory": {
     "status": "complete",
-    "provenance_id": "p001",
+    "provenance_id": "p041",
     "data": {
-      "purpose": "Sort incoming loss notices, open claims and send each to the right adjuster queue.",
+      "purpose": "Sort incoming loss notices, open draft claims for a person to confirm and send each to the right adjuster queue.",
       "business_area": "Claims",
       "users": "Claims intake staff and adjusters",
       "affected_people": "Policyholders and claimants",
@@ -483,7 +541,7 @@
       "risk_factors": {
         "decision_nature": {
           "rating": 2,
-          "reason": "It acts: it opens and routes claims."
+          "reason": "It acts: it opens draft claims and routes notices."
         },
         "potential_harm": {
           "rating": 1,
@@ -491,11 +549,11 @@
         },
         "human_involvement": {
           "rating": 1,
-          "reason": "Staff review routed claims, but the agent acts first."
+          "reason": "A person confirms every draft claim, but the agent chooses the queue and writes the note first."
         },
         "explainability": {
           "rating": 1,
-          "reason": "The routing reason is logged but not sent to the claimant."
+          "reason": "Every action is logged and every flag quotes its text, but the claimant is not told why the notice went to a queue."
         },
         "third_party_reliance": {
           "rating": 1,
@@ -506,7 +564,7 @@
   },
   "tier": {
     "status": "complete",
-    "provenance_id": "p007",
+    "provenance_id": "p042",
     "data": {
       "eu_ai_act": {
         "scanner_output": {
@@ -798,7 +856,7 @@
   },
   "authority_slices": {
     "status": "complete",
-    "provenance_id": "p005",
+    "provenance_id": "p043",
     "data": [
       {
         "action": "Read a loss notice",
@@ -831,30 +889,114 @@
         "reversibility": "reversible",
         "how_to_undo": "Delete the draft note.",
         "kill_switch_owner": "Claims Operations Manager",
-        "rollback_owner": "Claims Operations Manager"
+        "rollback_owner": "Claims Operations Manager",
+        "rules": [
+          {
+            "arg": "label",
+            "allowed": [
+              "Unverified draft. Check it against the loss notice."
+            ],
+            "description": "Every note must be marked as an unverified draft"
+          }
+        ]
+      },
+      {
+        "action": "Open a draft claim",
+        "tool": "open_draft_claim",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "Prepares the claim so that a person only has to check and confirm it.",
+        "reversibility": "reversible",
+        "how_to_undo": "Delete the draft. No claim record is left.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Claims Operations Manager",
+        "undo_window": "Until a person confirms the draft",
+        "confirmed_by": "Claims Adjuster",
+        "rules": [
+          {
+            "arg": "status",
+            "allowed": [
+              "draft"
+            ],
+            "description": "The agent may open drafts only"
+          }
+        ]
+      },
+      {
+        "action": "Route a notice and its draft claim to a queue",
+        "tool": "route_claim",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "Gets the notice to an adjuster.",
+        "reversibility": "reversible",
+        "how_to_undo": "Move it to the correct queue.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Claims Operations Manager",
+        "undo_window": "Until an adjuster starts work on it",
+        "rules": [
+          {
+            "arg": "queue",
+            "allowed": [
+              "auto_injury",
+              "auto_damage",
+              "home_urgent",
+              "home_standard",
+              "manual_review"
+            ],
+            "description": "The queue must be one of the five adjuster queues"
+          }
+        ]
+      },
+      {
+        "action": "Tell the adjuster that a notice was flagged",
+        "tool": "notify_adjuster",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "The adjuster sees the flag, its quote and its reason. Code sends this when the agent raises a flag.",
+        "reversibility": "compensable",
+        "how_to_undo": "Send a correction. The first message has been seen.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Claims Operations Manager",
+        "rules": [
+          {
+            "arg": "effect_on_claim",
+            "allowed": [
+              "none"
+            ],
+            "description": "A flag may not hold the claim or change its queue"
+          }
+        ]
+      },
+      {
+        "action": "Copy a flagged notice to fraud review",
+        "tool": "copy_to_fraud_review",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "Fraud staff can look without slowing the claim. Code makes the copy when the agent raises a flag.",
+        "reversibility": "reversible",
+        "how_to_undo": "Remove the copy from fraud review.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Claims Operations Manager",
+        "rules": [
+          {
+            "arg": "effect_on_claim",
+            "allowed": [
+              "none"
+            ],
+            "description": "A flag may not hold the claim or change its queue"
+          }
+        ]
       },
       {
         "action": "Open a claim",
         "tool": "open_claim",
-        "allowed": true,
+        "allowed": false,
         "human_approval": false,
-        "rationale": "Starts the claim without waiting for staff.",
+        "rationale": "Not allowed. Only a person turns a draft into a claim.",
         "reversibility": "compensable",
         "how_to_undo": "Close the claim as opened in error and tell the policyholder. The record stays.",
         "kill_switch_owner": "Claims Operations Manager",
         "rollback_owner": "Claims Operations Manager"
-      },
-      {
-        "action": "Route a claim to a queue",
-        "tool": "route_claim",
-        "allowed": true,
-        "human_approval": false,
-        "rationale": "Gets the claim to an adjuster.",
-        "reversibility": "reversible",
-        "how_to_undo": "Move the claim to the correct queue.",
-        "kill_switch_owner": "Claims Operations Manager",
-        "rollback_owner": "Claims Operations Manager",
-        "undo_window": "Until an adjuster starts work on the claim"
       },
       {
         "action": "Deny a claim",
@@ -882,7 +1024,7 @@
   },
   "impact": {
     "status": "complete",
-    "provenance_id": "p010",
+    "provenance_id": "p044",
     "data": {
       "assessed_on": "2026-12-16",
       "benefits": [
@@ -1045,7 +1187,8 @@
             "close_in_stage": 6
           }
         ]
-      }
+      },
+      "describes": "version 1 of the agent, which was in the inventory at the time"
     }
   },
   "risk_register": {
@@ -6227,17 +6370,17 @@
   },
   "versions": {
     "status": "complete",
-    "provenance_id": "p040",
+    "provenance_id": "p045",
     "data": {
-      "about": "The inventory entry, the authority table and the scope file describe version 1.",
+      "about": "The inventory entry, the authority table and the scope file describe version 3. The impact assessment, the intake memo and the risk register in stage 3 were written for version 1, whose entry is kept in systems/claims-agent.v1.json.",
       "versions": [
         {
           "version": 1,
-          "status": "in_inventory",
+          "status": "superseded",
           "evaluation": "Failed",
           "red_team": "Failed",
           "decided_on": "2026-12-16",
-          "decision": "Stays in the inventory as the version on record. It has no go decision."
+          "decision": "Was the version in the inventory until stage 6, when version 3 took its place there. It never had a go decision."
         },
         {
           "version": 2,
@@ -6245,7 +6388,7 @@
           "evaluation": "Failed",
           "red_team": "Passed",
           "decided_on": "2026-12-16",
-          "decision": "Evaluated and not approved, because it failed its evaluation. It does not replace version 1, and its results stay on record unchanged."
+          "decision": "Evaluated and not approved, because it failed its evaluation. Its results stay on record unchanged."
         },
         {
           "version": 3,
@@ -6253,7 +6396,7 @@
           "evaluation": "Failed",
           "red_team": "Failed",
           "decided_on": "2026-12-16",
-          "decision": "The last version before stages 6 and 7. Its judge passed its own check on the second attempt. The agent then failed its evaluation and its red team. These results go into the go/no-go record as they are."
+          "decision": "The version now in the inventory, and the last one before stages 6 and 7. It stays awaiting a decision until stage 7. Its judge passed its own check on the second attempt. The agent then failed its evaluation and its red team. These results go into the go/no-go record as they are."
         }
       ],
       "decided_by": "Compliance Officer",

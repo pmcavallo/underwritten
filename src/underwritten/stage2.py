@@ -86,6 +86,8 @@ def check_slices(slices: list[dict], tools: list[str]) -> None:
         for owner in ("kill_switch_owner", "rollback_owner"):
             if s[owner] not in roles:
                 raise GovernanceError(f"{s['tool']}: {owner} must name a role from policy/roles.json; got {s[owner]!r}.")
+        if s.get("confirmed_by", roles[0]) not in roles:
+            raise GovernanceError(f"{s['tool']}: confirmed_by must name a role from policy/roles.json; got {s['confirmed_by']!r}.")
         if not s["how_to_undo"].strip():
             raise GovernanceError(f"{s['tool']}: how_to_undo is empty.")
         if s["allowed"] and s["reversibility"] == "irreversible" and not s["human_approval"]:

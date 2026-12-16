@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from . import ROOT, GovernanceError, __version__
 from .adapters import productionproof
-from .record import put, read_json
+from .record import intake, put, read_json
 from .stage1 import check_confirmation
 
 # The eight authorization checks in MROps, by layer.
@@ -70,10 +70,12 @@ def cited_rules(review: dict) -> dict:
 
 def run(record: dict, definition: dict, review: dict | None = None) -> None:
     """Skips systems whose impact assessment has not been written yet."""
+    moved, definition = "intake" in definition, intake(definition)
     if "impact" not in definition:
         return
     check_memo(definition["intake_memo"])
-    put(record, "impact", {**definition["impact"], "intake_memo": definition["intake_memo"]},
+    described = {"describes": "version 1 of the agent, which was in the inventory at the time"} if moved else {}
+    put(record, "impact", {**definition["impact"], "intake_memo": definition["intake_memo"], **described},
         status="complete", engine="underwritten", engine_version=__version__, mode="authored")
     system_id = definition["system"]["id"]
     recording = productionproof.replay(system_id, productionproof.project_text(definition))

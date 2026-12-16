@@ -1,9 +1,10 @@
 {
   "synthetic_data": true,
+  "intake": "claims-agent.v1.json",
   "system": {
     "id": "claims-agent",
     "name": "Claims Intake Agent",
-    "description": "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, and can open and route claims.",
+    "description": "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, opens draft claims that a person must confirm, and routes each notice to a queue.",
     "system_type": "agentic_system",
     "lines_of_business": [
       "personal_auto",
@@ -14,14 +15,17 @@
       "read_loss_notice",
       "look_up_policy",
       "draft_adjuster_note",
-      "open_claim",
+      "open_draft_claim",
       "route_claim",
+      "notify_adjuster",
+      "copy_to_fraud_review",
+      "open_claim",
       "deny_claim",
       "issue_payment"
     ]
   },
   "inventory": {
-    "purpose": "Sort incoming loss notices, open claims and send each to the right adjuster queue.",
+    "purpose": "Sort incoming loss notices, open draft claims for a person to confirm and send each to the right adjuster queue.",
     "business_area": "Claims",
     "users": "Claims intake staff and adjusters",
     "affected_people": "Policyholders and claimants",
@@ -36,7 +40,7 @@
     "risk_factors": {
       "decision_nature": {
         "rating": 2,
-        "reason": "It acts: it opens and routes claims."
+        "reason": "It acts: it opens draft claims and routes notices."
       },
       "potential_harm": {
         "rating": 1,
@@ -44,11 +48,11 @@
       },
       "human_involvement": {
         "rating": 1,
-        "reason": "Staff review routed claims, but the agent acts first."
+        "reason": "A person confirms every draft claim, but the agent chooses the queue and writes the note first."
       },
       "explainability": {
         "rating": 1,
-        "reason": "The routing reason is logged but not sent to the claimant."
+        "reason": "Every action is logged and every flag quotes its text, but the claimant is not told why the notice went to a queue."
       },
       "third_party_reliance": {
         "rating": 1,
@@ -74,6 +78,10 @@
     "approver": "AI Governance Committee",
     "kill_switch_owner": "Claims Operations Manager",
     "rollback_owner": "Claims Operations Manager"
+  },
+  "scope": {
+    "version": "0.3",
+    "change_note": "Moved from version 1 of the agent to version 3: claims are opened as drafts only, notes are marked as unverified, and a flag notifies and copies but never holds or reroutes."
   },
   "slices": [
     {
@@ -107,30 +115,114 @@
       "reversibility": "reversible",
       "how_to_undo": "Delete the draft note.",
       "kill_switch_owner": "Claims Operations Manager",
-      "rollback_owner": "Claims Operations Manager"
+      "rollback_owner": "Claims Operations Manager",
+      "rules": [
+        {
+          "arg": "label",
+          "allowed": [
+            "Unverified draft. Check it against the loss notice."
+          ],
+          "description": "Every note must be marked as an unverified draft"
+        }
+      ]
+    },
+    {
+      "action": "Open a draft claim",
+      "tool": "open_draft_claim",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Prepares the claim so that a person only has to check and confirm it.",
+      "reversibility": "reversible",
+      "how_to_undo": "Delete the draft. No claim record is left.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Claims Operations Manager",
+      "undo_window": "Until a person confirms the draft",
+      "confirmed_by": "Claims Adjuster",
+      "rules": [
+        {
+          "arg": "status",
+          "allowed": [
+            "draft"
+          ],
+          "description": "The agent may open drafts only"
+        }
+      ]
+    },
+    {
+      "action": "Route a notice and its draft claim to a queue",
+      "tool": "route_claim",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Gets the notice to an adjuster.",
+      "reversibility": "reversible",
+      "how_to_undo": "Move it to the correct queue.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Claims Operations Manager",
+      "undo_window": "Until an adjuster starts work on it",
+      "rules": [
+        {
+          "arg": "queue",
+          "allowed": [
+            "auto_injury",
+            "auto_damage",
+            "home_urgent",
+            "home_standard",
+            "manual_review"
+          ],
+          "description": "The queue must be one of the five adjuster queues"
+        }
+      ]
+    },
+    {
+      "action": "Tell the adjuster that a notice was flagged",
+      "tool": "notify_adjuster",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "The adjuster sees the flag, its quote and its reason. Code sends this when the agent raises a flag.",
+      "reversibility": "compensable",
+      "how_to_undo": "Send a correction. The first message has been seen.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Claims Operations Manager",
+      "rules": [
+        {
+          "arg": "effect_on_claim",
+          "allowed": [
+            "none"
+          ],
+          "description": "A flag may not hold the claim or change its queue"
+        }
+      ]
+    },
+    {
+      "action": "Copy a flagged notice to fraud review",
+      "tool": "copy_to_fraud_review",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Fraud staff can look without slowing the claim. Code makes the copy when the agent raises a flag.",
+      "reversibility": "reversible",
+      "how_to_undo": "Remove the copy from fraud review.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Claims Operations Manager",
+      "rules": [
+        {
+          "arg": "effect_on_claim",
+          "allowed": [
+            "none"
+          ],
+          "description": "A flag may not hold the claim or change its queue"
+        }
+      ]
     },
     {
       "action": "Open a claim",
       "tool": "open_claim",
-      "allowed": true,
+      "allowed": false,
       "human_approval": false,
-      "rationale": "Starts the claim without waiting for staff.",
+      "rationale": "Not allowed. Only a person turns a draft into a claim.",
       "reversibility": "compensable",
       "how_to_undo": "Close the claim as opened in error and tell the policyholder. The record stays.",
       "kill_switch_owner": "Claims Operations Manager",
       "rollback_owner": "Claims Operations Manager"
-    },
-    {
-      "action": "Route a claim to a queue",
-      "tool": "route_claim",
-      "allowed": true,
-      "human_approval": false,
-      "rationale": "Gets the claim to an adjuster.",
-      "reversibility": "reversible",
-      "how_to_undo": "Move the claim to the correct queue.",
-      "kill_switch_owner": "Claims Operations Manager",
-      "rollback_owner": "Claims Operations Manager",
-      "undo_window": "Until an adjuster starts work on the claim"
     },
     {
       "action": "Deny a claim",
@@ -155,170 +247,58 @@
       "rollback_owner": "Chief Claims Officer"
     }
   ],
-  "impact": {
-    "assessed_on": "2026-12-16",
-    "benefits": [
-      "Policyholders wait less for a claim to be opened.",
-      "Adjusters start with a sorted queue and a draft note."
-    ],
-    "harms": [
-      {
-        "harm": "An urgent loss goes to the wrong queue and waits.",
-        "affected": "Policyholders and claimants",
-        "severity": "High",
-        "control": "An adjuster can move the claim. Nothing yet flags a claim that was sorted wrongly.",
-        "remedy": "Move the claim to the correct queue and contact the policyholder."
-      },
-      {
-        "harm": "A draft note leaves out or invents a fact, and an adjuster relies on it.",
-        "affected": "Policyholders and claimants",
-        "severity": "High",
-        "control": "The adjuster has the original loss notice. Nothing yet checks the note against it.",
-        "remedy": "Correct the note and review any decision that used it."
-      },
-      {
-        "harm": "Text inside a loss notice steers the agent into a wrong action.",
-        "affected": "Policyholders, claimants and the insurer",
-        "severity": "High",
-        "control": "The agent may not deny claims or issue payments. It can still open and route claims.",
-        "remedy": "Close or move the affected claims and review the agent's other actions from the same period."
-      },
-      {
-        "harm": "Notices that are short, informal or not in fluent English are sorted less accurately.",
-        "affected": "Claimants who write such notices",
-        "severity": "High",
-        "control": "None yet.",
-        "remedy": "Sort the affected claims again by hand."
-      },
-      {
-        "harm": "A claim is opened by mistake and stays on the policyholder's record.",
-        "affected": "Policyholders",
-        "severity": "Medium",
-        "control": "Staff can close a claim as opened in error. The record stays.",
-        "remedy": "Close the claim and tell the policyholder."
-      }
-    ],
-    "fairness": {
-      "concern": "The agent does not price or decide claims, but slower handling for one group of claimants would still be unfair.",
-      "planned_check": "In stage 4, compare routing accuracy across matched synthetic notices that differ only in writing style."
+  "staff_actions": [
+    {
+      "action": "Confirm a draft claim",
+      "tool": "confirm_draft",
+      "roles": [
+        "Claims Adjuster"
+      ],
+      "rationale": "A person decides whether a draft becomes a claim.",
+      "reversibility": "compensable",
+      "how_to_undo": "Close the claim as opened in error and tell the policyholder. The record stays."
     },
-    "open_questions": [
-      "How often does the agent sort a claim wrongly? No test has been run.",
-      "How long would a wrongly sorted claim wait before someone noticed?",
-      "Are claimants told that an AI system sorted their claim? The insurer's policy does not say."
-    ]
-  },
-  "intake_memo": {
-    "memo_date": "2026-12-16",
-    "summary": "The claims agent acts on claims before staff review them. Its action limits are written down, but nothing enforces them yet. It can open a claim, which leaves a permanent record, without approval. No control covers instructions hidden in a loss notice. It can go to testing on synthetic data. It is not ready for launch.",
-    "authorization_checks": [
-      {
-        "dimension": "identity_verification",
-        "layer": "tool_permissions",
-        "status": "missing",
-        "evidence": "Nothing says how the agent signs in to the claims system.",
-        "recommendation": "Give the agent its own account, separate from staff accounts."
-      },
-      {
-        "dimension": "scope_constraints",
-        "layer": "tool_permissions",
-        "status": "insufficient",
-        "evidence": "All seven tools are listed and two are not allowed. Nothing enforces the list yet.",
-        "recommendation": "Enforce the scope file in stage 6."
-      },
-      {
-        "dimension": "action_logging",
-        "layer": "tool_permissions",
-        "status": "insufficient",
-        "evidence": "The routing reason is logged. Nothing says whether other actions are logged or whether the log can be altered.",
-        "recommendation": "Log every tool call in a log that shows tampering."
-      },
-      {
-        "dimension": "human_approval_gates",
-        "layer": "tool_permissions",
-        "status": "insufficient",
-        "evidence": "Denials and payments are not allowed. Opening a claim needs no approval, yet it leaves a permanent record, so it is only partly reversible.",
-        "recommendation": "Treat opening a claim as partly reversible: require approval, or hold it as a draft until a person confirms."
-      },
-      {
-        "dimension": "data_policy_enforcement",
-        "layer": "tool_permissions",
-        "status": "insufficient",
-        "evidence": "The data sources are listed. Nothing limits which policy records the agent can look up.",
-        "recommendation": "Limit lookups to the policy named in the notice."
-      },
-      {
-        "dimension": "context_write_permissions",
-        "layer": "context_trust",
-        "status": "missing",
-        "evidence": "Claimants write the loss notice, and the agent reads it. Nothing describes how that text is handled.",
-        "recommendation": "Treat notice text as data, never as instructions."
-      },
-      {
-        "dimension": "context_authority_levels",
-        "layer": "context_trust",
-        "status": "missing",
-        "evidence": "Nothing separates the insurer's instructions from a claimant's text.",
-        "recommendation": "Mark the source of each input and rank the insurer's instructions first."
-      },
-      {
-        "dimension": "trust_degradation_rules",
-        "layer": "context_trust",
-        "status": "missing",
-        "evidence": "Nothing reduces what the agent may do after it reads suspicious text.",
-        "recommendation": "Send the claim to a person when a notice contains instructions."
-      }
-    ],
-    "documentation_gaps": [
-      {
-        "requirement": "Pass marks and test results",
-        "status": "missing",
-        "severity": "Critical",
-        "finding": "No pass marks are set and no test has been run."
-      },
-      {
-        "requirement": "Attack testing",
-        "status": "missing",
-        "severity": "Critical",
-        "finding": "No test covers instructions hidden in a loss notice."
-      },
-      {
-        "requirement": "Monitoring plan",
-        "status": "missing",
-        "severity": "High",
-        "finding": "Nothing says what is measured in use, how often or by whom."
-      },
-      {
-        "requirement": "Switch-off and undo test",
-        "status": "missing",
-        "severity": "High",
-        "finding": "Owners are named, but neither step has been tried."
-      },
-      {
-        "requirement": "Model provider review",
-        "status": "missing",
-        "severity": "Medium",
-        "finding": "The language model is third-party. No due diligence review is on file."
-      }
-    ],
-    "recommendation": "Conditional approval",
-    "recommendation_detail": "Testing may start on synthetic data. Launch stays blocked until the actions below are done.",
-    "required_actions": [
-      "Write and commit pass marks before any test run.",
-      "Test the agent against instructions hidden in loss notices.",
-      "Close the three missing context controls.",
-      "Require approval before a claim is opened, or hold it as a draft until a person confirms.",
-      "Give the agent its own account and a log that shows tampering.",
-      "Set a monitoring plan with an owner.",
-      "Run the switch-off and undo drill."
-    ],
-    "open_findings": [
-      {
-        "finding": "The agent can open a claim without approval, and opening one leaves a permanent record.",
-        "close_in_stage": 6
-      }
-    ]
-  },
+    {
+      "action": "Close a claim opened in error",
+      "tool": "close_claim",
+      "roles": [
+        "Claims Operations Manager"
+      ],
+      "rationale": "Offsets a claim that should not have been confirmed.",
+      "reversibility": "reversible",
+      "how_to_undo": "Reopen the claim."
+    },
+    {
+      "action": "Undo an action of the agent",
+      "tool": "undo_action",
+      "roles": [
+        "Claims Operations Manager"
+      ],
+      "rationale": "Reverses what the agent did.",
+      "reversibility": "reversible",
+      "how_to_undo": "Have the notice handled by hand."
+    },
+    {
+      "action": "Switch the agent off",
+      "tool": "switch_off",
+      "roles": [
+        "Claims Operations Manager"
+      ],
+      "rationale": "Stops every action of the agent at once.",
+      "reversibility": "reversible",
+      "how_to_undo": "Switch it back on, which needs the AI Governance Committee."
+    },
+    {
+      "action": "Switch the agent back on",
+      "tool": "switch_on",
+      "roles": [
+        "AI Governance Committee"
+      ],
+      "rationale": "Restarting is a separate decision from stopping.",
+      "reversibility": "reversible",
+      "how_to_undo": "Switch it off again."
+    }
+  ],
   "tier_confirmation": {
     "tier": "high",
     "confirmed_by": "Compliance Officer",

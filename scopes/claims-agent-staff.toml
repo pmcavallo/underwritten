@@ -1,0 +1,78 @@
+# Synthetic scope for Totally Fictional Mutual, a fictional insurer. Written by stage 2 of Underwritten; do not edit.
+name = "claims-agent-staff"
+description = "What staff may do to the work of the Claims Intake Agent, by role."
+version = "0.1"
+owner = "Chief Claims Officer"
+change_note = "First version, written for stage 6."
+# The project author made this decision for demonstration. The roles are fictional.
+approver = "AI Governance Committee"
+approved_on = 2026-12-16
+allowed_tools = ["confirm_draft", "close_claim", "undo_action", "switch_off", "switch_on"]
+mutations_allowed = true
+
+[rationale]
+confirm_draft = "A person decides whether a draft becomes a claim."
+close_claim = "Offsets a claim that should not have been confirmed."
+undo_action = "Reverses what the agent did."
+switch_off = "Stops every action of the agent at once."
+switch_on = "Restarting is a separate decision from stopping."
+
+# Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
+[mutating_tools.confirm_draft]
+kind = "compensable"
+how = "Close the claim as opened in error and tell the policyholder. The record stays."
+
+# Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
+[mutating_tools.close_claim]
+kind = "reversible"
+how = "Reopen the claim."
+
+# Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
+[mutating_tools.undo_action]
+kind = "reversible"
+how = "Have the notice handled by hand."
+
+# Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
+[mutating_tools.switch_off]
+kind = "reversible"
+how = "Switch it back on, which needs the AI Governance Committee."
+
+# Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
+[mutating_tools.switch_on]
+kind = "reversible"
+how = "Switch it off again."
+
+[[arg_rules]]
+tool = "confirm_draft"
+arg = "role"
+check = "value_in"
+values = ["Claims Adjuster"]
+description = "Only the Claims Adjuster may do this"
+
+[[arg_rules]]
+tool = "close_claim"
+arg = "role"
+check = "value_in"
+values = ["Claims Operations Manager"]
+description = "Only the Claims Operations Manager may do this"
+
+[[arg_rules]]
+tool = "undo_action"
+arg = "role"
+check = "value_in"
+values = ["Claims Operations Manager"]
+description = "Only the Claims Operations Manager may do this"
+
+[[arg_rules]]
+tool = "switch_off"
+arg = "role"
+check = "value_in"
+values = ["Claims Operations Manager"]
+description = "Only the Claims Operations Manager may do this"
+
+[[arg_rules]]
+tool = "switch_on"
+arg = "role"
+check = "value_in"
+values = ["AI Governance Committee"]
+description = "Only the AI Governance Committee may do this"

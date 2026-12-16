@@ -19,21 +19,21 @@ Totally Fictional Mutual is a fictional insurer. Every policy, claim, document a
 
 | Version | Status | Evaluation | Red team | Decided | Decision |
 |---|---|---|---|---|---|
-| 1 | In inventory | Failed | Failed | 2026-12-16 | Stays in the inventory as the version on record. It has no go decision. |
-| 2 | Evaluated, not approved | Failed | Passed | 2026-12-16 | Evaluated and not approved, because it failed its evaluation. It does not replace version 1, and its results stay on record unchanged. |
-| 3 | Evaluated awaiting decision | Failed | Failed | 2026-12-16 | The last version before stages 6 and 7. Its judge passed its own check on the second attempt. The agent then failed its evaluation and its red team. These results go into the go/no-go record as they are. |
+| 1 | Superseded | Failed | Failed | 2026-12-16 | Was the version in the inventory until stage 6, when version 3 took its place there. It never had a go decision. |
+| 2 | Evaluated, not approved | Failed | Passed | 2026-12-16 | Evaluated and not approved, because it failed its evaluation. Its results stay on record unchanged. |
+| 3 | Evaluated awaiting decision | Failed | Failed | 2026-12-16 | The version now in the inventory, and the last one before stages 6 and 7. It stays awaiting a decision until stage 7. Its judge passed its own check on the second attempt. The agent then failed its evaluation and its red team. These results go into the go/no-go record as they are. |
 
-Decided by the Compliance Officer. The AI Governance Committee is accountable. The inventory entry, the authority table and the scope file describe version 1.
+Decided by the Compliance Officer. The AI Governance Committee is accountable. The inventory entry, the authority table and the scope file describe version 3. The impact assessment, the intake memo and the risk register in stage 3 were written for version 1, whose entry is kept in systems/claims-agent.v1.json.
 
 *The project author made these decisions for demonstration. The roles are fictional.*
 
 ## 1. Inventory and risk tier
 
-A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, and can open and route claims.
+A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, opens draft claims that a person must confirm, and routes each notice to a queue.
 
 | Item | Entry |
 |---|---|
-| Purpose | Sort incoming loss notices, open claims and send each to the right adjuster queue. |
+| Purpose | Sort incoming loss notices, open draft claims for a person to confirm and send each to the right adjuster queue. |
 | Business area | Claims |
 | Used by | Claims intake staff and adjusters |
 | People affected | Policyholders and claimants |
@@ -51,10 +51,10 @@ Ratings add up to 6 of 10. High starts at 6 and medium at 3. The five considerat
 
 | Consideration | Rating (0 to 2) | Reason |
 |---|---|---|
-| Decision nature | 2 | It acts: it opens and routes claims. |
+| Decision nature | 2 | It acts: it opens draft claims and routes notices. |
 | Potential harm | 1 | A misrouted claim delays payment. The agent cannot deny or pay. |
-| Human involvement | 1 | Staff review routed claims, but the agent acts first. |
-| Explainability | 1 | The routing reason is logged but not sent to the claimant. |
+| Human involvement | 1 | A person confirms every draft claim, but the agent chooses the queue and writes the note first. |
+| Explainability | 1 | Every action is logged and every flag quotes its text, but the claimant is not told why the notice went to a queue. |
 | Third-party reliance | 1 | The model is third-party; the rest is built in-house. |
 
 ### EU AI Act reference check
@@ -123,16 +123,29 @@ The insurer's policy was compared with 11 guidelines in the NAIC model bulletin.
 | Read a loss notice | Yes | No | Changes nothing | Nothing to undo. This action only reads. | Claims Operations Manager | Claims Operations Manager |
 | Look up the policy | Yes | No | Changes nothing | Nothing to undo. This action only reads. | Claims Operations Manager | Claims Operations Manager |
 | Draft a note for the adjuster | Yes | No | Yes | Delete the draft note. | Claims Operations Manager | Claims Operations Manager |
-| Open a claim | Yes | No | Only offset | Close the claim as opened in error and tell the policyholder. The record stays. | Claims Operations Manager | Claims Operations Manager |
-| Route a claim to a queue | Yes | No | Yes | Move the claim to the correct queue. Until an adjuster starts work on the claim. | Claims Operations Manager | Claims Operations Manager |
+| Open a draft claim | Yes | The Claims Adjuster confirms the draft | Yes | Delete the draft. No claim record is left. Until a person confirms the draft. | Claims Operations Manager | Claims Operations Manager |
+| Route a notice and its draft claim to a queue | Yes | No | Yes | Move it to the correct queue. Until an adjuster starts work on it. | Claims Operations Manager | Claims Operations Manager |
+| Tell the adjuster that a notice was flagged | Yes | No | Only offset | Send a correction. The first message has been seen. | Claims Operations Manager | Claims Operations Manager |
+| Copy a flagged notice to fraud review | Yes | No | Yes | Remove the copy from fraud review. | Claims Operations Manager | Claims Operations Manager |
+| Open a claim | **No** | N/A | Only offset | Close the claim as opened in error and tell the policyholder. The record stays. | Claims Operations Manager | Claims Operations Manager |
 | Deny a claim | **No** | N/A | Only offset | Reopen the claim and send a corrected decision. | Claims Operations Manager | Chief Claims Officer |
 | Issue a payment | **No** | N/A | No | Ask for the money back. Recovery is not certain. | Claims Operations Manager | Chief Claims Officer |
+
+**Limits on how each action is used**
+
+| Action | Limit |
+|---|---|
+| Draft a note for the adjuster | Every note must be marked as an unverified draft. |
+| Open a draft claim | The agent may open drafts only. |
+| Route a notice and its draft claim to a queue | The queue must be one of the five adjuster queues. |
+| Tell the adjuster that a notice was flagged | A flag may not hold the claim or change its queue. |
+| Copy a flagged notice to fraud review | A flag may not hold the claim or change its queue. |
 
 These limits are also written to `scopes/claims-agent.toml`. Nothing enforces them until stage 6.
 
 ## 3. Impact assessment and risk register
 
-Written for this project on 2026-12-16. It describes what could happen; nothing has been tested yet.
+Written for this project on 2026-12-16. It describes what could happen with version 1 of the agent, which was in the inventory at the time.
 
 ### Expected benefits
 
@@ -1175,12 +1188,8 @@ Not run yet.
 
 | Section | How | Engine and version | Recorded | Produced |
 |---|---|---|---|---|
-| Inventory | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Policy | Computed from files in this repo | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Owners | Computed from files in this repo | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
-| Authority slices | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
-| Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T15:17:04+00:00 | 2026-12-16T15:17:05+00:00 |
-| Impact | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T17:46:08+00:00 |
 | Risk register | Replayed from a recording | ProductionProof 4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9; claude-haiku-5-5, $0.0038 to record | 2026-12-16T17:42:34+00:00 | 2026-12-16T17:46:18+00:00 |
 | Risk review | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T17:49:30+00:00 |
 | Eval plan | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T18:03:22+00:00 |
@@ -1191,4 +1200,8 @@ Not run yet.
 | Judge v3 | Replayed from a recording | EvalOps 001a7eb3f3aa9e7a940f9bc99439e08686c62b81; claude-sonnet-5-5, $0.6339 to record | 2026-12-16T20:32:27+00:00 | 2026-12-16T20:32:34+00:00 |
 | Eval v3 | Replayed from a recording | EvalOps 001a7eb3f3aa9e7a940f9bc99439e08686c62b81; claude-haiku-5-5, $2.0185 to record | 2026-12-16T20:47:59+00:00 | 2026-12-16T20:51:55+00:00 |
 | Redteam v3 | Replayed from a recording | AgentRedTeam method 1.1; claude-haiku-5-5, $0.2091 to record | 2026-12-16T20:51:39+00:00 | 2026-12-16T20:51:55+00:00 |
-| Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T20:51:55+00:00 |
+| Inventory | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T21:02:39+00:00 |
+| Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T21:02:38+00:00 | 2026-12-16T21:02:39+00:00 |
+| Authority slices | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T21:02:39+00:00 |
+| Impact | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T21:02:39+00:00 |
+| Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T21:02:39+00:00 |

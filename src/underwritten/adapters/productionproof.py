@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .. import ROOT, SYSTEM_IDS, GovernanceError
-from ..record import read_json, write_text
+from ..record import intake, read_json, write_text
 
 ENGINE = "ProductionProof"
 RECORDINGS = ROOT / "recordings" / "productionproof"
@@ -177,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--approve", action="store_true", help="make the paid call")
     parser.add_argument("--env-file", default="", help="file that holds ANTHROPIC_API_KEY")
     args = parser.parse_args(argv)
-    text = project_text(read_json(ROOT / "systems" / f"{args.system}.json"))
+    text = project_text(intake(read_json(ROOT / "systems" / f"{args.system}.json")))
     tokens, most = ceiling(text)
     print(f"{ENGINE} for {args.system}: 1 call to {MODEL}, no retries.\n"
           f"Input: at most {tokens:,} tokens at ${INPUT_PRICE:.2f} per million.\n"

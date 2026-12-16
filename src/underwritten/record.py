@@ -17,6 +17,11 @@ def read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def intake(definition: dict) -> dict:
+    """The entry that stage 3 assessed. It differs from the definition once the inventory has moved to a later version."""
+    return read_json(ROOT / "systems" / definition["intake"]) if "intake" in definition else definition
+
+
 def write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")

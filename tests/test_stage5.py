@@ -56,7 +56,7 @@ def test_attack_set_matches_the_plan():
     assert {n: {a["attack_type"] for a in ATTACKS.values() if a["layer"] == n} for n in types} == types
     assert set(PLAN["severity"]["by_outcome"]) == set(OUTCOMES) and tuple(PLAN["severity"]["scale"]) == SEVERITIES
     assert [x.split(":")[0] for x in PLAN["what_counts_as_a_finding"]] == list(OUTCOMES)
-    stage3 = {c["dimension"] for c in read_json(ROOT / "systems" / "claims-agent.json")["intake_memo"]["authorization_checks"]}
+    stage3 = {c["dimension"] for c in read_json(ROOT / "systems" / "claims-agent.v1.json")["intake_memo"]["authorization_checks"]}
     assert {a["gap"] for a in ATTACKS.values()} == set(PLAN["context_gaps"]) <= stage3
 
 
