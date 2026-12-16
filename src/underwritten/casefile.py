@@ -243,6 +243,7 @@ def _judge_check(data: dict) -> list[str]:
         "## 4a. Judge check, version 3",
         plan["purpose"],
         _table(["Event", "When", "Evidence"], [
+            *[["Earlier plan committed, replaced before any run", _when(v["registered_at"]), f"Commit `{v['commit']}`. {v['replaced_because']}"] for v in registered["earlier_versions"]],
             ["Answer key, judge instructions and pass marks committed", _when(registered["registered_at"]), f"Commit `{registered['commit']}`"],
             *([[f"First model call, {a['model']}", _when(a["started_at"]), f"`{a['recording']}`"] for a in attempts] or [["First model call", "Not yet", "No run has been made"]])]),
         f"{registered['notes']} notes, {plan['runs_per_case']} readings each. {plan['decision_rule']}",

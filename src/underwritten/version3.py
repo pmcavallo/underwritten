@@ -38,6 +38,8 @@ def attempts(agent_id: str, loaded: dict) -> list[dict]:
                      "started_at": recording["started_at"], "completed_at": recording["recorded_at"], "cost_usd": recording["cost_usd"],
                      **score_judge(loaded["plan"], loaded["notes"], judge["passing_threshold"], recording["runs"])})
     done.sort(key=lambda a: datetime.fromisoformat(a["started_at"]))
+    if done and done[0]["option"] != "haiku":
+        raise GovernanceError("The sonnet judge may be tried only after the haiku judge failed its own check.")
     for earlier, later in zip(done, done[1:]):
         if earlier["passed"] or (earlier["option"], later["option"]) != ("haiku", "sonnet"):
             raise GovernanceError("A second judge check is allowed only on sonnet, and only after haiku failed.")
@@ -45,8 +47,12 @@ def attempts(agent_id: str, loaded: dict) -> list[dict]:
 
 
 def check_option(agent_id: str, loaded: dict, option: str) -> None:
-    """One judge is chosen before any call. Only a failed haiku check may be followed by sonnet."""
+    """Haiku goes first. Only a failed haiku check may be followed by sonnet, and never once an agent result exists."""
+    if any(list(adapter.RECORDINGS.glob(pattern)) for adapter in (evalops, agentredteam) for pattern in (f"{agent_id}.json", f"{agent_id}.*.partial.jsonl")):
+        raise GovernanceError("An agent result exists, so the judge cannot be changed for this version.")
     done = attempts(agent_id, loaded)
+    if not done and option != "haiku":
+        raise GovernanceError("The sonnet judge may be tried only after the haiku judge failed its own check.")
     if done and not (option == "sonnet" and [a["option"] for a in done] == ["haiku"] and not done[0]["passed"]):
         raise GovernanceError(f"The judge check already ran on {', '.join(a['option'] for a in done)}. The plan allows no further check on {option}.")
 
@@ -96,7 +102,8 @@ def run(record: dict, definition: dict) -> None:
         return
     done, registration = attempts(agent_id, judge), judge["registration"]
     plan = {"registered_at": registration["registered_at"], "commit": registration["commit"], "sha256": registration["plan_sha256"],
-            "notes": len(judge["notes"]), "models": judge["judge"]["models"], "plan": judge["plan"], "deviations": registration["deviations"]}
+            "notes": len(judge["notes"]), "models": judge["judge"]["models"], "plan": judge["plan"],
+            "earlier_versions": registration["earlier_versions"], "deviations": registration["deviations"]}
     last = evalops.replay(f"{agent_id}-judge-{done[-1]['option']}") if done else None
     _put(record, "judge_v3", plan, last, {"passed": done[-1]["passed"], "attempts": done} if done else None)
 
