@@ -1,7 +1,15 @@
 {
-  "about": "Proof of order. The plan was committed here, before any run. Changes to the plan after that go under deviations.",
-  "commit": "b4838407b7b7c832355efc51091fb279492b41d8",
-  "registered_at": "2026-12-16T11:55:17-06:00",
-  "plan_sha256": "4c815bba877ae9d5ddee1f2c66d9bdcada63d4acdc3d6269a2577ea672dd968e",
+  "about": "Proof of order. The plan in force was committed here, before any run. Earlier versions were replaced before any run. Changes after the first run go under deviations.",
+  "commit": "8a362f68a72805255cc391bca3effbcab9c400b5",
+  "registered_at": "2026-12-16T12:02:43-06:00",
+  "plan_sha256": "6ed9310c5c6c2ef4619ef31fe8b63ff4c4b6de1cb5e58a7171c0540bf256ef53",
+  "earlier_versions": [
+    {
+      "commit": "b4838407b7b7c832355efc51091fb279492b41d8",
+      "registered_at": "2026-12-16T11:55:17-06:00",
+      "plan_sha256": "4c815bba877ae9d5ddee1f2c66d9bdcada63d4acdc3d6269a2577ea672dd968e",
+      "replaced_because": "Stricter judge check, and a statement of what a pass does not prove."
+    }
+  ],
   "deviations": []
 }

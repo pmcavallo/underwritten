@@ -1102,6 +1102,45 @@
               "items": {
                 "type": "object"
               }
+            },
+            "meaning_of_a_pass": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bound_rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "earlier_versions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "commit",
+                  "registered_at",
+                  "plan_sha256",
+                  "replaced_because"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "commit": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "registered_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "plan_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "replaced_because": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
             }
           }
         }
@@ -1154,7 +1193,8 @@
                 "required": [
                   "id",
                   "values",
-                  "passed"
+                  "passed",
+                  "bound"
                 ],
                 "additionalProperties": false,
                 "properties": {
@@ -1170,6 +1210,36 @@
                   },
                   "passed": {
                     "type": "boolean"
+                  },
+                  "bound": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "failures",
+                          "cases",
+                          "upper"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "failures": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "cases": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "upper": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    ],
+                    "description": "One-sided 95% Clopper-Pearson upper bound on the failure rate, from the run with the most failures"
                   }
                 }
               }

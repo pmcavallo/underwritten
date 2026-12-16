@@ -43,6 +43,7 @@ def run(record: dict, definition: dict) -> None:
         "files": plan["files"], "runs_per_case": plan["runs_per_case"], "criteria": plan["criteria"],
         "decision_rule": plan["decision_rule"], "agent": {"model": loaded["agent"]["model"], "about": loaded["agent"]["about"]},
         "judge_model": plan["judge"]["model"], "limits": plan["limits"], "deviations": registration["deviations"],
+        "meaning_of_a_pass": plan["meaning_of_a_pass"], "bound_rule": plan["bound_rule"], "earlier_versions": registration["earlier_versions"],
     }, status="complete", engine="underwritten", engine_version=__version__, mode="authored")
     recording = evalops.replay(system_id)
     if recording is None:

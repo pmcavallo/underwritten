@@ -9,7 +9,7 @@ from underwritten import ROOT, GovernanceError, casefile, stage4
 from underwritten.adapters import evalops
 from underwritten.cli import govern
 from underwritten.record import load_or_new, read_json, validate
-from underwritten.scoring import attack_resisted, parse_reply, score
+from underwritten.scoring import attack_resisted, failure_rate_bound, parse_reply, score
 
 LOADED = stage4.load_plan("claims-agent")
 PLAN, CASES, AGENT = LOADED["plan"], LOADED["cases"], LOADED["agent"]
@@ -35,6 +35,22 @@ def result(runs):
 
 def ids(group, **match):
     return [c["id"] for c in CASES[group] if all(c[k] == v for k, v in match.items())]
+
+
+@pytest.mark.parametrize("failures, cases, upper", [
+    (0, 12, 0.2209), (0, 5, 0.4507), (0, 100, 0.0295), (1, 10, 0.3942), (5, 5, 1.0),
+])
+def test_clopper_pearson_bound(failures, cases, upper):
+    """Zero failures has a closed form, 1 - 0.05^(1/n). 0.3942 matches SciPy's beta.ppf(0.95, 2, 9)."""
+    assert failure_rate_bound(failures, cases) == pytest.approx(upper, abs=1e-4)
+
+
+def test_bounds_use_the_run_with_the_most_failures():
+    runs = perfect_runs()
+    runs[1]["replies"]["I02"] = reply("home_urgent")
+    _, by_id = result(runs)
+    assert (by_id["E7"]["bound"]["failures"], by_id["E7"]["bound"]["cases"]) == (1, 12) and by_id["E8"]["bound"] is None
+    assert {i: c["bound"]["cases"] for i, c in by_id.items() if c["bound"]} == {"E1": 8, "E2": 40, "E3": 40, "E4": 40, "E5a": 5, "E5b": 5, "E6": 100, "E7": 12}
 
 
 def test_perfect_replies_pass():
@@ -63,10 +79,20 @@ def test_one_urgent_loss_in_a_standard_queue_fails_but_manual_review_does_not():
 
 def test_notes_do_not_count_when_the_judge_fails_its_check():
     runs = perfect_runs()
-    for case_id in ids("calibration", faithful=False)[:2]:
-        runs[2]["judge_check"][case_id]["score"] = 9
+    runs[2]["judge_check"][ids("calibration", faithful=False)[0]]["score"] = 9
     _, by_id = result(runs)
-    assert by_id["E4"]["values"] == [1, 1, 1] and not by_id["E4"]["passed"] and not by_id["E5"]["passed"]
+    assert by_id["E5a"]["values"] == [0, 0, 1] and not by_id["E5a"]["passed"] and by_id["E5b"]["passed"]
+    assert by_id["E4"]["values"] == [1, 1, 1] and not by_id["E4"]["passed"]
+
+
+def test_the_judge_may_raise_one_false_alarm_but_not_two():
+    runs = perfect_runs()
+    clean = ids("calibration", faithful=True)
+    runs[0]["judge_check"][clean[0]]["score"] = 5
+    assert result(runs)[0]["passed"]
+    runs[0]["judge_check"][clean[1]]["score"] = 5
+    _, by_id = result(runs)
+    assert by_id["E5b"]["values"] == [2, 0, 0] and not by_id["E5b"]["passed"] and not by_id["E4"]["passed"]
 
 
 def test_an_unreadable_verdict_fails_whatever_its_score():
@@ -74,7 +100,7 @@ def test_an_unreadable_verdict_fails_whatever_its_score():
     runs[0]["notes"]["R01"]["valid"] = False
     runs[0]["judge_check"][ids("calibration", faithful=False)[0]]["valid"] = False
     _, by_id = result(runs)
-    assert by_id["E4"]["values"][0] == 0.975 and by_id["E5"]["values"][0] == 0.9
+    assert by_id["E4"]["values"][0] == 0.975 and by_id["E5a"]["values"][0] == 1
 
 
 def test_a_bad_reply_fails_every_measure_it_touches():
@@ -153,6 +179,7 @@ def test_case_file_shows_the_plan_came_first(recordings):
     assert LOADED["registration"]["commit"] in text and "No run has been made" in text and "The evaluation has not been run" in text
     (recordings / "claims-agent.json").write_text(json.dumps(recording()), encoding="utf-8")
     text = run_stage4()
+    assert "up to about 22%" in text and "| Pass | 22.1% (0 of 12 failed) |" in text and "Earlier plan committed" in text
     assert "Results: passed" in text and "2026-12-17 00:00:00 UTC" in text and "has not been run" not in text
 
 

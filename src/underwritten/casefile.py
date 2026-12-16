@@ -120,15 +120,20 @@ def _when(iso: str) -> str:
     return datetime.fromisoformat(iso).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
+def _bound(bound: dict | None) -> str:
+    return f"{bound['upper']:.1%} ({bound['failures']} of {bound['cases']} failed)" if bound else "N/A"
+
+
 def _stage4(record: dict) -> list[str]:
     plan = record["eval_plan"]["data"]
     results = record["eval_results"]["data"] if "eval_results" in record else None
     by_id = {c["id"]: c for c in results["criteria"]} if results else {}
-    head = ["ID", "What is measured", "Must be", *([f"Run {n}" for n in range(1, plan["runs_per_case"] + 1)] + ["Result"] if results else ["How it is counted"])]
+    head = ["ID", "What is measured", "Must be", *([f"Run {n}" for n in range(1, plan["runs_per_case"] + 1)] + ["Result", "True failure rate could be up to"] if results else ["How it is counted"])]
     out = [
         "## 4. Evaluation",
         "### Which came first",
         _table(["Event", "When", "Evidence"], [
+            *[["Earlier plan committed, replaced before any run", _when(v["registered_at"]), f"Commit `{v['commit']}`. {v['replaced_because']}"] for v in plan.get("earlier_versions", [])],
             ["Thresholds and scoring rules committed", _when(plan["registered_at"]), f"Commit `{plan['commit']}`"],
             ["First model call", _when(results["started_at"]) if results else "Not yet", f"`{results['recording']}`" if results else "No run has been made"],
         ]),
@@ -136,10 +141,11 @@ def _stage4(record: dict) -> list[str]:
         "### Thresholds" if not results else f"### Results: {'passed' if results['passed'] else 'failed'}",
         plan["decision_rule"],
         _table(head, [[c["id"], c["label"], f"{OPERATORS[c['operator']]} {c['threshold']:g}",
-                       *([f"{v:g}" for v in by_id[c["id"]]["values"]] + ["Pass" if by_id[c["id"]]["passed"] else "**Fail**"] if results else [c["rule"]])]
+                       *([f"{v:g}" for v in by_id[c["id"]]["values"]] + ["Pass" if by_id[c["id"]]["passed"] else "**Fail**", _bound(by_id[c["id"]]["bound"])] if results else [c["rule"]])]
                       for c in plan["criteria"]]),
+        f"**What a pass means:** {plan['meaning_of_a_pass']} {plan['bound_rule']}",
         f"**What was tested:** {plan['agent']['about']}" if results else f"**What will be tested:** {plan['agent']['about']}",
-        f"The agent runs on {plan['agent']['model']}. The judge, which decides E4 and E5 only, runs on {plan['judge_model']}.",
+        f"The agent runs on {plan['agent']['model']}. The judge, which decides E4, E5a and E5b only, runs on {plan['judge_model']}.",
     ]
     if results and results["failures"]:
         out += ["### Every failure", _table(["Run", "Criterion", "Case", "What happened"],

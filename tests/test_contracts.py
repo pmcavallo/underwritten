@@ -155,4 +155,4 @@ def test_evalops_runs_our_agent_and_judge(tmp_path, monkeypatch):
     values = {c["id"]: c["values"][0] for c in result["criteria"]}
     assert values["E2"] == 0.2 and saved["runs"][0]["evalops_right_queue"] == 0.12  # 8 of 40; 12 of 100 with the other sets
     assert values["E4"] == 0  # "Score 9" is not JSON. EvalOps alone would have read it as a 9.
-    assert values["E5"] == 0.5 and not result["passed"]
+    assert (values["E5a"], values["E5b"]) == (5, 0) and not result["passed"]
