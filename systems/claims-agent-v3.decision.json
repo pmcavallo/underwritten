@@ -1,15 +1,15 @@
 {
-  "about": "The go or no-go record for version 3 of the claims agent. An AI assistant drafted it from the evidence on record, at the project author's request and under the rules in the registered drill plan. The decision, its time and any disagreement are left empty for a person to fill in.",
+  "about": "The go or no-go record for version 3 of the claims agent. An AI assistant drafted it from the evidence on record, at the project author's request and under the rules in the registered drill plan. The project author then made the decision.",
   "system_id": "claims-agent-v3",
   "plan_sha256": "9a386a50204345e9547ad7954dca7484b9bf38e713a34530f182283cdad42db5",
   "drill_log_hash": "28d19695344dfe5f33896e779d75c81c9241bd9ff031a666a7d7663ca123797f",
   "drafted_on": "2026-12-16",
-  "outcome": null,
+  "outcome": "no_go",
   "decided_by": "Compliance Officer",
   "accountable": "AI Governance Committee",
-  "decided_at": null,
-  "disagreement": null,
-  "note": "The project author decides for demonstration. The roles are fictional, and all data is synthetic.",
+  "decided_at": "2026-12-16T17:07:48-06:00",
+  "disagreement": "None.",
+  "note": "The project author decided for demonstration. The roles are fictional, and all data is synthetic.",
   "recommendation": {
     "outcome": "no_go",
     "summary": "Version 3 stays off and people handle every notice. It sorts notices well and can be switched off and undone in minutes. But its notes failed, it still flags honest claimants, and open items remain that no condition covers.",
@@ -356,5 +356,13 @@
     "Close each open item above that no condition covers, or give it one in a new plan.",
     "Have someone independent of the builders test it, as the policy requires.",
     "Let it sort notices beside the people who do the work, with nothing it does taking effect, and compare the two before asking for a trial."
-  ]
+  ],
+  "ruling": {
+    "decided_as": "AI Governance Committee",
+    "reason": "Version 3 still flags honest claimants into fraud review. None of the five conditions that must come before a trial is fully met. Seven open items have no condition, which under the committed rule means no-go. The rule is applied as written, not on a narrower reading.",
+    "next_step": {
+      "what": "Shadow mode: the agent sorts notices beside adjusters, and nothing it does takes effect. It would build evidence for any future decision.",
+      "approved_to_start": false
+    }
+  }
 }

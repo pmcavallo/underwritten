@@ -125,14 +125,22 @@ def check(decision):
     stage7.check_decision(decision, PLAN, RECORD)
 
 
-def test_the_decision_is_left_for_a_person():
-    assert RECORD["decision"]["data"] == DRAFT and RECORD["decision"]["status"] == "awaiting_confirmation"
-    assert DRAFT["outcome"] is DRAFT["decided_at"] is DRAFT["disagreement"] is None and DRAFT["recommendation"]["outcome"] == "no_go"
+def test_the_decision_on_record_is_no_go():
+    data, text = RECORD["decision"]["data"], casefile.render(RECORD)
+    assert data == ON_FILE and RECORD["decision"]["status"] == "complete" and (data["outcome"], data["disagreement"]) == ("no_go", "None.")
     entry = next(e for e in RECORD["provenance"] if e["id"] == RECORD["decision"]["provenance_id"])
-    text = casefile.render(RECORD)
-    assert entry["mode"] == "authored" and "**Decision: none yet.**" in text and "draft, not decided" in text and "**Empty. No one has decided.**" in text
-    assert "recommends a no-go. The Compliance Officer has not decided." in text
-    assert next(v["status"] for v in RECORD["versions"]["data"]["versions"] if v["version"] == 3) == "evaluated_awaiting_decision"
+    assert entry["mode"] == "human" and "**Decision: no-go.**" in text and "not decided" not in text
+    assert data["ruling"]["decided_as"] == "AI Governance Committee" and "applied as written" in data["ruling"]["reason"] and "An AI assistant drafted it" in text
+    assert "Shadow mode" in text and "**Not approved to start yet.**" in text and data["ruling"]["next_step"]["approved_to_start"] is False
+    assert next(v["status"] for v in RECORD["versions"]["data"]["versions"] if v["version"] == 3) == "evaluated_not_approved"
+
+
+def test_a_draft_says_that_no_one_has_decided():
+    record = copy.deepcopy(RECORD)
+    record["decision"].update(data=DRAFT, status="awaiting_confirmation")
+    validate(record)
+    text = casefile.render(record)
+    assert "**Decision: none yet.**" in text and "draft, not decided" in text and "recommends a no-go. The Compliance Officer has not decided." in text
 
 
 def test_every_serious_gap_weak_control_and_other_gap_is_listed():

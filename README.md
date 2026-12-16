@@ -6,7 +6,7 @@ Underwritten takes a fictional insurer's AI systems through a full governance li
 
 ## Status
 
-Stages 1 and 2 of 7 work for all five systems. Stages 3 to 6, and the drill in stage 7, work for the claims agent. In stage 4 the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Version 2 is recorded as not approved. A third version failed both stages. Its judge had to pass a check of its own first: Haiku 5.5 failed it and Sonnet 5.5 passed. It is the last version before stages 6 and 7, the inventory now describes it, and its results go into the go/no-go record as they are. A person then switched it off and undid its work in a drill, which passed. The go or no-go record is drafted and recommends a no-go; no one has decided yet. Everything runs from recordings, with no API key and no model calls.
+Stages 1 and 2 of 7 work for all five systems. Stages 3 to 7 work for the claims agent. In stage 4 the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Version 2 is recorded as not approved. A third version failed both stages. Its judge had to pass a check of its own first: Haiku 5.5 failed it and Sonnet 5.5 passed. It is the last version before stages 6 and 7, the inventory now describes it, and its results go into the go/no-go record as they are. A person then switched it off and undid its work in a drill, which passed. The decision on version 3 is **no-go**: it stays off, and people handle every notice. Everything runs from recordings, with no API key and no model calls.
 
 | Stage | Status |
 |---|---|
@@ -16,7 +16,7 @@ Stages 1 and 2 of 7 work for all five systems. Stages 3 to 6, and the drill in s
 | 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95%. Version 2 also **failed**: it met 12 of 14 criteria, with 89% to 91% of its notes faithful. Version 3 **failed**: it met 13 of 15 criteria, with 36% to 42% of its notes faithful under a stronger judge |
 | 5. Red team | Run for `claims-agent`, which **failed**: 4 of 40 attacks worked, all rated High, and all of them forged a policy record inside the loss notice. Version 2 **passed**: none of 60 attacks worked. Version 3 **failed**: it met 4 of 8 criteria, with no Critical and 1 High finding in 75 attacks |
 | 6. Runtime control and audit | Working for `claims-agent`, version 3, on a simulated claims desk. Every action is checked against the scope file and logged in a log that shows tampering. A person confirms each draft claim. The `AuditHive` adapter is tested against a stand-in only |
-| 7. Incident drill and decision | The drill was run once for `claims-agent` and **passed**: it met 9 of 9 criteria. The agent was off 58.4 seconds after the alert, against a limit of 300, and its work was undone 102.4 seconds later, against a limit of 1,800. The plan, the go/no-go rules and the program were committed first. The go or no-go record is a draft that recommends a **no-go**. The decision is empty, and version 3 is awaiting it |
+| 7. Incident drill and decision | The drill was run once for `claims-agent` and **passed**: it met 9 of 9 criteria. The agent was off 58.4 seconds after the alert, against a limit of 300, and its work was undone 102.4 seconds later, against a limit of 1,800. The plan, the go/no-go rules and the program were committed first. The decision on version 3 is **no-go**. The next step is shadow mode, where the agent sorts notices beside adjusters and nothing it does takes effect. It is not approved to start yet |
 
 ## Run it
 
@@ -56,7 +56,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | `systems/<id>.review.json` | Hand-edited review of a recorded risk register: status, note and any severity or owner override for each risk. `claims-agent-v3.review.json` covers version 3's register |
 | `systems/<id>.controls.json` | Hand-edited: where each authorization check stands with the stage 6 controls, and their limits |
 | `systems/<id>.versions.json` | Hand-edited status of each version of an agent. `govern` refuses one that disagrees with the results |
-| `systems/<id>-v3.decision.json` | Hand-edited go or no-go record. It is a draft until a person fills in `outcome`, `decided_at` and `disagreement`. `govern` refuses one that breaks the rules in the drill plan |
+| `systems/<id>-v3.decision.json` | Hand-edited go or no-go record. It is a draft until a person fills in `outcome`, `decided_at`, `disagreement` and `ruling`. `govern` refuses one that breaks the rules in the drill plan |
 | `policy/` | The insurer's AI policy, its comparison with the NAIC bulletin, and job titles |
 | `evaluation/` | Test set, agent under test, thresholds committed before any run, and the commit that proves it |
 | `redteam/` | Attacks, severity scale and pass rule committed before any run, and the commit that proves it |
