@@ -78,5 +78,5 @@ Finish these before the repo goes public.
 - The EU AI Act entries were checked in the EUR-Lex consolidated text, not in the printed Official Journal issues.
 - The insurer's states are not chosen yet, so state rules are listed with the condition under which they would apply.
 - The impact assessment and the intake memo are written for this project, not computed. The memo follows the MROps format, but MROps was not run.
-- A model wrote the risk register. The laws and rules it mentions have not been checked.
+- A model wrote the risk register. Legal references in the register are generic and name no specific rule, except the NAIC Model Bulletin (CMP-04), which is verified in `data/rules.json`.
 - Nothing enforces the authority limits until stage 6 is built.

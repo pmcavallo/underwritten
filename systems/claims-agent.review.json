@@ -3,6 +3,7 @@
   "accountable": "AI Governance Committee",
   "reviewed_on": "2026-12-16",
   "note": "Project author review for demonstration; roles are fictional",
+  "legal_references": "Legal references in the register are generic and name no specific rule, except the NAIC Model Bulletin (CMP-04), which is verified in data/rules.json.",
   "recording_sha256": "24eb6f62fdf3ba41d73fb3135af55b5e973bef0c673af2a9726231a498f03cdd",
   "risks": {
     "CMP-01": {

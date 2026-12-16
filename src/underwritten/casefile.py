@@ -93,8 +93,10 @@ def _stage3(record: dict) -> list[str]:
     if "risk_register" not in record:
         return out + ["Not recorded yet."]
     register = record["risk_register"]["data"]
+    review = record.get("risk_review", {}).get("data", {})
+    legal = review.get("legal_references", "The laws and rules they mention have not been checked.")
     return out + [
-        f"*A language model wrote these risks through ProductionProof. {'The review is below' if 'risk_review' in record else 'No person has reviewed them'}. The laws and rules they mention have not been checked. This project added the owners, by category, and marked every risk open. Full output: `{register['recording']}`.*",
+        f"*A language model wrote these risks through ProductionProof. {'The review is below' if review else 'No person has reviewed them'}. {legal} This project added the owners, by category, and marked every risk open. Full output: `{register['recording']}`.*",
         _table(["ID", "Severity", "Likelihood", "Category", "Risk", "Impact", "Mitigation", "Owner", "Status"],
                [[r["id"], r["severity"], r["likelihood"], r["category"].capitalize(), r["description"], r["impact"], r["mitigation"], r["owner"], r["status"].capitalize()]
                 for r in register["risks"]]),

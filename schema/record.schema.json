@@ -899,6 +899,11 @@
             "note": {
               "const": "Project author review for demonstration; roles are fictional"
             },
+            "legal_references": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What the reviewer found about the laws and rules the register mentions"
+            },
             "recording_sha256": {
               "type": "string",
               "pattern": "^[0-9a-f]{64}$",

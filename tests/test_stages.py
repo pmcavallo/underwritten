@@ -238,7 +238,9 @@ def test_review_shows_both_values_and_leaves_the_register_alone(recordings):
     path = recordings / "claims-agent.json"
     path.write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
     before = path.read_bytes()
-    plain, reviewed = run_stages(d), run_stages(d, made_up_review())
+    plain, reviewed = run_stages(d), run_stages(d, made_up_review(legal_references="Made-up legal finding."))
+    assert "have not been checked" in casefile.render(plain)
+    assert "have not been checked" not in casefile.render(reviewed) and "Made-up legal finding." in casefile.render(reviewed)
     assert path.read_bytes() == before
     assert reviewed["risk_register"]["data"] == plain["risk_register"]["data"]
     assert reviewed["risk_register"]["status"] == "complete" and reviewed["provenance"][-1]["mode"] == "human"
