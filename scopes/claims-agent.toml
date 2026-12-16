@@ -1,0 +1,33 @@
+# Synthetic scope for Totally Fictional Mutual, a fictional insurer. Written by stage 2 of Underwritten; do not edit.
+name = "claims-agent"
+description = "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, and can open and route claims."
+version = "0.1"
+owner = "Chief Claims Officer"
+# The project author made this decision for demonstration. The roles are fictional.
+approver = "AI Governance Committee"
+approved_on = 2026-12-16
+allowed_tools = ["read_loss_notice", "look_up_policy", "draft_adjuster_note", "open_claim", "route_claim"]
+mutations_allowed = true
+
+[rationale]
+read_loss_notice = "Needs the notice to sort it."
+look_up_policy = "Needs coverage dates and line of business to route the claim."
+draft_adjuster_note = "Saves the adjuster reading time."
+open_claim = "Starts the claim without waiting for staff."
+route_claim = "Gets the claim to an adjuster."
+
+# Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
+[mutating_tools.draft_adjuster_note]
+kind = "reversible"
+how = "Delete the draft note."
+
+# Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
+[mutating_tools.open_claim]
+kind = "compensable"
+how = "Close the claim as opened in error and tell the policyholder. The record stays."
+
+# Kill switch: Claims Operations Manager. Rollback: Claims Operations Manager.
+[mutating_tools.route_claim]
+kind = "reversible"
+how = "Move the claim to the correct queue."
+window = "Until an adjuster starts work on the claim"

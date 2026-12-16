@@ -1,0 +1,26 @@
+# Synthetic scope for Totally Fictional Mutual, a fictional insurer. Written by stage 2 of Underwritten; do not edit.
+name = "vendor-fraud"
+description = "We use a third-party fraud detection scoring tool from a vendor to flag suspicious insurance claims for investigation."
+version = "0.1"
+owner = "Chief Claims Officer"
+# The project author made this decision for demonstration. The roles are fictional.
+approver = "AI Governance Committee"
+approved_on = 2026-12-16
+allowed_tools = ["send_claim_to_vendor", "flag_for_investigation"]
+mutations_allowed = true
+
+[rationale]
+send_claim_to_vendor = "The vendor needs the claim to score it."
+flag_for_investigation = "Puts the claim in front of an investigator."
+
+# Kill switch: Special Investigations Manager. Rollback: Special Investigations Manager.
+# A person must approve this action first. This file cannot enforce that.
+[mutating_tools.send_claim_to_vendor]
+kind = "irreversible"
+how = "Ask the vendor to delete the data and confirm. The disclosure cannot be undone."
+
+# Kill switch: Special Investigations Manager. Rollback: Special Investigations Manager.
+[mutating_tools.flag_for_investigation]
+kind = "reversible"
+how = "Remove the flag and return the claim to its queue."
+window = "Until an investigation opens"

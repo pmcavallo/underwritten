@@ -1,0 +1,520 @@
+{
+  "schema_version": "1.0",
+  "synthetic_data": true,
+  "insurer": "Totally Fictional Mutual",
+  "system": {
+    "id": "life-uw-score",
+    "name": "Life Underwriting Risk Score",
+    "description": "We use a life insurance underwriting risk score with LLM-derived features to assess and price individual term life applicants.",
+    "system_type": "traditional_model",
+    "lines_of_business": [
+      "term_life"
+    ],
+    "vendor_supplied": false,
+    "tools": [
+      "read_application",
+      "extract_features",
+      "write_score",
+      "set_final_rate"
+    ]
+  },
+  "provenance": [
+    {
+      "id": "p001",
+      "section": "inventory",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "authored",
+      "recorded_at": null,
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T14:45:52+00:00"
+    },
+    {
+      "id": "p002",
+      "section": "tier",
+      "engine": "underwritten with eu-ai-act-scanner",
+      "engine_version": "underwritten 0.1.0; eu-ai-act-scanner b10edb5c44969c6f9c705f259123e345b3039070 with uncommitted changes",
+      "mode": "replay",
+      "recorded_at": "2026-12-16T14:45:51+00:00",
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T14:45:52+00:00"
+    },
+    {
+      "id": "p003",
+      "section": "policy",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "deterministic",
+      "recorded_at": null,
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T14:45:52+00:00"
+    },
+    {
+      "id": "p004",
+      "section": "owners",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "deterministic",
+      "recorded_at": null,
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T14:45:52+00:00"
+    },
+    {
+      "id": "p005",
+      "section": "authority_slices",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "authored",
+      "recorded_at": null,
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T14:45:52+00:00"
+    },
+    {
+      "id": "p006",
+      "section": "tier",
+      "engine": "underwritten with eu-ai-act-scanner",
+      "engine_version": "underwritten 0.1.0; eu-ai-act-scanner b10edb5c44969c6f9c705f259123e345b3039070 with uncommitted changes",
+      "mode": "replay",
+      "recorded_at": "2026-12-16T14:45:51+00:00",
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T15:05:20+00:00"
+    },
+    {
+      "id": "p007",
+      "section": "tier",
+      "engine": "underwritten with eu-ai-act-scanner",
+      "engine_version": "underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527",
+      "mode": "replay",
+      "recorded_at": "2026-12-16T15:17:04+00:00",
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T15:17:05+00:00"
+    }
+  ],
+  "inventory": {
+    "status": "complete",
+    "provenance_id": "p001",
+    "data": {
+      "purpose": "Score term life applicants to support the underwriter's risk class decision.",
+      "business_area": "Life underwriting",
+      "users": "Life underwriters",
+      "affected_people": "Term life applicants",
+      "data_used": [
+        "Synthetic applications",
+        "Features a language model extracts from synthetic free text",
+        "Synthetic external consumer data"
+      ],
+      "lifecycle_stage": "development",
+      "third_party": "Language model and external consumer data from outside providers",
+      "external_consumer_data": true,
+      "people_interact_directly": false,
+      "risk_factors": {
+        "decision_nature": {
+          "rating": 1,
+          "reason": "It recommends a risk class; an underwriter decides."
+        },
+        "potential_harm": {
+          "rating": 2,
+          "reason": "It affects whether a person gets life cover and at what price."
+        },
+        "human_involvement": {
+          "rating": 0,
+          "reason": "An underwriter approves every case."
+        },
+        "explainability": {
+          "rating": 2,
+          "reason": "Features drawn from free text are hard to explain to an applicant."
+        },
+        "third_party_reliance": {
+          "rating": 1,
+          "reason": "The model and some data are third-party; the score is built in-house."
+        }
+      }
+    }
+  },
+  "tier": {
+    "status": "complete",
+    "provenance_id": "p007",
+    "data": {
+      "eu_ai_act": {
+        "scanner_output": {
+          "risk_level": "high_risk",
+          "annex_iii_match": {
+            "category_id": 5,
+            "subcategory_id": "5b",
+            "category_name": "Access to and Enjoyment of Essential Private Services and Public Services and Benefits",
+            "description": "AI systems intended to be used for risk assessment and pricing in relation to natural persons in the case of life and health insurance",
+            "confidence": 1.0,
+            "reasoning": "Matched Annex III 5b (Access to and Enjoyment of Essential Private Services and Public Services and Benefits) based on: life insurance, underwriting, insurance underwriting, example: Automated life insurance underwriting..., example: Risk scoring for insurance applicants..."
+          },
+          "role": "deployer",
+          "article_25_trigger": null,
+          "gpai_terms_check": null,
+          "transparency_obligations": [
+            "Inform the natural person that they are interacting with an AI system, unless this is obvious from the circumstances and context of use. The information shall be provided in a clear and distinguishable manner at the latest at the time of the first interaction."
+          ],
+          "confidence": 1.0,
+          "reasoning": "Risk Level: high_risk. Annex III match: Category 5b (Access to and Enjoyment of Essential Private Services and Public Services and Benefits) — Matched Annex III 5b (Access to and Enjoyment of Essential Private Services and Public Services and Benefits) based on: life insurance, underwriting, insurance underwriting, example: Automated life insurance underwriting..., example: Risk scoring for insurance applicants.... Role: deployer."
+        },
+        "annex_iii_point": "5(c)",
+        "review": null
+      },
+      "insurance": {
+        "tier": "high",
+        "total": 6,
+        "reason": "High potential harm, and the system recommends or acts."
+      },
+      "proposed": "high",
+      "confirmation": {
+        "tier": "high",
+        "confirmed_by": "Compliance Officer",
+        "accountable": "AI Governance Committee",
+        "confirmed_on": "2026-12-16",
+        "rationale": "Confirmed as proposed. The score affects whether a person gets life cover and at what price.",
+        "note": "The project author made this decision for demonstration. The roles are fictional."
+      },
+      "rules": [
+        {
+          "title": "NAIC Model Bulletin: Use of Artificial Intelligence Systems by Insurers (adopted December 4, 2023)",
+          "section": "Section 3",
+          "source_url": "https://content.naic.org/sites/default/files/inline-files/2023-12-4%20Model%20Bulletin_Adopted_0.pdf",
+          "verified_on": "2026-12-16",
+          "applies_when": "The bulletin is a model. It applies where a state has issued its own version; the insurer's states are not yet chosen."
+        },
+        {
+          "title": "Colorado SB21-169, Restrict Insurers' Use of External Consumer Data (2021)",
+          "section": "Session Laws 2021, Chapter 436",
+          "source_url": "https://leg.colorado.gov/bills/sb21-169",
+          "verified_on": "2026-12-16",
+          "applies_when": "The insurer does business in Colorado and uses external consumer data, algorithms or predictive models. The insurer's states are not yet chosen.",
+          "note": "Checked on the legislature's bill page. The Division of Insurance regulation that implements it has not been checked."
+        },
+        {
+          "title": "EU AI Act, Regulation (EU) 2024/1689",
+          "section": "Annex III, point 5(c): risk assessment and pricing in life and health insurance",
+          "source_url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3",
+          "verified_on": "2026-12-16",
+          "applies_when": "Reference classification only. Whether the Act reaches this insurer has not been assessed.",
+          "note": "Checked on the European Commission's AI Act Service Desk, not in the Official Journal."
+        },
+        {
+          "title": "EU AI Act, Regulation (EU) 2024/1689, as amended",
+          "section": "Article 113(c)(i): Annex III high-risk duties apply from December 2, 2027",
+          "source_url": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113",
+          "verified_on": "2026-12-16",
+          "applies_when": "Reference classification only. Whether the Act reaches this insurer has not been assessed.",
+          "note": "Checked on the European Commission's AI Act Service Desk, not in the Official Journal."
+        }
+      ]
+    }
+  },
+  "policy": {
+    "status": "complete",
+    "provenance_id": "p003",
+    "data": {
+      "requirements_checked": [
+        {
+          "guideline": "1.3",
+          "requirement": "Senior management, accountable to the board or a board committee, is responsible for the AI program.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 1: Accountability"
+        },
+        {
+          "guideline": "1.4",
+          "requirement": "Controls for each use fit the degree of potential harm to consumers.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 2: Inventory and risk tier"
+        },
+        {
+          "guideline": "1.7",
+          "requirement": "The program covers every phase from design to retirement.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 3: Life cycle"
+        },
+        {
+          "guideline": "1.9",
+          "requirement": "Processes exist to tell affected consumers that AI is in use and to give them suitable information.",
+          "coverage": "none",
+          "policy_citation": "N/A"
+        },
+        {
+          "guideline": "2.3(b)",
+          "requirement": "Scope of responsibility, authority and chain of command are set out.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 5: Authority and human review"
+        },
+        {
+          "guideline": "2.3(d)",
+          "requirement": "Monitoring, auditing, escalation and reporting protocols are set out.",
+          "coverage": "partial",
+          "policy_citation": "AI Systems Policy, Section 5: Authority and human review"
+        },
+        {
+          "guideline": "2.4",
+          "requirement": "Methods to detect and address errors and unfair discrimination in predictive models are described.",
+          "coverage": "partial",
+          "policy_citation": "AI Systems Policy, Section 4: Validation and testing"
+        },
+        {
+          "guideline": "3.2",
+          "requirement": "Data practices cover currency, lineage, quality, integrity, bias and suitability.",
+          "coverage": "partial",
+          "policy_citation": "AI Systems Policy, Section 6: Data"
+        },
+        {
+          "guideline": "3.3(a)",
+          "requirement": "Predictive models are inventoried and described.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 2: Inventory and risk tier"
+        },
+        {
+          "guideline": "3.4",
+          "requirement": "Systems are validated, tested and retested as needed.",
+          "coverage": "partial",
+          "policy_citation": "AI Systems Policy, Section 4: Validation and testing"
+        },
+        {
+          "guideline": "3.6",
+          "requirement": "Data and records are retained.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 8: Records"
+        },
+        {
+          "guideline": "4.1",
+          "requirement": "The insurer assesses third parties and the data or AI systems it acquires from them.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 7: Vendors"
+        },
+        {
+          "guideline": "4.2",
+          "requirement": "Where appropriate and available, contracts give audit rights and require cooperation with regulators.",
+          "coverage": "none",
+          "policy_citation": "N/A"
+        }
+      ],
+      "gaps": [
+        {
+          "gap_category": "Consumer notice",
+          "external_requirement": "Processes exist to tell affected consumers that AI is in use and to give them suitable information.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 1.9",
+          "internal_coverage": "NOT ADDRESSED",
+          "internal_citation": "N/A",
+          "gap_severity": "HIGH",
+          "remediation": "Add a consumer notice section: who is told, when, and in what words. Assign Compliance to own it."
+        },
+        {
+          "gap_category": "Unfair discrimination",
+          "external_requirement": "Methods to detect and address errors and unfair discrimination in predictive models are described.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 2.4",
+          "internal_coverage": "Requires testing for unfair discrimination. Does not name the method or what happens on a failed test.",
+          "internal_citation": "AI Systems Policy, Section 4: Validation and testing",
+          "gap_severity": "HIGH",
+          "remediation": "Name the test, the groups compared, the pass mark and the action on failure before stage 4 runs."
+        },
+        {
+          "gap_category": "Vendor contracts",
+          "external_requirement": "Where appropriate and available, contracts give audit rights and require cooperation with regulators.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 4.2",
+          "internal_coverage": "NOT ADDRESSED",
+          "internal_citation": "N/A",
+          "gap_severity": "HIGH",
+          "remediation": "Add audit and regulatory cooperation terms to vendor contracts, starting at renewal."
+        },
+        {
+          "gap_category": "Escalation",
+          "external_requirement": "Monitoring, auditing, escalation and reporting protocols are set out.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 2.3(d)",
+          "internal_coverage": "Names who can switch a system off and who reverses an action. Sets no escalation path or reporting deadline.",
+          "internal_citation": "AI Systems Policy, Section 5: Authority and human review",
+          "gap_severity": "MEDIUM",
+          "remediation": "Add an escalation path with time limits, and test it in the stage 7 drill."
+        },
+        {
+          "gap_category": "Data",
+          "external_requirement": "Data practices cover currency, lineage, quality, integrity, bias and suitability.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 3.2",
+          "internal_coverage": "Covers source and location. Does not cover quality, currency or bias review.",
+          "internal_citation": "AI Systems Policy, Section 6: Data",
+          "gap_severity": "MEDIUM",
+          "remediation": "Add quality, currency and bias checks to the data section."
+        },
+        {
+          "gap_category": "Validation",
+          "external_requirement": "Systems are validated, tested and retested as needed.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 3.4",
+          "internal_coverage": "Requires testing before launch. Sets no retest schedule.",
+          "internal_citation": "AI Systems Policy, Section 4: Validation and testing",
+          "gap_severity": "MEDIUM",
+          "remediation": "Set a retest schedule by tier and a trigger for retesting after a change."
+        }
+      ]
+    }
+  },
+  "owners": {
+    "status": "complete",
+    "provenance_id": "p004",
+    "data": {
+      "assignments": {
+        "business_owner": "Chief Underwriting Officer",
+        "technical_owner": "Data Science Lead",
+        "validator": "Model Validation Lead",
+        "compliance": "Compliance Officer",
+        "approver": "AI Governance Committee",
+        "kill_switch_owner": "Underwriting Operations Manager",
+        "rollback_owner": "Underwriting Operations Manager"
+      },
+      "raci": [
+        {
+          "activity": "Register the system and propose its tier",
+          "responsible": "Data Science Lead",
+          "accountable": "Chief Underwriting Officer",
+          "consulted": [
+            "Compliance Officer"
+          ],
+          "informed": [
+            "AI Governance Committee"
+          ]
+        },
+        {
+          "activity": "Confirm the risk tier",
+          "responsible": "Compliance Officer",
+          "accountable": "AI Governance Committee",
+          "consulted": [
+            "Chief Underwriting Officer",
+            "Model Validation Lead"
+          ],
+          "informed": [
+            "Data Science Lead"
+          ]
+        },
+        {
+          "activity": "Build and change the system",
+          "responsible": "Data Science Lead",
+          "accountable": "Chief Underwriting Officer",
+          "consulted": [
+            "Model Validation Lead"
+          ],
+          "informed": [
+            "Compliance Officer"
+          ]
+        },
+        {
+          "activity": "Set pass marks and test before launch",
+          "responsible": "Model Validation Lead",
+          "accountable": "AI Governance Committee",
+          "consulted": [
+            "Data Science Lead"
+          ],
+          "informed": [
+            "Chief Underwriting Officer",
+            "Compliance Officer"
+          ]
+        },
+        {
+          "activity": "Monitor the system in use",
+          "responsible": "Data Science Lead",
+          "accountable": "Chief Underwriting Officer",
+          "consulted": [
+            "Compliance Officer"
+          ],
+          "informed": [
+            "Model Validation Lead"
+          ]
+        },
+        {
+          "activity": "Switch the system off",
+          "responsible": "Underwriting Operations Manager",
+          "accountable": "Chief Underwriting Officer",
+          "consulted": [
+            "Data Science Lead"
+          ],
+          "informed": [
+            "Compliance Officer",
+            "AI Governance Committee"
+          ]
+        },
+        {
+          "activity": "Reverse what the system did",
+          "responsible": "Underwriting Operations Manager",
+          "accountable": "Chief Underwriting Officer",
+          "consulted": [
+            "Data Science Lead"
+          ],
+          "informed": [
+            "Compliance Officer",
+            "AI Governance Committee"
+          ]
+        },
+        {
+          "activity": "Decide go or no-go",
+          "responsible": "Compliance Officer",
+          "accountable": "AI Governance Committee",
+          "consulted": [
+            "Chief Underwriting Officer",
+            "Model Validation Lead"
+          ],
+          "informed": [
+            "Data Science Lead"
+          ]
+        }
+      ]
+    }
+  },
+  "authority_slices": {
+    "status": "complete",
+    "provenance_id": "p005",
+    "data": [
+      {
+        "action": "Read an application",
+        "tool": "read_application",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "Needs the application to score it.",
+        "reversibility": "no_change",
+        "how_to_undo": "Nothing to undo. This action only reads.",
+        "kill_switch_owner": "Underwriting Operations Manager",
+        "rollback_owner": "Underwriting Operations Manager"
+      },
+      {
+        "action": "Extract features from free text",
+        "tool": "extract_features",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "Turns free text into model inputs.",
+        "reversibility": "reversible",
+        "how_to_undo": "Delete the features and extract them again.",
+        "kill_switch_owner": "Underwriting Operations Manager",
+        "rollback_owner": "Underwriting Operations Manager"
+      },
+      {
+        "action": "Write the score to the underwriting file",
+        "tool": "write_score",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "The underwriter needs to see it.",
+        "reversibility": "reversible",
+        "how_to_undo": "Withdraw the score and have the underwriter decide without it.",
+        "kill_switch_owner": "Underwriting Operations Manager",
+        "rollback_owner": "Underwriting Operations Manager",
+        "undo_window": "Until the policy is issued"
+      },
+      {
+        "action": "Set the final rate",
+        "tool": "set_final_rate",
+        "allowed": false,
+        "human_approval": false,
+        "rationale": "Not allowed. The underwriter sets the rate.",
+        "reversibility": "compensable",
+        "how_to_undo": "Correct the rate and refund any overcharge.",
+        "kill_switch_owner": "Underwriting Operations Manager",
+        "rollback_owner": "Chief Underwriting Officer"
+      }
+    ]
+  }
+}

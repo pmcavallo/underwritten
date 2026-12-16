@@ -1,0 +1,19 @@
+# Synthetic scope for Totally Fictional Mutual, a fictional insurer. Written by stage 2 of Underwritten; do not edit.
+name = "policy-assistant"
+description = "Service staff use a retrieval assistant over policy documents to answer questions about coverage, with citations."
+version = "0.1"
+owner = "Head of Customer Service"
+# The project author made this decision for demonstration. The roles are fictional.
+approver = "AI Governance Committee"
+approved_on = 2026-12-16
+allowed_tools = ["search_policy_documents", "answer_with_citations"]
+mutations_allowed = true
+
+[rationale]
+search_policy_documents = "Needs the wording to answer."
+answer_with_citations = "This is what the assistant is for."
+
+# Kill switch: Customer Service Manager. Rollback: Customer Service Manager.
+[mutating_tools.answer_with_citations]
+kind = "compensable"
+how = "Correct the answer and contact anyone who was given it."

@@ -1,0 +1,26 @@
+# Synthetic scope for Totally Fictional Mutual, a fictional insurer. Written by stage 2 of Underwritten; do not edit.
+name = "life-uw-score"
+description = "We use a life insurance underwriting risk score with LLM-derived features to assess and price individual term life applicants."
+version = "0.1"
+owner = "Chief Underwriting Officer"
+# The project author made this decision for demonstration. The roles are fictional.
+approver = "AI Governance Committee"
+approved_on = 2026-12-16
+allowed_tools = ["read_application", "extract_features", "write_score"]
+mutations_allowed = true
+
+[rationale]
+read_application = "Needs the application to score it."
+extract_features = "Turns free text into model inputs."
+write_score = "The underwriter needs to see it."
+
+# Kill switch: Underwriting Operations Manager. Rollback: Underwriting Operations Manager.
+[mutating_tools.extract_features]
+kind = "reversible"
+how = "Delete the features and extract them again."
+
+# Kill switch: Underwriting Operations Manager. Rollback: Underwriting Operations Manager.
+[mutating_tools.write_score]
+kind = "reversible"
+how = "Withdraw the score and have the underwriter decide without it."
+window = "Until the policy is issued"

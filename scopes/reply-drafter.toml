@@ -1,0 +1,27 @@
+# Synthetic scope for Totally Fictional Mutual, a fictional insurer. Written by stage 2 of Underwritten; do not edit.
+name = "reply-drafter"
+description = "An LLM drafts replies to customers; a human service representative approves every message before it is sent."
+version = "0.1"
+owner = "Head of Customer Service"
+# The project author made this decision for demonstration. The roles are fictional.
+approver = "AI Governance Committee"
+approved_on = 2026-12-16
+allowed_tools = ["read_customer_message", "draft_reply", "send_reply"]
+mutations_allowed = true
+
+[rationale]
+read_customer_message = "Needs the message to answer it."
+draft_reply = "This is what the drafter is for."
+send_reply = "Sends the approved text without retyping it."
+
+# Kill switch: Customer Service Manager. Rollback: Customer Service Manager.
+[mutating_tools.draft_reply]
+kind = "reversible"
+how = "Delete the draft."
+window = "Until the reply is sent"
+
+# Kill switch: Customer Service Manager. Rollback: Customer Service Manager.
+# A person must approve this action first. This file cannot enforce that.
+[mutating_tools.send_reply]
+kind = "irreversible"
+how = "Send a correction. The original cannot be recalled."

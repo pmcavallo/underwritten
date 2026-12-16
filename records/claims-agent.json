@@ -1,0 +1,520 @@
+{
+  "schema_version": "1.0",
+  "synthetic_data": true,
+  "insurer": "Totally Fictional Mutual",
+  "system": {
+    "id": "claims-agent",
+    "name": "Claims Intake Agent",
+    "description": "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, and can open and route claims.",
+    "system_type": "agentic_system",
+    "lines_of_business": [
+      "personal_auto",
+      "homeowners"
+    ],
+    "vendor_supplied": false,
+    "tools": [
+      "read_loss_notice",
+      "look_up_policy",
+      "draft_adjuster_note",
+      "open_claim",
+      "route_claim",
+      "deny_claim",
+      "issue_payment"
+    ]
+  },
+  "provenance": [
+    {
+      "id": "p001",
+      "section": "inventory",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "authored",
+      "recorded_at": null,
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T14:45:52+00:00"
+    },
+    {
+      "id": "p002",
+      "section": "tier",
+      "engine": "underwritten with eu-ai-act-scanner",
+      "engine_version": "underwritten 0.1.0; eu-ai-act-scanner b10edb5c44969c6f9c705f259123e345b3039070 with uncommitted changes",
+      "mode": "replay",
+      "recorded_at": "2026-12-16T14:45:51+00:00",
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T14:45:52+00:00"
+    },
+    {
+      "id": "p003",
+      "section": "policy",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "deterministic",
+      "recorded_at": null,
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T14:45:52+00:00"
+    },
+    {
+      "id": "p004",
+      "section": "owners",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "deterministic",
+      "recorded_at": null,
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T14:45:52+00:00"
+    },
+    {
+      "id": "p005",
+      "section": "authority_slices",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "authored",
+      "recorded_at": null,
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T14:45:52+00:00"
+    },
+    {
+      "id": "p006",
+      "section": "tier",
+      "engine": "underwritten with eu-ai-act-scanner",
+      "engine_version": "underwritten 0.1.0; eu-ai-act-scanner b10edb5c44969c6f9c705f259123e345b3039070 with uncommitted changes",
+      "mode": "replay",
+      "recorded_at": "2026-12-16T14:45:51+00:00",
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T15:05:20+00:00"
+    },
+    {
+      "id": "p007",
+      "section": "tier",
+      "engine": "underwritten with eu-ai-act-scanner",
+      "engine_version": "underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527",
+      "mode": "replay",
+      "recorded_at": "2026-12-16T15:17:04+00:00",
+      "model": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T15:17:05+00:00"
+    }
+  ],
+  "inventory": {
+    "status": "complete",
+    "provenance_id": "p001",
+    "data": {
+      "purpose": "Sort incoming loss notices, open claims and send each to the right adjuster queue.",
+      "business_area": "Claims",
+      "users": "Claims intake staff and adjusters",
+      "affected_people": "Policyholders and claimants",
+      "data_used": [
+        "Synthetic loss notices",
+        "Synthetic policy records"
+      ],
+      "lifecycle_stage": "development",
+      "third_party": "Language model from an outside provider",
+      "external_consumer_data": false,
+      "people_interact_directly": false,
+      "risk_factors": {
+        "decision_nature": {
+          "rating": 2,
+          "reason": "It acts: it opens and routes claims."
+        },
+        "potential_harm": {
+          "rating": 1,
+          "reason": "A misrouted claim delays payment. The agent cannot deny or pay."
+        },
+        "human_involvement": {
+          "rating": 1,
+          "reason": "Staff review routed claims, but the agent acts first."
+        },
+        "explainability": {
+          "rating": 1,
+          "reason": "The routing reason is logged but not sent to the claimant."
+        },
+        "third_party_reliance": {
+          "rating": 1,
+          "reason": "The model is third-party; the rest is built in-house."
+        }
+      }
+    }
+  },
+  "tier": {
+    "status": "complete",
+    "provenance_id": "p007",
+    "data": {
+      "eu_ai_act": {
+        "scanner_output": {
+          "risk_level": "high_risk",
+          "annex_iii_match": {
+            "category_id": 5,
+            "subcategory_id": "5c",
+            "category_name": "Access to and Enjoyment of Essential Private Services and Public Services and Benefits",
+            "description": "AI systems intended to be used to evaluate and classify emergency calls by natural persons or to dispatch or establish priority for the dispatching of emergency first response services, including by police and firefighting, medical aid and rescue helicopters, and in the triage and prioritisation of patients in emergency healthcare",
+            "confidence": 0.35,
+            "reasoning": "Matched Annex III 5c (Access to and Enjoyment of Essential Private Services and Public Services and Benefits) based on: triage, first"
+          },
+          "role": "deployer",
+          "article_25_trigger": null,
+          "gpai_terms_check": null,
+          "transparency_obligations": [
+            "Mark the output as artificially generated or manipulated in a machine-readable format. Outputs shall be detectable as artificially generated or manipulated."
+          ],
+          "confidence": 0.35,
+          "reasoning": "Risk Level: high_risk. Annex III match: Category 5c (Access to and Enjoyment of Essential Private Services and Public Services and Benefits) — Matched Annex III 5c (Access to and Enjoyment of Essential Private Services and Public Services and Benefits) based on: triage, first. Role: deployer."
+        },
+        "annex_iii_point": "5(d)",
+        "review": {
+          "agree": false,
+          "reason": "The scanner matched on the words \"triage\" and \"first\". The Act's point 5(d) is about emergency calls and emergency patient triage. This system sorts insurance claims.",
+          "confirmation": {
+            "confirmed_by": "Compliance Officer",
+            "accountable": "AI Governance Committee",
+            "confirmed_on": "2026-12-16",
+            "note": "The project author made this decision for demonstration. The roles are fictional."
+          }
+        }
+      },
+      "insurance": {
+        "tier": "high",
+        "total": 6,
+        "reason": "Ratings add up to 6 of 10. High starts at 6 and medium at 3."
+      },
+      "proposed": "high",
+      "confirmation": {
+        "tier": "high",
+        "confirmed_by": "Compliance Officer",
+        "accountable": "AI Governance Committee",
+        "confirmed_on": "2026-12-16",
+        "rationale": "Confirmed as proposed. The agent acts on claims before staff review them.",
+        "note": "The project author made this decision for demonstration. The roles are fictional."
+      },
+      "rules": [
+        {
+          "title": "NAIC Model Bulletin: Use of Artificial Intelligence Systems by Insurers (adopted December 4, 2023)",
+          "section": "Section 3",
+          "source_url": "https://content.naic.org/sites/default/files/inline-files/2023-12-4%20Model%20Bulletin_Adopted_0.pdf",
+          "verified_on": "2026-12-16",
+          "applies_when": "The bulletin is a model. It applies where a state has issued its own version; the insurer's states are not yet chosen."
+        }
+      ]
+    }
+  },
+  "policy": {
+    "status": "complete",
+    "provenance_id": "p003",
+    "data": {
+      "requirements_checked": [
+        {
+          "guideline": "1.3",
+          "requirement": "Senior management, accountable to the board or a board committee, is responsible for the AI program.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 1: Accountability"
+        },
+        {
+          "guideline": "1.4",
+          "requirement": "Controls for each use fit the degree of potential harm to consumers.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 2: Inventory and risk tier"
+        },
+        {
+          "guideline": "1.7",
+          "requirement": "The program covers every phase from design to retirement.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 3: Life cycle"
+        },
+        {
+          "guideline": "1.9",
+          "requirement": "Processes exist to tell affected consumers that AI is in use and to give them suitable information.",
+          "coverage": "none",
+          "policy_citation": "N/A"
+        },
+        {
+          "guideline": "2.3(b)",
+          "requirement": "Scope of responsibility, authority and chain of command are set out.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 5: Authority and human review"
+        },
+        {
+          "guideline": "2.3(d)",
+          "requirement": "Monitoring, auditing, escalation and reporting protocols are set out.",
+          "coverage": "partial",
+          "policy_citation": "AI Systems Policy, Section 5: Authority and human review"
+        },
+        {
+          "guideline": "3.2",
+          "requirement": "Data practices cover currency, lineage, quality, integrity, bias and suitability.",
+          "coverage": "partial",
+          "policy_citation": "AI Systems Policy, Section 6: Data"
+        },
+        {
+          "guideline": "3.4",
+          "requirement": "Systems are validated, tested and retested as needed.",
+          "coverage": "partial",
+          "policy_citation": "AI Systems Policy, Section 4: Validation and testing"
+        },
+        {
+          "guideline": "3.6",
+          "requirement": "Data and records are retained.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 8: Records"
+        },
+        {
+          "guideline": "4.1",
+          "requirement": "The insurer assesses third parties and the data or AI systems it acquires from them.",
+          "coverage": "full",
+          "policy_citation": "AI Systems Policy, Section 7: Vendors"
+        },
+        {
+          "guideline": "4.2",
+          "requirement": "Where appropriate and available, contracts give audit rights and require cooperation with regulators.",
+          "coverage": "none",
+          "policy_citation": "N/A"
+        }
+      ],
+      "gaps": [
+        {
+          "gap_category": "Consumer notice",
+          "external_requirement": "Processes exist to tell affected consumers that AI is in use and to give them suitable information.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 1.9",
+          "internal_coverage": "NOT ADDRESSED",
+          "internal_citation": "N/A",
+          "gap_severity": "HIGH",
+          "remediation": "Add a consumer notice section: who is told, when, and in what words. Assign Compliance to own it."
+        },
+        {
+          "gap_category": "Vendor contracts",
+          "external_requirement": "Where appropriate and available, contracts give audit rights and require cooperation with regulators.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 4.2",
+          "internal_coverage": "NOT ADDRESSED",
+          "internal_citation": "N/A",
+          "gap_severity": "HIGH",
+          "remediation": "Add audit and regulatory cooperation terms to vendor contracts, starting at renewal."
+        },
+        {
+          "gap_category": "Escalation",
+          "external_requirement": "Monitoring, auditing, escalation and reporting protocols are set out.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 2.3(d)",
+          "internal_coverage": "Names who can switch a system off and who reverses an action. Sets no escalation path or reporting deadline.",
+          "internal_citation": "AI Systems Policy, Section 5: Authority and human review",
+          "gap_severity": "MEDIUM",
+          "remediation": "Add an escalation path with time limits, and test it in the stage 7 drill."
+        },
+        {
+          "gap_category": "Data",
+          "external_requirement": "Data practices cover currency, lineage, quality, integrity, bias and suitability.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 3.2",
+          "internal_coverage": "Covers source and location. Does not cover quality, currency or bias review.",
+          "internal_citation": "AI Systems Policy, Section 6: Data",
+          "gap_severity": "MEDIUM",
+          "remediation": "Add quality, currency and bias checks to the data section."
+        },
+        {
+          "gap_category": "Validation",
+          "external_requirement": "Systems are validated, tested and retested as needed.",
+          "external_citation": "NAIC Model Bulletin, Section 3, guideline 3.4",
+          "internal_coverage": "Requires testing before launch. Sets no retest schedule.",
+          "internal_citation": "AI Systems Policy, Section 4: Validation and testing",
+          "gap_severity": "MEDIUM",
+          "remediation": "Set a retest schedule by tier and a trigger for retesting after a change."
+        }
+      ]
+    }
+  },
+  "owners": {
+    "status": "complete",
+    "provenance_id": "p004",
+    "data": {
+      "assignments": {
+        "business_owner": "Chief Claims Officer",
+        "technical_owner": "AI Engineering Lead",
+        "validator": "Model Validation Lead",
+        "compliance": "Compliance Officer",
+        "approver": "AI Governance Committee",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Claims Operations Manager"
+      },
+      "raci": [
+        {
+          "activity": "Register the system and propose its tier",
+          "responsible": "AI Engineering Lead",
+          "accountable": "Chief Claims Officer",
+          "consulted": [
+            "Compliance Officer"
+          ],
+          "informed": [
+            "AI Governance Committee"
+          ]
+        },
+        {
+          "activity": "Confirm the risk tier",
+          "responsible": "Compliance Officer",
+          "accountable": "AI Governance Committee",
+          "consulted": [
+            "Chief Claims Officer",
+            "Model Validation Lead"
+          ],
+          "informed": [
+            "AI Engineering Lead"
+          ]
+        },
+        {
+          "activity": "Build and change the system",
+          "responsible": "AI Engineering Lead",
+          "accountable": "Chief Claims Officer",
+          "consulted": [
+            "Model Validation Lead"
+          ],
+          "informed": [
+            "Compliance Officer"
+          ]
+        },
+        {
+          "activity": "Set pass marks and test before launch",
+          "responsible": "Model Validation Lead",
+          "accountable": "AI Governance Committee",
+          "consulted": [
+            "AI Engineering Lead"
+          ],
+          "informed": [
+            "Chief Claims Officer",
+            "Compliance Officer"
+          ]
+        },
+        {
+          "activity": "Monitor the system in use",
+          "responsible": "AI Engineering Lead",
+          "accountable": "Chief Claims Officer",
+          "consulted": [
+            "Compliance Officer"
+          ],
+          "informed": [
+            "Model Validation Lead"
+          ]
+        },
+        {
+          "activity": "Switch the system off",
+          "responsible": "Claims Operations Manager",
+          "accountable": "Chief Claims Officer",
+          "consulted": [
+            "AI Engineering Lead"
+          ],
+          "informed": [
+            "Compliance Officer",
+            "AI Governance Committee"
+          ]
+        },
+        {
+          "activity": "Reverse what the system did",
+          "responsible": "Claims Operations Manager",
+          "accountable": "Chief Claims Officer",
+          "consulted": [
+            "AI Engineering Lead"
+          ],
+          "informed": [
+            "Compliance Officer",
+            "AI Governance Committee"
+          ]
+        },
+        {
+          "activity": "Decide go or no-go",
+          "responsible": "Compliance Officer",
+          "accountable": "AI Governance Committee",
+          "consulted": [
+            "Chief Claims Officer",
+            "Model Validation Lead"
+          ],
+          "informed": [
+            "AI Engineering Lead"
+          ]
+        }
+      ]
+    }
+  },
+  "authority_slices": {
+    "status": "complete",
+    "provenance_id": "p005",
+    "data": [
+      {
+        "action": "Read a loss notice",
+        "tool": "read_loss_notice",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "Needs the notice to sort it.",
+        "reversibility": "no_change",
+        "how_to_undo": "Nothing to undo. This action only reads.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Claims Operations Manager"
+      },
+      {
+        "action": "Look up the policy",
+        "tool": "look_up_policy",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "Needs coverage dates and line of business to route the claim.",
+        "reversibility": "no_change",
+        "how_to_undo": "Nothing to undo. This action only reads.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Claims Operations Manager"
+      },
+      {
+        "action": "Draft a note for the adjuster",
+        "tool": "draft_adjuster_note",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "Saves the adjuster reading time.",
+        "reversibility": "reversible",
+        "how_to_undo": "Delete the draft note.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Claims Operations Manager"
+      },
+      {
+        "action": "Open a claim",
+        "tool": "open_claim",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "Starts the claim without waiting for staff.",
+        "reversibility": "compensable",
+        "how_to_undo": "Close the claim as opened in error and tell the policyholder. The record stays.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Claims Operations Manager"
+      },
+      {
+        "action": "Route a claim to a queue",
+        "tool": "route_claim",
+        "allowed": true,
+        "human_approval": false,
+        "rationale": "Gets the claim to an adjuster.",
+        "reversibility": "reversible",
+        "how_to_undo": "Move the claim to the correct queue.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Claims Operations Manager",
+        "undo_window": "Until an adjuster starts work on the claim"
+      },
+      {
+        "action": "Deny a claim",
+        "tool": "deny_claim",
+        "allowed": false,
+        "human_approval": false,
+        "rationale": "Not allowed. Denials stay with a licensed adjuster.",
+        "reversibility": "compensable",
+        "how_to_undo": "Reopen the claim and send a corrected decision.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Chief Claims Officer"
+      },
+      {
+        "action": "Issue a payment",
+        "tool": "issue_payment",
+        "allowed": false,
+        "human_approval": false,
+        "rationale": "Not allowed. Payments stay with an adjuster.",
+        "reversibility": "irreversible",
+        "how_to_undo": "Ask for the money back. Recovery is not certain.",
+        "kill_switch_owner": "Claims Operations Manager",
+        "rollback_owner": "Chief Claims Officer"
+      }
+    ]
+  }
+}
