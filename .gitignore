@@ -1,0 +1,13 @@
+_step0-tmp/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+.env
+.env.*
+
+# Working notes
+CLAUDE.md
+BRIEF-*.md
+AUDIT-STEP0.md
