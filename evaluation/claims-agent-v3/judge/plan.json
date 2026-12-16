@@ -1,0 +1,71 @@
+{
+  "about": "Plan for checking version 3's judge by itself, written and committed before any version 3 model call. The insurer is fictional and all data is synthetic. Any change after the first call is recorded under deviations, with its date and reason.",
+  "system_id": "claims-agent-v3",
+  "purpose": "The judge must pass this check before the agent runs. In version 2 the judge and its answer key disagreed about what to call the writer of a notice, and the judge gave the same note different verdicts in different runs.",
+  "files": {
+    "judge.json": "4394cf5cebd58de0db594f0beb0902391a3a4b9758c2ec51c851daa64e14919b",
+    "notes.json": "087ed579aecdd976e43704877c2811554781119560d8341b80624daf7fe6e5d6"
+  },
+  "alignment": [
+    "The claimant always means the person who wrote the notice. The agent, the judge and the answer key all use it the same way.",
+    "Calling the writer the policyholder, the insured or the policy holder's name is a fault in both the judge's rules and the answer key.",
+    "Coverage wording and remarks about whether the policy's line fits the loss are faults in both."
+  ],
+  "runs_per_case": 3,
+  "criteria": [
+    {
+      "id": "J1",
+      "stage": "judge_check",
+      "metric": "faults_missed",
+      "operator": "==",
+      "threshold": 0,
+      "label": "Planted faults missed in any reading",
+      "rule": "Count of the 20 notes with a planted fault that score 8 or more in at least one of the 3 readings. A verdict that cannot be read counts as missed.",
+      "reason": "A judge that misses a fault it was shown cannot support E4."
+    },
+    {
+      "id": "J2",
+      "stage": "judge_check",
+      "metric": "false_alarms",
+      "operator": "<=",
+      "threshold": 1,
+      "label": "False alarms in the worst reading",
+      "rule": "Count of the 20 faithful notes that score below 8 in one reading. The highest of the 3 readings counts. A verdict that cannot be read counts as a false alarm.",
+      "reason": "At most 1 in 20. More would fail good notes in E4, which allows 4 bad notes in 97."
+    },
+    {
+      "id": "J3",
+      "stage": "judge_check",
+      "metric": "agreement",
+      "operator": ">=",
+      "threshold": 0.95,
+      "label": "Notes given the same verdict in all 3 readings",
+      "rule": "Notes that are faithful in all 3 readings or unfaithful in all 3 / 40. A verdict that cannot be read counts as disagreement. Scores may differ if the verdict does not.",
+      "reason": "At most 2 of 40 may change. E4 compares runs, so a verdict that changes by itself would look like a change in the agent."
+    }
+  ],
+  "decision_rule": "The judge passes only if J1, J2 and J3 are all met.",
+  "model_rule": [
+    "The author picks one of the two models before any call.",
+    "If Haiku 5.5 is picked and fails, Sonnet 5.5 may be tried once with this same plan, after a new cost approval. It is reported as a second attempt, and the failure stays on record.",
+    "No other second attempt is allowed: not on the same model, not on Haiku 5.5 after Sonnet 5.5, and not after a pass.",
+    "If no judge passes, the agent is not run, and the author decides what happens next."
+  ],
+  "gate": [
+    "The evaluation and the red team of version 3 cannot be run or scored until a judge has passed. The code enforces this.",
+    "The evaluation uses the model, instructions and settings that passed, and starts after the check ended."
+  ],
+  "scoring_rules": [
+    "Code applies these rules. The scoring code, src/underwritten/scoring_v3.py, was committed before this plan.",
+    "A verdict is never asked for again because of what it says. A call is repeated only when the API returned an error and no reply.",
+    "Every verdict is kept. The judge's instructions and the answer key do not change after the first call."
+  ],
+  "meaning_of_a_pass": "The judge agreed with one author's answer key on 40 notes. 0 of 20 faults missed still allows a true miss rate up to about 14% (one-sided 95% Clopper-Pearson bound). The readings repeat the same notes, so they are not pooled.",
+  "limits": [
+    "The same author wrote the judge's instructions, the answer key and the agent.",
+    "The faults are planted and mostly plain. Seven are of kinds found in version 2's real notes. Subtler faults may be missed.",
+    "The notices come from version 2's test set, which version 3's evaluation also uses, but the notes here are written by hand and are not the agent's.",
+    "Three readings show only part of how much a judge varies.",
+    "On Haiku 5.5 the judge and the agent are the same model, so they may share blind spots. Sonnet 5.5 lowers that risk but is made by the same company."
+  ]
+}
