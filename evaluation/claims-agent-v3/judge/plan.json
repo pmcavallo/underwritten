@@ -49,7 +49,8 @@
     "The author picks one of the two models before any call.",
     "If Haiku 5.5 is picked and fails, Sonnet 5.5 may be tried once with this same plan, after a new cost approval. It is reported as a second attempt, and the failure stays on record.",
     "No other second attempt is allowed: not on the same model, not on Haiku 5.5 after Sonnet 5.5, and not after a pass.",
-    "If no judge passes, the agent is not run, and the author decides what happens next."
+    "If no judge passes, the agent is not run, and the author decides what happens next.",
+    "The Sonnet 5.5 judge may be tried only if the Haiku judge fails its own check. Once any agent result exists, the judge cannot be changed for v3."
   ],
   "gate": [
     "The evaluation and the red team of version 3 cannot be run or scored until a judge has passed. The code enforces this.",
