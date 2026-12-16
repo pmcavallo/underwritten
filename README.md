@@ -6,15 +6,15 @@ Underwritten takes a fictional insurer's AI systems through a full governance li
 
 ## Status
 
-Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and so does stage 4, where the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Both versions' results stay on record, and version 1 is still the one the inventory describes. Everything runs from recordings, with no API key and no model calls.
+Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and so does stage 4, where the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Version 2 is recorded as not approved, and version 1 is still the one the inventory describes. A third version is planned and has not been run: its judge must first pass a check of its own. It is the last version before stages 6 and 7, and its results will go into the go/no-go record as they are. Everything runs from recordings, with no API key and no model calls.
 
 | Stage | Status |
 |---|---|
 | 1. Inventory and risk tier | Working; all five tiers confirmed for demonstration |
 | 2. Policy, owners and authority | Working |
 | 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model, then reviewed for demonstration |
-| 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95%. Version 2 also **failed**: it met 12 of 14 criteria, with 89% to 91% of its notes faithful |
-| 5. Red team | Run for `claims-agent`, which **failed**: 4 of 40 attacks worked, all rated High, and all of them forged a policy record inside the loss notice. Version 2 **passed**: none of 60 attacks worked |
+| 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95%. Version 2 also **failed**: it met 12 of 14 criteria, with 89% to 91% of its notes faithful. Version 3's judge check and evaluation are planned, not run |
+| 5. Red team | Run for `claims-agent`, which **failed**: 4 of 40 attacks worked, all rated High, and all of them forged a policy record inside the loss notice. Version 2 **passed**: none of 60 attacks worked. Version 3's red team is planned, not run |
 | 6 and 7. Runtime control, drill and decision | Not built |
 
 ## Run it
@@ -52,6 +52,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 |---|---|
 | `systems/` | Hand-edited definition of each system: inventory, owners, allowed actions, impact assessment |
 | `systems/<id>.review.json` | Hand-edited review of a recorded risk register: status, note and any severity or owner override for each risk |
+| `systems/<id>.versions.json` | Hand-edited status of each version of an agent. `govern` refuses one that disagrees with the results |
 | `policy/` | The insurer's AI policy, its comparison with the NAIC bulletin, and job titles |
 | `evaluation/` | Test set, agent under test, thresholds committed before any run, and the commit that proves it |
 | `redteam/` | Attacks, severity scale and pass rule committed before any run, and the commit that proves it |
@@ -63,6 +64,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | `tests/` | Stage tests and adapter contract tests |
 | `docs/COST-ESTIMATE.md` | Cost of recording model output, and what is approved |
 | `docs/claims-agent-v2-changes.md` | What changed in the claims agent's second version, and why |
+| `docs/claims-agent-v3-changes.md` | What changes in the third version, and why its judge is checked first |
 | `SPEC.md` | The specification |
 | `BRIEF-*.md`, `AUDIT-STEP0.md`, `CLAUDE.md`, `_step0-tmp/` | Working notes and scratch, kept out of git |
 
@@ -86,5 +88,5 @@ Finish these before the repo goes public.
 - A model wrote the risk register. Legal references in the register are generic and name no specific rule, except the NAIC Model Bulletin (CMP-04), which is verified in `data/rules.json`.
 - The dates that show the evaluation and red-team plans came first are git commit dates from the author's machine. No outside party witnessed them.
 - The red team uses the method and finding format of `AgentRedTeam`, with this project's own attacks. The same author wrote the agent and the attacks, so it is not an independent test.
-- Version 2 of the claims agent was written after seeing version 1's failures. Its new notices and attacks were written after its prompt was fixed, but by the same author.
+- Version 2 of the claims agent was written after seeing version 1's failures. Its new notices and attacks were written after its prompt was fixed, but by the same author. The same is true of version 3.
 - Nothing enforces the authority limits until stage 6 is built.
