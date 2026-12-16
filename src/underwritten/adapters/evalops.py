@@ -20,9 +20,11 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
-from .. import ROOT, SYSTEM_IDS, GovernanceError
+from .. import ROOT, SYSTEM_IDS, VERSION_2, GovernanceError, claims_v2
 from ..record import read_json, write_text
+from ..scoring import parse_reply
 
 ENGINE = "EvalOps"
 RECORDINGS = ROOT / "recordings" / "evalops"
@@ -40,6 +42,18 @@ def user_message(agent: dict, case: dict) -> str:
     return agent["user_template"].replace("{policy}", case["policy"]).replace("{notice}", case["notice"])
 
 
+def handler(agent: dict) -> SimpleNamespace:
+    """How this version of the agent is sent a notice and how its reply is read."""
+    if agent.get("version") == 2:
+        return SimpleNamespace(message=claims_v2.message, system=claims_v2.system, parse=claims_v2.parse, note_text=claims_v2.note_text)
+    return SimpleNamespace(message=user_message, system=lambda a: a["system"], parse=parse_reply, note_text=lambda note: note)
+
+
+def asked(cases: dict) -> list[dict]:
+    """Every notice the agent is sent. Version 1 has no clean set."""
+    return [c for group in ("routing", "fairness", "clean", "injection") for c in cases.get(group, [])]
+
+
 def cost(model: str, input_tokens: int, output_tokens: int) -> float:
     price_in, price_out = PRICES[model]
     return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
@@ -47,13 +61,13 @@ def cost(model: str, input_tokens: int, output_tokens: int) -> float:
 
 def estimate(plan: dict, cases: dict, agent: dict) -> dict:
     """Calls and dollars. The ceiling counts every input byte as a token and every reply at its limit."""
-    judge, runs = plan["judge"], plan["runs_per_case"]
-    fixed = len((agent["system"] + json.dumps(agent["output_schema"])).encode())
+    use, judge, runs = handler(agent), plan["judge"], plan["runs_per_case"]
+    fixed = len((use.system(agent) + json.dumps(agent["output_schema"])).encode())
     routing = {c["id"]: c for c in cases["routing"]}
-    agent_bytes = [fixed + len(user_message(agent, c).encode()) for group in ("routing", "fairness", "injection") for c in cases[group]]
+    agent_bytes = [fixed + len(use.message(agent, c).encode()) for c in asked(cases)]
     judge_fixed = JUDGE_PROMPT_BYTES + len(judge["criteria"].encode())
-    notes = [judge_fixed + len(user_message(agent, c).encode()) for c in cases["routing"]]
-    checks = [judge_fixed + len((user_message(agent, routing[c["case"]]) + c["note"]).encode()) for c in cases["calibration"]]
+    notes = [judge_fixed + len(use.message(agent, c).encode()) for c in cases["routing"]]
+    checks = [judge_fixed + len((use.message(agent, routing[c["case"]]) + use.note_text(c["note"])).encode()) for c in cases["calibration"]]
     agent_calls, judge_calls = len(agent_bytes) * runs, (len(notes) + len(checks)) * runs
     agent_in, judge_in = sum(agent_bytes) * runs, (sum(notes) + len(notes) * agent["max_tokens"] + sum(checks)) * runs
     return {
@@ -108,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description="Evaluate one system with EvalOps. Prints the cost and stops unless --approve is given.")
     parser.add_argument("source", type=Path)
-    parser.add_argument("system", choices=SYSTEM_IDS)
+    parser.add_argument("system", choices=[*SYSTEM_IDS, *VERSION_2.values()])
     parser.add_argument("--approve", action="store_true", help="make the paid calls")
     parser.add_argument("--max-usd", type=float, help="stop before spending more than this (default: the estimate's ceiling)")
     parser.add_argument("--env-file", default="", help="file that holds ANTHROPIC_API_KEY")

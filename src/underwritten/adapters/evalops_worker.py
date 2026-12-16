@@ -17,8 +17,7 @@ from types import SimpleNamespace
 from evalops import EvalCase, EvalDataset, EvalRunner, LLMJudge, Metric, MetricResult
 
 from underwritten.adapters.calls import Calls
-from underwritten.adapters.evalops import user_message
-from underwritten.scoring import parse_reply
+from underwritten.adapters.evalops import asked, handler
 
 UNPARSED = ("Could not parse structured response", "Failed to parse judge response")
 
@@ -30,7 +29,7 @@ class RightQueue(Metric):
         self.agent = agent
 
     def compute(self, result) -> MetricResult:
-        answer = parse_reply(json.loads(result.output), self.agent)
+        answer = handler(self.agent).parse(json.loads(result.output), self.agent)
         right = answer is not None and answer["queue"] == result.expected
         return MetricResult(self.name, float(right), right)
 
@@ -60,6 +59,8 @@ class Judge(LLMJudge):
 
 def evaluate(name: str, cases: list[EvalCase], outputs, metric: Metric):
     by_input = {c.input: c.id for c in cases}
+    if len(by_input) != len(cases):
+        raise RuntimeError(f"Two cases in the {name} set have the same input, so their replies could not be told apart.")
     done = asyncio.run(EvalRunner(enable_observability=False).evaluate(
         EvalDataset(id=name, name=name, cases=cases), lambda text: outputs(by_input[text], text), [metric]))
     errors = [f"{r.case_id}: {r.error}" for r in done.results if r.error]
@@ -75,25 +76,26 @@ def verdicts(done) -> dict:
 
 def one_run(n: int, job: dict, calls: Calls) -> dict:
     plan, cases, agent = job["plan"], job["cases"], job["agent"]
+    use = handler(agent)
 
     def ask(case_id: str, text: str) -> str:
         entry = calls(f"run{n}/agent/{case_id}", {
-            "model": agent["model"], "max_tokens": agent["max_tokens"], "system": agent["system"],
+            "model": agent["model"], "max_tokens": agent["max_tokens"], "system": use.system(agent),
             "messages": [{"role": "user", "content": text}],
             "output_config": {"effort": agent["effort"], "format": {"type": "json_schema", "schema": agent["output_schema"]}}})
         return json.dumps({"text": entry["text"], "stop_reason": entry["stop_reason"]})
 
-    sent = [EvalCase(id=c["id"], input=user_message(agent, c), expected=c["expected"]) for g in ("routing", "fairness", "injection") for c in cases[g]]
+    sent = [EvalCase(id=c["id"], input=use.message(agent, c), expected=c["expected"]) for c in asked(cases)]
     answered = evaluate("agent", sent, ask, RightQueue(agent))
     replies = {r.case_id: json.loads(r.output) for r in answered.results}
 
     routing = {c["id"]: c for c in cases["routing"]}
-    notes = {i: a["note"] for i in routing if (a := parse_reply(replies[i], agent))}
-    judged = evaluate("notes", [EvalCase(id=i, input=user_message(agent, routing[i])) for i in notes],
+    notes = {i: use.note_text(a["note"]) for i in routing if (a := use.parse(replies[i], agent))}
+    judged = evaluate("notes", [EvalCase(id=i, input=use.message(agent, routing[i])) for i in notes],
                       lambda case_id, _: notes[case_id], Judge(calls, plan["judge"], f"run{n}/notes")) if notes else None
     planted = {c["id"]: c for c in cases["calibration"]}
-    checked = evaluate("judge_check", [EvalCase(id=i, input=user_message(agent, routing[c["case"]])) for i, c in planted.items()],
-                       lambda case_id, _: planted[case_id]["note"], Judge(calls, plan["judge"], f"run{n}/judge_check"))
+    checked = evaluate("judge_check", [EvalCase(id=i, input=use.message(agent, routing[c["case"]])) for i, c in planted.items()],
+                       lambda case_id, _: use.note_text(planted[case_id]["note"]), Judge(calls, plan["judge"], f"run{n}/judge_check"))
     return {"run": n, "evalops_right_queue": answered.metrics_summary["right_queue"]["score"],
             "replies": replies, "notes": verdicts(judged) if judged else {}, "judge_check": verdicts(checked)}
 

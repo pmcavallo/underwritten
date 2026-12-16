@@ -6,6 +6,7 @@ __version__ = "0.1.0"
 INSURER = "Totally Fictional Mutual"
 ROOT = Path(__file__).resolve().parents[2]
 SYSTEM_IDS = ("claims-agent", "life-uw-score", "policy-assistant", "reply-drafter", "vendor-fraud")
+VERSION_2 = {"claims-agent": "claims-agent-v2"}  # a second version has its own plans and recordings, and shares the case file
 
 
 class GovernanceError(Exception):

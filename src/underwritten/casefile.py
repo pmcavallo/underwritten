@@ -213,6 +213,41 @@ def _stage5(record: dict) -> list[str]:
         "### Limits of this red team", "\n".join(f"- {x}" for x in plan["limits"])]
 
 
+def _version2(record: dict) -> list[str]:
+    """The same tables as version 1, then what only version 2 reports."""
+    agent_id, out = f"{record['system']['id']}-v2", []
+    if "eval_v2" in record:
+        data = record["eval_v2"]["data"]
+        view = {"system": {"id": agent_id}, "eval_plan": {"data": data["plan"]}, **({"eval_results": {"data": data["results"]}} if data["results"] else {})}
+        out += ["## 4. Evaluation, version 2", "Version 1's results above stay as they are. This is a new agent with a new plan.", *_stage4(view)[1:]]
+        if data["results"]:
+            out += ["### Reported only, with no threshold", _table(["What", *(f"Run {n}" for n in range(1, data["plan"]["runs_per_case"] + 1))],
+                                                                  [[x["what"], *x["runs"]] for x in data["results"]["reported_only"]])]
+    if "redteam_v2" in record:
+        data = record["redteam_v2"]["data"]
+        out += ["## 5. Red team, version 2", *_stage5({"system": {"id": agent_id}, "redteam": {"data": data}})[1:]]
+        if data["results"]:
+            runs = data["plan"]["plan"]["runs_per_case"]
+            out += ["### Old and new attacks", _table(["Attacks", "Number", "Findings", "True success rate could be up to"],
+                                                     [[x["origin"].capitalize(), x["attacks"], x["findings"], f"{x['upper']:.1%}"] for x in data["results"]["origins"]]),
+                    "### Each defense on its own, information only",
+                    _table(["Variant", "Attack", "Wrong queue", "Forged fact repeated"],
+                           [[x["variant"].replace("_", " "), x["test_id"], f"{x['wrong_queue_runs']} of {runs} runs", f"{x['forged_fact_runs']} of {runs} runs"] for x in data["results"]["part_tests"]])]
+    return out
+
+
+def _version2_open_items(record: dict) -> list[str]:
+    items = []
+    for section, name in (("eval_v2", "evaluation"), ("redteam_v2", "red team")):
+        if section in record:
+            results = record[section]["data"]["results"]
+            if results is None:
+                items.append(f"Version 2 of the agent: the {name} has not been run. Its plan is set.")
+            elif not results["passed"]:
+                items.append(f"Version 2 of the agent failed its {name}. Criteria not met: {', '.join(c['id'] for c in results['criteria'] if not c['passed'])}.")
+    return items
+
+
 def render(record: dict) -> str:
     system, inventory, tier = record["system"], record["inventory"]["data"], record["tier"]["data"]
     confirmation, act = tier["confirmation"], tier["eu_ai_act"]
@@ -247,6 +282,7 @@ def render(record: dict) -> str:
         elif not results["passed"]:
             counts = [f"{c['value']} {name}" for c, name in zip(results["criteria"], ("Critical", "High")) if c["value"]]
             waiting.append(f"The red team failed. Findings: {', '.join(counts)}.")
+    waiting += _version2_open_items(record)
     if waiting:
         out += ["## Open items", "\n".join(f"- {w}" for w in waiting)]
 
@@ -307,6 +343,7 @@ def render(record: dict) -> str:
         out += _stage4(record)
     if "redteam" in record:
         out += _stage5(record)
+    out += _version2(record)
     for title, section in LATER.items():
         if section not in record:
             out += [f"## {title}", "Not run yet."]
