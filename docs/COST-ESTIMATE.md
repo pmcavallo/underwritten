@@ -88,6 +88,10 @@ The exact ceilings are $1.3745 and $0.4191, so the runs were set to stop at $1.3
 - **Ceilings** are rounded up to the hard stop for each step. They count every input byte as a token and every reply at its limit, so real cost should be far lower.
 - **Likely costs** assume 400 output tokens a reply and 800 a verdict. Version 2's averages on Haiku 5.5 were close to that, though its red-team replies were longer. Sonnet 5.5 has not been measured here and may use more.
 
+## Version 3's risk register
+
+**Approved and run on 2026-12-16: 1 call to Haiku 5.5, $0.0042.** The ceiling was $0.004475, under a hard stop of $0.0045. The reply reached its output limit and was cut off in its recommendations, after the full register. It was not run again.
+
 ## Recommendation
 
 1. **`ProductionProof`:** record all five systems on Haiku 5.5, at most **$0.02**. If the risk registers are weak, recording again on Sonnet 5.5 would cost at most $0.42 and needs approval. Stage 3 needs this in January, not now.

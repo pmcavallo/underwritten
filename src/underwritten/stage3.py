@@ -25,6 +25,8 @@ OWNERS = {
     "integration": "technical_owner", "operational": "kill_switch_owner", "compliance": "compliance",
 }
 
+CUT_OFF = "The model's reply reached its output limit and stops after the register, in a later section. The register is whole, and nothing from the later sections is used."
+
 
 def check_memo(memo: dict) -> None:
     layers = {c["dimension"]: c["layer"] for c in memo["authorization_checks"]}
@@ -36,9 +38,12 @@ def check_memo(memo: dict) -> None:
 
 
 def build_register(recording: dict, system_id: str, assignments: dict) -> dict:
-    if recording["stop_reason"] != "end_turn":
+    """A reply cut off at its output limit is accepted only if the next section follows the register, and the register says so."""
+    cut = recording["stop_reason"] != "end_turn"
+    if cut and not (recording["stop_reason"] == "max_tokens" and productionproof.register_is_whole(recording["output"])):
         raise GovernanceError(f"The ProductionProof recording for {system_id} is incomplete: {recording['stop_reason']}.")
     return {
+        **({"note": CUT_OFF} if cut else {}),
         "recording": f"recordings/{productionproof.RECORDINGS.name}/{system_id}.json",
         "risks": [{**risk, "owner": assignments[OWNERS[risk["category"]]], "status": "open"}
                   for risk in productionproof.parse_risks(recording["output"])],

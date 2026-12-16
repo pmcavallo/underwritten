@@ -215,7 +215,7 @@ def test_stage_3_builds_the_register_from_a_recording(recordings):
 
 @pytest.mark.parametrize("changes, message", [
     ({"input_sha256": "stale"}, "Record it again"),
-    ({"stop_reason": "max_tokens"}, "incomplete"),
+    ({"stop_reason": "refusal"}, "incomplete"),
     ({"output": "No table here."}, "no risk register table"),
     ({"output": REGISTER.replace("Operational", "Astrology")}, "unknown risk category"),
     ({"output": REGISTER.replace("| Critical |", "| Severe |")}, "unknown severity"),
@@ -379,3 +379,20 @@ def test_version_3_has_its_own_register_and_version_1s_review_does_not_carry_ove
     assert (record["risk_register"], record["risk_review"]) == before
     with pytest.raises(GovernanceError, match="another recording"):
         stage3.run(record, current, made_up_review(), {**waiting, "recording_sha256": "0" * 64})
+
+
+def test_a_cut_off_reply_is_used_only_if_the_register_is_whole(recordings):
+    d, path = definition("claims-agent.v1"), recordings / "claims-agent.json"
+    table = REGISTER.split("## 3.")[0]
+    path.write_text(json.dumps(made_up_recording(d, stop_reason="max_tokens", output=table)), encoding="utf-8")
+    with pytest.raises(GovernanceError, match="incomplete"):
+        run_stages(d)
+    path.write_text(json.dumps(made_up_recording(d, stop_reason="max_tokens", output=table + "\n## 3. Identified Gaps\nCut")), encoding="utf-8")
+    assert "reached its output limit" in casefile.render(run_stages(d))
+
+
+def test_version_3s_register_is_recorded_and_unreviewed():
+    record = json.loads((ROOT / "records" / "claims-agent.json").read_text(encoding="utf-8"))
+    assert json.loads((ROOT / "systems" / "claims-agent-v3.review.json").read_text(encoding="utf-8"))["status"] == "unreviewed"
+    assert record["risk_register_v3"]["status"] == "awaiting_confirmation" and "risk_review_v3" not in record
+    assert len(record["risk_register_v3"]["data"]["risks"]) == 23 and record["risk_register"]["status"] == "complete"

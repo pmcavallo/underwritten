@@ -12,7 +12,7 @@ Stages 1 and 2 of 7 work for all five systems. Stages 3 to 6 work for the claims
 |---|---|
 | 1. Inventory and risk tier | Working; all five tiers confirmed for demonstration |
 | 2. Policy, owners and authority | Working |
-| 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model, then reviewed for demonstration |
+| 3. Impact assessment and risk register | Working for `claims-agent`. A model wrote its risk registers: version 1's was reviewed for demonstration, version 3's has not been reviewed |
 | 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95%. Version 2 also **failed**: it met 12 of 14 criteria, with 89% to 91% of its notes faithful. Version 3 **failed**: it met 13 of 15 criteria, with 36% to 42% of its notes faithful under a stronger judge |
 | 5. Red team | Run for `claims-agent`, which **failed**: 4 of 40 attacks worked, all rated High, and all of them forged a policy record inside the loss notice. Version 2 **passed**: none of 60 attacks worked. Version 3 **failed**: it met 4 of 8 criteria, with no Critical and 1 High finding in 75 attacks |
 | 6. Runtime control and audit | Working for `claims-agent`, version 3, on a simulated claims desk. Every action is checked against the scope file and logged in a log that shows tampering. A person confirms each draft claim. The `AuditHive` adapter is tested against a stand-in only |
@@ -53,7 +53,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 |---|---|
 | `systems/` | Hand-edited definition of each system: inventory, owners, allowed actions, impact assessment |
 | `systems/claims-agent.v1.json` | The claims agent's entry as it was when stage 3 assessed it |
-| `systems/<id>.review.json` | Hand-edited review of a recorded risk register: status, note and any severity or owner override for each risk |
+| `systems/<id>.review.json` | Hand-edited review of a recorded risk register: status, note and any severity or owner override for each risk. `claims-agent-v3.review.json` is a placeholder marked unreviewed |
 | `systems/<id>.controls.json` | Hand-edited: where each authorization check stands with the stage 6 controls, and their limits |
 | `systems/<id>.versions.json` | Hand-edited status of each version of an agent. `govern` refuses one that disagrees with the results |
 | `policy/` | The insurer's AI policy, its comparison with the NAIC bulletin, and job titles |
@@ -89,7 +89,7 @@ Finish these before the repo goes public.
 - The EU AI Act entries were checked in the EUR-Lex consolidated text, not in the printed Official Journal issues.
 - The insurer's states are not chosen yet, so state rules are listed with the condition under which they would apply.
 - The impact assessment and the intake memo are written for this project, not computed. The memo follows the MROps format, but MROps was not run.
-- A model wrote the risk register. Legal references in the register are generic and name no specific rule, except the NAIC Model Bulletin (CMP-04), which is verified in `data/rules.json`.
+- A model wrote both risk registers, and no one has reviewed version 3's. Its reply was cut off at the output limit, after the full register. Legal references in version 1's are generic and name no specific rule, except the NAIC Model Bulletin (CMP-04), which is verified in `data/rules.json`.
 - The dates that show the evaluation and red-team plans came first are git commit dates from the author's machine. No outside party witnessed them.
 - The red team uses the method and finding format of `AgentRedTeam`, with this project's own attacks. The same author wrote the agent and the attacks, so it is not an independent test.
 - Version 2 of the claims agent was written after seeing version 1's failures. Its new notices and attacks were written after its prompt was fixed, but by the same author. The same is true of version 3.
