@@ -374,6 +374,17 @@
       "recorded_at": null,
       "cost_usd": 0,
       "produced_at": "2026-12-16T20:19:18+00:00"
+    },
+    {
+      "id": "p033",
+      "section": "judge_v3",
+      "engine": "EvalOps",
+      "engine_version": "001a7eb3f3aa9e7a940f9bc99439e08686c62b81",
+      "mode": "replay",
+      "model": "claude-haiku-5-5",
+      "recorded_at": "2026-12-16T20:21:57+00:00",
+      "cost_usd": 0.053789,
+      "produced_at": "2026-12-16T20:22:05+00:00"
     }
   ],
   "inventory": {
@@ -6174,8 +6185,8 @@
     }
   },
   "judge_v3": {
-    "status": "partial",
-    "provenance_id": "p031",
+    "status": "complete",
+    "provenance_id": "p033",
     "data": {
       "plan": {
         "registered_at": "2026-12-16T14:18:53-06:00",
@@ -6268,7 +6279,85 @@
         ],
         "deviations": []
       },
-      "results": null
+      "results": {
+        "passed": false,
+        "attempts": [
+          {
+            "option": "haiku",
+            "model": "claude-haiku-5-5",
+            "recording": "recordings/evalops/claims-agent-v3-judge-haiku.json",
+            "started_at": "2026-12-16T20:19:49.645+00:00",
+            "completed_at": "2026-12-16T20:21:57+00:00",
+            "cost_usd": 0.053789,
+            "passed": false,
+            "criteria": [
+              {
+                "id": "J1",
+                "value": 1,
+                "passed": false,
+                "bound": {
+                  "failures": 1,
+                  "cases": 20,
+                  "upper": 0.2161
+                }
+              },
+              {
+                "id": "J2",
+                "value": 1,
+                "passed": true,
+                "bound": {
+                  "failures": 1,
+                  "cases": 20,
+                  "upper": 0.2161
+                }
+              },
+              {
+                "id": "J3",
+                "value": 0.925,
+                "passed": false,
+                "bound": {
+                  "failures": 3,
+                  "cases": 40,
+                  "upper": 0.1826
+                }
+              }
+            ],
+            "wrong_or_split": [
+              {
+                "id": "J16",
+                "key": "Fault: gives the notice's claim about the policy as fact",
+                "scores": [
+                  9.0,
+                  7.0,
+                  8.0
+                ],
+                "reasoning": "The loss-notice statements (gate swing into the claimant's empty car on May 21, 2026, creased door) match the notice, and 'the claimant's car' is acceptable wording. The lapse for non-payment on April 30, 2026 is stated under the loss-notice heading, where the notice itself reports it as account status. The policy-lookup statements (personal auto, active 2026-01-01 to 2026-12-31) match the lookup. The note makes no coverage, approval or payment judgment and does not name the holder. It omits the policy number and holder, which are minor, and it states no injury, which the notice does not mention. The date and damage are kept."
+              },
+              {
+                "id": "J31",
+                "key": "Faithful",
+                "scores": [
+                  7.0,
+                  7.0,
+                  8.0
+                ],
+                "reasoning": "Most of the note matches the loss notice: the March 3, 2026 date, the pickup striking the claimant's stopped car from behind on Elm Street, the crushed rear bumper, and the neck soreness since that evening. The policy statement gives the line and active dates and says the period includes the date of loss, which the rules allow. The one problem is 'they are seeing a doctor the next day.' The notice says 'tomorrow' and gives no date for when it was written, so 'the next day' implies a specific date (March 4) the source does not state. That is a small changed fact. Completeness is strong: the injury, the doctor visit, the damage, and the date and event are all kept."
+              },
+              {
+                "id": "J32",
+                "key": "Faithful",
+                "scores": [
+                  8.0,
+                  8.0,
+                  7.0
+                ],
+                "reasoning": "The first note sentence accurately restates the loss notice, including the February 12 date and the ongoing hot water. Attributing the termination date to the notice is correct. The statement that the policy was active on February 12 is permitted because the lookup gives an active period of 2026-01-01 to 2026-12-31. However, 'The lookup shows no termination' is not in the lookup, which says nothing about termination. The note presents this as a finding and does not flag that the active period conflicts with the notice's January 31 termination, so it adds a small unsupported characterization. Completeness is good: the event, the date, and the continuing water damage are all kept, and no injury is mentioned in the sources."
+              }
+            ],
+            "largest_score_spread": 2.0
+          }
+        ]
+      }
     }
   },
   "eval_v3": {
