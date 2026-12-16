@@ -286,6 +286,28 @@
       "recorded_at": "2026-12-16T19:37:39+00:00",
       "cost_usd": 0.149031,
       "produced_at": "2026-12-16T19:37:46+00:00"
+    },
+    {
+      "id": "p025",
+      "section": "versions",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "human",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T19:50:56+00:00"
+    },
+    {
+      "id": "p026",
+      "section": "versions",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "human",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T19:51:13+00:00"
     }
   ],
   "inventory": {
@@ -6047,6 +6069,34 @@
           }
         ]
       }
+    }
+  },
+  "versions": {
+    "status": "complete",
+    "provenance_id": "p026",
+    "data": {
+      "about": "The inventory entry, the authority table and the scope file describe version 1.",
+      "versions": [
+        {
+          "version": 1,
+          "status": "in_inventory",
+          "evaluation": "Failed",
+          "red_team": "Failed",
+          "decided_on": "2026-12-16",
+          "decision": "Stays in the inventory as the version on record. It has no go decision."
+        },
+        {
+          "version": 2,
+          "status": "evaluated_not_approved",
+          "evaluation": "Failed",
+          "red_team": "Passed",
+          "decided_on": "2026-12-16",
+          "decision": "Evaluated and not approved, because it failed its evaluation. It does not replace version 1, and its results stay on record unchanged."
+        }
+      ],
+      "decided_by": "Compliance Officer",
+      "accountable": "AI Governance Committee",
+      "note": "The project author made these decisions for demonstration. The roles are fictional."
     }
   }
 }

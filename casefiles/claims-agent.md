@@ -13,6 +13,17 @@ Totally Fictional Mutual is a fictional insurer. Every policy, claim, document a
 - The red team failed. Findings: 4 High.
 - Version 2 of the agent failed its evaluation. Criteria not met: E4, E5b.
 
+## Versions of this agent
+
+| Version | Status | Evaluation | Red team | Decided | Decision |
+|---|---|---|---|---|---|
+| 1 | In inventory | Failed | Failed | 2026-12-16 | Stays in the inventory as the version on record. It has no go decision. |
+| 2 | Evaluated, not approved | Failed | Passed | 2026-12-16 | Evaluated and not approved, because it failed its evaluation. It does not replace version 1, and its results stay on record unchanged. |
+
+Decided by the Compliance Officer. The AI Governance Committee is accountable. The inventory entry, the authority table and the scope file describe version 1.
+
+*The project author made these decisions for demonstration. The roles are fictional.*
+
 ## 1. Inventory and risk tier
 
 A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, and can open and route claims.
@@ -730,3 +741,4 @@ Not run yet.
 | Redteam | Replayed from a recording | AgentRedTeam method 1.1; claude-haiku-5-5, $0.0402 to record | 2026-12-16T19:03:26+00:00 | 2026-12-16T19:03:32+00:00 |
 | Eval v2 | Replayed from a recording | EvalOps 001a7eb3f3aa9e7a940f9bc99439e08686c62b81; claude-haiku-5-5, $0.3115 to record | 2026-12-16T19:35:04+00:00 | 2026-12-16T19:37:46+00:00 |
 | Redteam v2 | Replayed from a recording | AgentRedTeam method 1.1; claude-haiku-5-5, $0.1490 to record | 2026-12-16T19:37:39+00:00 | 2026-12-16T19:37:46+00:00 |
+| Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T19:51:13+00:00 |

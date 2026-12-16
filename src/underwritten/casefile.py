@@ -248,6 +248,18 @@ def _version2_open_items(record: dict) -> list[str]:
     return items
 
 
+def _versions(record: dict) -> list[str]:
+    if "versions" not in record:
+        return []
+    data = record["versions"]["data"]
+    return [
+        "## Versions of this agent",
+        _table(["Version", "Status", "Evaluation", "Red team", "Decided", "Decision"],
+               [[v["version"], v["status"].replace("_", " ").replace("evaluated not", "evaluated, not").capitalize(), v["evaluation"], v["red_team"], v["decided_on"], v["decision"]] for v in data["versions"]]),
+        f"Decided by the {data['decided_by']}. The {data['accountable']} is accountable. {data['about']}\n\n*{data['note']}*",
+    ]
+
+
 def render(record: dict) -> str:
     system, inventory, tier = record["system"], record["inventory"]["data"], record["tier"]["data"]
     confirmation, act = tier["confirmation"], tier["eu_ai_act"]
@@ -285,6 +297,7 @@ def render(record: dict) -> str:
     waiting += _version2_open_items(record)
     if waiting:
         out += ["## Open items", "\n".join(f"- {w}" for w in waiting)]
+    out += _versions(record)
 
     out += [
         "## 1. Inventory and risk tier",
