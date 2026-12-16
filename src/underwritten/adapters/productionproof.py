@@ -135,11 +135,6 @@ def parse_risks(markdown: str) -> list[dict]:
     return risks
 
 
-def register_is_whole(markdown: str) -> bool:
-    """Whether the section after the risk register has begun, so a cut-off reply did not lose any of it."""
-    return bool(re.search(r"^#+ *2\. Risk Register.*^#+ *3\.", markdown, re.M | re.S))
-
-
 def replay(system_id: str, text: str) -> dict | None:
     """The recording, or None if this system has not been recorded yet."""
     path = RECORDINGS / f"{system_id}.json"

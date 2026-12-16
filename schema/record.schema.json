@@ -896,11 +896,6 @@
                 "additionalProperties": false
               },
               "minItems": 1
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "description": "Set when the model's reply was cut off after the register"
             }
           },
           "additionalProperties": false

@@ -116,7 +116,7 @@ def _risk_register(record: dict, suffix: str) -> list[str]:
     review = record.get(f"risk_review{suffix}", {}).get("data", {})
     legal = review.get("legal_references", "The laws and rules they mention have not been checked.")
     return [
-        f"*A language model wrote these risks through ProductionProof. {'The review is below' if review else 'No person has reviewed them'}. {legal} This project added the owners, by category, and marked every risk open.{' ' + register['note'] if 'note' in register else ''} Full output: `{register['recording']}`.*",
+        f"*A language model wrote these risks through ProductionProof. {'The review is below' if review else 'No person has reviewed them'}. {legal} This project added the owners, by category, and marked every risk open. Full output: `{register['recording']}`.*",
         _table(["ID", "Severity", "Likelihood", "Category", "Risk", "Impact", "Mitigation", "Owner", "Status"],
                [[r["id"], r["severity"], r["likelihood"], r["category"].capitalize(), r["description"], r["impact"], r["mitigation"], r["owner"], r["status"].capitalize()]
                 for r in register["risks"]]),
