@@ -398,11 +398,12 @@ def test_a_category_with_a_subtype_is_read_and_an_unknown_one_is_still_refused()
 
 
 def test_version_3s_register_is_complete_and_reviewed():
-    """Only R-08 changed. The register keeps its recorded values."""
+    """Only R-08's status and R-12's owner changed. The register keeps its recorded values."""
     record = json.loads((ROOT / "records" / "claims-agent.json").read_text(encoding="utf-8"))
     risks, text = record["risk_review_v3"]["data"]["risks"], casefile.render(record)
     assert record["risk_register_v3"]["status"] == "complete" and {i for i, r in risks.items() if r["status"] != "open"} == {"R-08"}
-    assert not any("severity" in r or "owner" in r for r in risks.values()) and "The review changed 1 of 25 risks: R-08." in text
+    assert not any("severity" in r for r in risks.values()) and {i: r["owner"] for i, r in risks.items() if "owner" in r} == {"R-12": "Compliance Officer"}
+    assert "The review changed 2 of 25 risks: R-08, R-12." in text
     assert "| **Not a system risk** | Description ambiguity, not a system risk." in text and "needs to review version 3's risk register" not in text
     assert json.loads((ROOT / "recordings" / "productionproof" / "claims-agent-v3.json").read_text(encoding="utf-8"))["stop_reason"] == "end_turn"
     register = record["risk_register_v3"]["data"]

@@ -52,7 +52,8 @@
     },
     "R-12": {
       "status": "open",
-      "note": "Flagged. The owner is left as recorded. In version 1's review the matching privacy risk (DAT-03) was moved to the Compliance Officer, so the two registers now differ."
+      "owner": "Compliance Officer",
+      "note": "Flagged. Privacy risk: data goes to a third party, so Compliance owns it. This matches DAT-03 in version 1's review."
     },
     "R-13": {
       "status": "open",

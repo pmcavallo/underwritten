@@ -310,7 +310,7 @@ Recorded again after version 3 took version 1's place in the inventory. Version 
 
 ### Risk review for version 3
 
-Reviewed by the Compliance Officer on 2026-12-16. The AI Governance Committee is accountable. The review changed 1 of 25 risks: R-08. Changed values are in bold. The register above keeps the recorded values.
+Reviewed by the Compliance Officer on 2026-12-16. The AI Governance Committee is accountable. The review changed 2 of 25 risks: R-08, R-12. Changed values are in bold. The register above keeps the recorded values.
 
 *Project author review for demonstration; roles are fictional.*
 
@@ -327,7 +327,7 @@ Reviewed by the Compliance Officer on 2026-12-16. The AI Governance Committee is
 | R-09 | Critical | Critical | Compliance Officer | Compliance Officer | Open | Open | Flagged. On the simulated desk, scripted calls to open, deny and pay a claim were all blocked. Nothing shows how a real claims system would behave. |
 | R-10 | High | High | Compliance Officer | Compliance Officer | Open | Open | Flagged. Each action of the agent and the staff is in a log that shows tampering. The log does not hold the prompt, the model's version or a person's edits to a note. |
 | R-11 | High | High | Compliance Officer | Compliance Officer | Open | Open | Flagged. Flags quote their text and give a reason. The routing entry in the log gives the queue but no reason. |
-| R-12 | Critical | Critical | AI Engineering Lead | AI Engineering Lead | Open | Open | Flagged. The owner is left as recorded. In version 1's review the matching privacy risk (DAT-03) was moved to the Compliance Officer, so the two registers now differ. |
+| R-12 | Critical | Critical | AI Engineering Lead | **Compliance Officer** | Open | Open | Flagged. Privacy risk: data goes to a third party, so Compliance owns it. This matches DAT-03 in version 1's review. |
 | R-13 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Flagged. All data in this project is synthetic by design, so no result here shows how the agent would do on real notices. |
 | R-14 | Medium | Medium | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
 | R-15 | High | High | AI Engineering Lead | AI Engineering Lead | Open | Open | Reviewed, no change. |
@@ -1617,6 +1617,6 @@ The Claims Operations Manager switches the agent off, people handle every notice
 | Controls | Replayed from a recording | accountability_harness 5217efa54019680a498dbe6b0a288ede0b47fdfd | 2026-12-16T21:05:42+00:00 | 2026-12-16T21:27:49+00:00 |
 | Drill | Replayed from a recording | accountability_harness 5217efa54019680a498dbe6b0a288ede0b47fdfd | 2026-12-16T22:33:33+00:00 | 2026-12-16T22:52:52+00:00 |
 | Risk register v3 | Replayed from a recording | ProductionProof 4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9; claude-haiku-5-5, $0.0046 to record | 2026-12-16T21:48:50+00:00 | 2026-12-16T22:58:23+00:00 |
-| Risk review v3 | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T22:58:23+00:00 |
 | Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T22:58:23+00:00 |
 | Decision | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T23:02:37+00:00 |
+| Risk review v3 | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T23:09:28+00:00 |
