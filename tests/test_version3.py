@@ -343,7 +343,8 @@ def test_runs_must_start_after_the_judge_passed(saved):
 
 def test_only_a_failed_haiku_check_may_be_followed_by_sonnet(saved):
     version3.check_option(ID, JUDGE, "haiku")
-    version3.check_option(ID, JUDGE, "sonnet")
+    with pytest.raises(GovernanceError, match="only after the haiku judge failed"):
+        version3.check_option(ID, JUDGE, "sonnet")
     saved(evalops, f"{ID}-judge-haiku", judge_recording(readings()))
     for option in ("haiku", "sonnet"):
         with pytest.raises(GovernanceError, match="no further check"):
@@ -356,10 +357,19 @@ def test_only_a_failed_haiku_check_may_be_followed_by_sonnet(saved):
     assert [a["passed"] for a in version3.attempts(ID, JUDGE)] == [False, True] and version3.require_judge(ID)["option"] == "sonnet"
 
 
-def test_sonnet_first_rules_out_haiku(saved):
-    saved(evalops, f"{ID}-judge-sonnet", judge_recording(failed_readings(), "sonnet"))
-    with pytest.raises(GovernanceError, match="no further check"):
-        version3.check_option(ID, JUDGE, "haiku")
+def test_a_sonnet_check_without_a_failed_haiku_check_is_refused(saved):
+    saved(evalops, f"{ID}-judge-sonnet", judge_recording(readings(), "sonnet"))
+    with pytest.raises(GovernanceError, match="only after the haiku judge failed"):
+        version3.attempts(ID, JUDGE)
+
+
+@pytest.mark.parametrize("adapter", [evalops, agentredteam])
+def test_the_judge_cannot_change_once_an_agent_result_exists(saved, adapter):
+    saved(evalops, f"{ID}-judge-haiku", judge_recording(failed_readings()))
+    version3.check_option(ID, JUDGE, "sonnet")
+    (adapter.RECORDINGS / f"{ID}.abc.partial.jsonl").write_text("{}", encoding="utf-8")
+    with pytest.raises(GovernanceError, match="An agent result exists"):
+        version3.check_option(ID, JUDGE, "sonnet")
 
 
 def test_notes_must_be_judged_by_the_model_that_passed(saved):
@@ -378,10 +388,10 @@ def test_no_paid_call_without_approval(capsys, monkeypatch, saved):
     monkeypatch.setattr(evalops, "_record", refuse)
     monkeypatch.setattr(agentredteam, "record", refuse)
     for option, model in JUDGE["judge"]["models"].items():
-        assert evalops.main([".", ID, "--judge-check", option]) == 0
+        assert evalops.main([".", ID, "--judge-check", option]) == (0 if option == "haiku" else 1)
         assert evalops.main([".", ID, "--judge-estimate", option]) == 0
         out = capsys.readouterr().out
-        assert out.count("No call made") == 2 and "120 calls" in out and "585 calls" in out and "291 calls" in out and model in out
+        assert out.count("No call made") == (2 if option == "haiku" else 1) and "120 calls" in out and "585 calls" in out and "291 calls" in out and model in out
     assert agentredteam.main([ID]) == 0 and "258 calls" in capsys.readouterr().out
     for main, args in ((evalops.main, [".", ID, "--approve"]), (evalops.main, [".", ID, "--approve", "--judge-estimate", "haiku"]), (agentredteam.main, [ID, "--approve"])):
         assert main(args) == 1 and "No judge has passed" in capsys.readouterr().err
