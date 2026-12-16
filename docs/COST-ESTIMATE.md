@@ -1,6 +1,6 @@
 # Cost estimate for recording model output
 
-Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation and the stage 5 red team are below. **Version 2 of the claims agent is not approved yet.** Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
+Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation and the stage 5 red team are below. Version 2 of the claims agent was approved and run on 2026-12-16 for $0.4605. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
 
 ## The models these projects name are retired
 
@@ -57,7 +57,7 @@ The likely cost is about $0.04. The exact ceiling is $0.1712, rounded up here. C
 
 ## Version 2 of the claims agent on Haiku 5.5
 
-**Not approved and not run.** Prices as above, 3 runs each.
+**Approved and run on 2026-12-16.** Stage 4 made 756 calls for $0.3115, and stage 5 made 285 calls for $0.1490, so $0.4605 in all. Prices as above, 3 runs each. The table is the estimate made before the runs.
 
 | Part | Calls | Most it can cost | Likely |
 |---|---|---|---|
@@ -70,7 +70,7 @@ The likely cost is about $0.04. The exact ceiling is $0.1712, rounded up here. C
 | **Stage 5 total** | **285** | **$0.42** | **$0.10** |
 | **Both** | **1,041** | **$1.79** | **$0.40** |
 
-The exact ceilings are $1.3745 and $0.4191, so the runs would stop at $1.38 and $0.42. Ceilings and likely costs are worked out as for version 1, whose real costs came in at or under the likely figure.
+The exact ceilings are $1.3745 and $0.4191, so the runs were set to stop at $1.38 and $0.42. Ceilings and likely costs are worked out as for version 1. Both real costs were above the likely figure and well under the ceiling.
 
 ## Recommendation
 
