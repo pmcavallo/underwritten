@@ -21,7 +21,7 @@ def _stage3_open_items(record: dict) -> list[str]:
     memo = record["impact"]["data"]["intake_memo"]
     critical = [g["requirement"].lower() for g in memo["documentation_gaps"] if g["severity"] == "Critical"]
     missing = [c["dimension"].replace("_", " ") for c in memo["authorization_checks"] if c["status"] == "missing"]
-    items = []
+    items = [f"{f['finding']} To be closed in stage {f['close_in_stage']}." for f in memo.get("open_findings", [])]
     if critical:
         items.append(f"Critical evidence still missing: {', '.join(critical)}.")
     if missing:

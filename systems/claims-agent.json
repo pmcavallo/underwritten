@@ -311,6 +311,12 @@
       "Give the agent its own account and a log that shows tampering.",
       "Set a monitoring plan with an owner.",
       "Run the switch-off and undo drill."
+    ],
+    "open_findings": [
+      {
+        "finding": "The agent can open a claim without approval, and opening one leaves a permanent record.",
+        "close_in_stage": 6
+      }
     ]
   },
   "tier_confirmation": {

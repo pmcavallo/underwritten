@@ -121,6 +121,17 @@
       "recorded_at": "2026-12-16T17:42:34+00:00",
       "cost_usd": 0.003753,
       "produced_at": "2026-12-16T17:43:04+00:00"
+    },
+    {
+      "id": "p010",
+      "section": "impact",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "authored",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T17:46:08+00:00"
     }
   ],
   "inventory": {
@@ -541,7 +552,7 @@
   },
   "impact": {
     "status": "complete",
-    "provenance_id": "p008",
+    "provenance_id": "p010",
     "data": {
       "assessed_on": "2026-12-16",
       "benefits": [
@@ -697,6 +708,12 @@
           "Give the agent its own account and a log that shows tampering.",
           "Set a monitoring plan with an owner.",
           "Run the switch-off and undo drill."
+        ],
+        "open_findings": [
+          {
+            "finding": "The agent can open a claim without approval, and opening one leaves a permanent record.",
+            "close_in_stage": 6
+          }
         ]
       }
     }

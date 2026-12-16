@@ -740,6 +740,28 @@
                     "type": "string",
                     "minLength": 1
                   }
+                },
+                "open_findings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "finding",
+                      "close_in_stage"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "finding": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "close_in_stage": {
+                        "type": "integer",
+                        "minimum": 4,
+                        "maximum": 7
+                      }
+                    }
+                  }
                 }
               },
               "additionalProperties": false

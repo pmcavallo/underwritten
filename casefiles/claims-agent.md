@@ -7,6 +7,7 @@ Totally Fictional Mutual is a fictional insurer. Every policy, claim, document a
 ## Open items
 
 - Serious policy gaps to close: consumer notice, vendor contracts.
+- The agent can open a claim without approval, and opening one leaves a permanent record. To be closed in stage 6.
 - Critical evidence still missing: pass marks and test results, attack testing.
 - Authorization controls still missing: identity verification, context write permissions, context authority levels, trust degradation rules.
 - A person needs to review the risk register, which a model wrote.
@@ -237,5 +238,5 @@ Not run yet.
 | Owners | Computed from files in this repo | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Authority slices | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T15:17:04+00:00 | 2026-12-16T15:17:05+00:00 |
-| Impact | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T17:42:59+00:00 |
 | Risk register | Replayed from a recording | ProductionProof 4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9; claude-haiku-5-5, $0.0038 to record | 2026-12-16T17:42:34+00:00 | 2026-12-16T17:43:04+00:00 |
+| Impact | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T17:46:08+00:00 |
