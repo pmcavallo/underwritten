@@ -104,7 +104,9 @@ def test_the_drill_on_record():
     assert "39 actions were undone, 1 claim was closed" in casefile.render(RECORD)
 
 
-DRAFT = read_json(ROOT / "systems" / "claims-agent-v3.decision.json")
+ON_FILE = read_json(ROOT / "systems" / "claims-agent-v3.decision.json")
+DRAFT = {k: v for k, v in ON_FILE.items() if k != "ruling"} | {"outcome": None, "decided_at": None, "disagreement": None}
+RULING = {"decided_as": "Compliance Officer", "reason": "Made up.", "next_step": {"what": "Made up.", "approved_to_start": False}}
 
 
 def with_conditions(**changes):
@@ -116,7 +118,7 @@ def with_conditions(**changes):
     for condition in decision["conditions"]:
         condition["due"] = "2027-01-15"
     decision["no_go_rules"][4]["applies"] = False
-    return {**decision, "outcome": "go_with_conditions", "decided_at": "2026-12-17T10:00:00+00:00", "disagreement": "None.", **changes}
+    return {**decision, "outcome": "go_with_conditions", "decided_at": "2026-12-17T10:00:00+00:00", "disagreement": "None.", "ruling": RULING, **changes}
 
 
 def check(decision):
@@ -140,7 +142,7 @@ def test_every_serious_gap_weak_control_and_other_gap_is_listed():
 
 
 def test_a_person_can_decide_either_way():
-    check({**DRAFT, "outcome": "no_go", "decided_at": "2026-12-17T10:00:00+00:00", "disagreement": "None."})
+    check({**DRAFT, "outcome": "no_go", "decided_at": "2026-12-17T10:00:00+00:00", "disagreement": "None.", "ruling": RULING})
     check(with_conditions())
     record = copy.deepcopy(RECORD)
     record["decision"].update(data=with_conditions(), status="complete")
@@ -161,7 +163,10 @@ def test_a_person_can_decide_either_way():
     ({**DRAFT, "recommendation": {**DRAFT["recommendation"], "outcome": "go"}}, "go is ruled out"),
     ({**DRAFT, "recommendation": {**DRAFT["recommendation"], "outcome": "go_with_conditions"}}, "while a no-go rule applies"),
     ({**DRAFT, "decided_at": "2026-12-17T10:00:00+00:00"}, "stay empty"),
+    ({**DRAFT, "ruling": RULING}, "stay empty"),
     ({**DRAFT, "outcome": "no_go"}, "needs its time"),
+    ({k: v for k, v in with_conditions().items() if k != "ruling"}, "needs a ruling"),
+    (with_conditions(ruling={**RULING, "decided_as": "Claims Adjuster"}), "decided_as must be"),
     ({**DRAFT, "before_asking_again": []}, "what would have to change"),
     (with_conditions(outcome="go"), "go is ruled out"),
     (with_conditions(decided_at="2026-12-16T20:00:00+00:00"), "after the drill"),

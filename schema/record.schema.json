@@ -3015,6 +3015,44 @@
                 "type": "string",
                 "minLength": 1
               }
+            },
+            "ruling": {
+              "type": "object",
+              "description": "What the person who decided said. Absent until there is an outcome.",
+              "required": [
+                "decided_as",
+                "reason",
+                "next_step"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "decided_as": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The role the person acted in: the one that decides or the accountable one"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "next_step": {
+                  "type": "object",
+                  "required": [
+                    "what",
+                    "approved_to_start"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "what": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "approved_to_start": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
             }
           }
         }

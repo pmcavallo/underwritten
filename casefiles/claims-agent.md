@@ -1355,7 +1355,7 @@ The go or no-go record for version 3 of the claims agent. An AI assistant drafte
 | Item | Entry |
 |---|---|
 | Decision | **Empty. No one has decided.** |
-| Decides | Compliance Officer |
+| Decides, under the plan | Compliance Officer |
 | Accountable | AI Governance Committee |
 | Decided at | Empty |
 | Disagreement from the Chief Claims Officer or the Model Validation Lead | Empty |

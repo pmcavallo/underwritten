@@ -206,7 +206,7 @@ def _stage7(record: dict) -> list[str]:
 
 def _decision(data: dict, plan: dict) -> list[str]:
     """The go or no-go record. Until a person decides, it says so and gives only a recommendation."""
-    advice, outcome = data["recommendation"], data["outcome"]
+    advice, outcome, ruling = data["recommendation"], data["outcome"], data.get("ruling")
 
     def covered(item: dict) -> str:
         return ", ".join(item["covered_by"]) or "**Nothing**"
@@ -216,12 +216,16 @@ def _decision(data: dict, plan: dict) -> list[str]:
         data["about"],
         _table(["Item", "Entry"], [
             ["Decision", f"**{OUTCOMES[outcome]}**" if outcome else "**Empty. No one has decided.**"],
-            ["Decides", data["decided_by"]], ["Accountable", data["accountable"]],
+            *([["Decided as", ruling["decided_as"]]] if ruling else []),
+            ["Decides, under the plan", data["decided_by"]], ["Accountable", data["accountable"]],
             ["Decided at", _when(data["decided_at"]) if data["decided_at"] else "Empty"],
             [f"Disagreement from the {' or the '.join(plan['decision']['consulted'])}", data["disagreement"] or "Empty"],
             ["Recommended", f"{OUTCOMES[advice['outcome']]}, drafted {data['drafted_on']}"],
         ]),
         f"*{data['note']}*",
+        *([f"**Decision: {OUTCOMES[outcome].lower()}.** {ruling['reason']}",
+           f"**Next step:** {ruling['next_step']['what']} **{'Approved to start' if ruling['next_step']['approved_to_start'] else 'Not approved to start yet'}.**",
+           "The rest of this record is the draft that the decision was made on."] if ruling else []),
         f"**Recommendation: {OUTCOMES[advice['outcome']].lower()}.** {advice['summary']}",
         f"**The case for a limited trial:** {advice['case_for_a_trial']}",
         f"**Why not a trial now:** {advice['why_not']}",

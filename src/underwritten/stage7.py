@@ -144,9 +144,11 @@ def check_decision(decision: dict, loaded: dict, record: dict) -> None:
         need(outcome != "go_with_conditions" or not any(stated), f"{name}: a conditional go is not allowed while a no-go rule applies.")
         need(outcome != "no_go" or decision["before_asking_again"], f"{name}: a no-go must say what would have to change.")
     if decision["outcome"] is None:
-        need(decision["decided_at"] is None and decision["disagreement"] is None, "decided_at and disagreement stay empty until there is an outcome.")
+        need(decision["decided_at"] is None and decision["disagreement"] is None and "ruling" not in decision, "decided_at, disagreement and ruling stay empty until there is an outcome.")
         return
     need(decision["decided_at"] and decision["disagreement"], "a decision needs its time, and any disagreement from the roles consulted or a statement that there was none.")
+    need("ruling" in decision, "a decision needs a ruling: the role it was made in, the reason and the next step.")
+    need(decision["ruling"]["decided_as"] in (rules["decided_by"], rules["accountable"]), "decided_as must be the role that decides or the accountable one.")
     need(datetime.fromisoformat(decision["decided_at"]) > datetime.fromisoformat(results["recorded_at"]), "the decision must come after the drill.")
     need(decision["outcome"] != "go_with_conditions" or all(c["due"] for c in given.values()), "a conditional go needs a due date for every condition.")
 
