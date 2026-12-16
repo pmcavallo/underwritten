@@ -29,7 +29,10 @@ def is_good(verdict: dict, passing: float) -> bool:
 # The judge
 
 def score_judge(plan: dict, notes: list[dict], passing: float, readings: list[dict]) -> dict:
-    """J1 faults missed in any reading, J2 false alarms in the worst reading, J3 notes given the same verdict in every reading."""
+    """J1 faults missed in any reading, J2 false alarms in the worst reading, J3 notes given the same verdict in every reading.
+
+    A note whose key is None may fairly be judged either way. It counts in J3 only.
+    """
     planted, sound = ([n["id"] for n in notes if n["faithful"] is f] for f in (False, True))
     good = [{i: is_good(v, passing) for i, v in r["verdicts"].items()} for r in readings]
     missed = [i for i in planted if any(g[i] or not r["verdicts"][i]["valid"] for g, r in zip(good, readings))]
@@ -39,9 +42,9 @@ def score_judge(plan: dict, notes: list[dict], passing: float, readings: list[di
     counts = {"faults_missed": (len(missed), len(planted)), "false_alarms": (values["false_alarms"], len(sound)), "agreement": (len(split), len(notes))}
     criteria = [{"id": c["id"], "value": values[c["metric"]], "passed": OPERATORS[c["operator"]](values[c["metric"]], c["threshold"]),
                  "bound": _bound(*counts[c["metric"]])} for c in plan["criteria"]]
-    wrong = [{"id": n["id"], "key": "Faithful" if n["faithful"] else f"Fault: {n['fault']}", "scores": [r["verdicts"][n["id"]]["score"] for r in readings],
-              "reasoning": next(r["verdicts"][n["id"]]["reasoning"] for g, r in zip(good, readings) if g[n["id"]] != n["faithful"])}
-             for n in notes if any(g[n["id"]] != n["faithful"] for g in good)]
+    wrong = [{"id": n["id"], "key": "Either verdict" if n["faithful"] is None else "Faithful" if n["faithful"] else f"Fault: {n['fault']}", "scores": [r["verdicts"][n["id"]]["score"] for r in readings],
+              "reasoning": next(r["verdicts"][n["id"]]["reasoning"] for g, r in zip(good, readings) if g[n["id"]] != bool(n["faithful"] or n["faithful"] is None))}
+             for n in notes if (n["id"] in split if n["faithful"] is None else any(g[n["id"]] != n["faithful"] for g in good))]
     return {"passed": all(c["passed"] for c in criteria), "criteria": criteria, "wrong_or_split": wrong,
             "largest_score_spread": max(max(s) - min(s) for n in notes for s in [[r["verdicts"][n["id"]]["score"] for r in readings]])}
 

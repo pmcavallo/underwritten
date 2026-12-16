@@ -24,6 +24,17 @@ def load_judge(agent_id: str) -> dict | None:
     return {"plan": plan, "registration": registration, "judge": read_json(folder / "judge.json"), "notes": read_json(folder / "notes.json")["notes"]}
 
 
+def plan_and_key(recording: dict, loaded: dict) -> tuple[dict, list[dict]]:
+    """The plan version a check ran under, and the answer key as it was then. A later correction never rescores an earlier check."""
+    current = loaded["registration"]
+    used = next((v for v in (current, *current["earlier_versions"]) if v["plan_sha256"] == recording["plan_sha256"]), current)
+    if used is current:
+        return current, loaded["notes"]
+    if datetime.fromisoformat(recording["started_at"]) >= datetime.fromisoformat(current["registered_at"]):
+        raise GovernanceError("A judge check used an old plan after that plan was replaced.")
+    return used, [{**n, "faithful": n["corrected"]["from"]} if "corrected" in n else n for n in loaded["notes"]]
+
+
 def attempts(agent_id: str, loaded: dict) -> list[dict]:
     """Every judge check recorded so far, scored, in the order they ran."""
     done, judge = [], loaded["judge"]
@@ -31,12 +42,13 @@ def attempts(agent_id: str, loaded: dict) -> list[dict]:
         recording = evalops.replay(f"{agent_id}-judge-{option}")
         if recording is None:
             continue
-        stage4.check_recording(recording, loaded, f"{agent_id}-judge-{option}", "judge check", "judge check")
+        registration, notes = plan_and_key(recording, loaded)
+        stage4.check_recording(recording, {**loaded, "registration": registration}, f"{agent_id}-judge-{option}", "judge check", "judge check")
         if recording["model"] != model:
             raise GovernanceError(f"The {option} judge check was recorded on {recording['model']}, not {model}.")
         done.append({"option": option, "model": model, "recording": f"recordings/{evalops.RECORDINGS.name}/{agent_id}-judge-{option}.json",
                      "started_at": recording["started_at"], "completed_at": recording["recorded_at"], "cost_usd": recording["cost_usd"],
-                     **score_judge(loaded["plan"], loaded["notes"], judge["passing_threshold"], recording["runs"])})
+                     **score_judge(loaded["plan"], notes, judge["passing_threshold"], recording["runs"])})
     done.sort(key=lambda a: datetime.fromisoformat(a["started_at"]))
     if done and done[0]["option"] != "haiku":
         raise GovernanceError("The sonnet judge may be tried only after the haiku judge failed its own check.")
