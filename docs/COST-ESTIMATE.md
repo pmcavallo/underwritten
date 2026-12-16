@@ -1,6 +1,6 @@
 # Cost estimate for recording model output
 
-Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation and the stage 5 red team are below. Version 2 of the claims agent was approved and run on 2026-12-16 for $0.4605. Version 3's judge check was approved and run on Haiku 5.5 for $0.0538; it failed, so the rest of version 3 was not run. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
+Date: 2026-12-16. **Approved: `ProductionProof` only, on Haiku 5.5, when stage 3 starts (at most $0.02).** Any other live call needs a new approval. **Recorded so far:** `claims-agent`, one call, $0.0038. The stage 4 evaluation and the stage 5 red team are below. Version 2 of the claims agent was approved and run on 2026-12-16 for $0.4605. Version 3 of the claims agent was approved and run on 2026-12-16 for $2.9153. Nothing else here has been run. Every figure covers one run of all five systems, with no retries.
 
 ## The models these projects name are retired
 
@@ -74,7 +74,7 @@ The exact ceilings are $1.3745 and $0.4191, so the runs were set to stop at $1.3
 
 ## Version 3 of the claims agent
 
-**Step 1 was run on Haiku 5.5 on 2026-12-16: 120 calls, $0.0538. The judge failed, so steps 2 and 3 were not run.** A Sonnet 5.5 judge needs a new approval. The table is the estimate made before the run. The agent runs on Haiku 5.5 in both options. Only the judge's model differs. Prices as above.
+**Approved and run on 2026-12-16: 1,374 calls, $2.9153.** The judge check on Haiku 5.5 cost $0.0538 and failed. The check on Sonnet 5.5 cost $0.6339 and passed. Stage 4 then cost $2.0185 and stage 5 cost $0.2091. The table is the estimate made before the runs. The agent runs on Haiku 5.5 in both options. Only the judge's model differs. Prices as above.
 
 | Step | Calls | Haiku 5.5 judge: most | Likely | Sonnet 5.5 judge: most | Likely |
 |---|---|---|---|---|---|
