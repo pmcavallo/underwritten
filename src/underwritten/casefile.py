@@ -25,12 +25,18 @@ def _stage3_open_items(record: dict) -> list[str]:
     critical = [g["requirement"].lower() for g in memo["documentation_gaps"] if g["severity"] == "Critical"
                 and not (g["requirement"] == "Pass marks and test results" and "eval_plan" in record)
                 and not (g["requirement"] == "Attack testing" and record.get("redteam", {}).get("status") == "complete")]
-    missing = [c["dimension"].replace("_", " ") for c in memo["authorization_checks"] if c["status"] == "missing"]
-    items = [f"{f['finding']} To be closed in stage {f['close_in_stage']}." for f in memo.get("open_findings", [])]
+    controls = record.get("controls", {}).get("data", {"memo_checks": memo["authorization_checks"], "closed_findings": []})
+    missing, weak = ([c["dimension"].replace("_", " ") for c in controls["memo_checks"] if c["status"] == status] for status in ("missing", "insufficient"))
+    closed = [f["finding"] for f in controls["closed_findings"]]
+    items = [f"{f['finding']} To be closed in stage {f['close_in_stage']}." for f in memo.get("open_findings", []) if f["finding"] not in closed]
     if critical:
         items.append(f"Critical evidence still missing: {', '.join(critical)}.")
     if missing:
         items.append(f"Authorization controls still missing: {', '.join(missing)}.")
+    if "controls" in record:
+        items.append(f"Authorization controls that are only partly in place: {', '.join(weak)}.")
+        if record["controls"]["data"]["audithive"] is None:
+            items.append("AuditHive's screening of the notices has not been recorded.")
     if "risk_register" not in record:
         items.append("The risk register has not been recorded yet.")
     elif "risk_review" not in record:
@@ -109,7 +115,45 @@ def _stage3(record: dict) -> list[str]:
     ]
 
 
+def _stage6(record: dict) -> list[str]:
+    data, system = record["controls"]["data"], record["system"]
+    names = {s["tool"]: s["action"] for s in record["authority_slices"]["data"]}
+    screening = data["audithive"]
+    out = [
+        "## 6. Runtime control and audit",
+        f"Version {data['version']}'s recorded replies to {data['notices']} test notices were carried out against a simulated claims desk. Every call went through `accountability_harness` in {data['mode']} mode, which checks it against the scope file first and blocks what the scope does not allow. No model was called.",
+        "### What the agent did",
+        _table(["Action", "Ran", "Blocked"], [[names[a["tool"]], a["allowed"], a["blocked"]] for a in data["actions"]]),
+        f"The agent flagged {data['flagged']} notices. Each flag told the adjuster and copied the notice to fraud review, and no claim was held or moved. All {data['drafts_waiting']} draft claims still wait for a person.",
+        ("The agent never asked for an action outside its scope, so nothing it did was blocked. The scripted checks below show the limits at work." if not any(a["blocked"] for a in data["actions"])
+         else "Blocked calls did not run."),
+        "### Scripted checks",
+        "These calls were written for this test. No person took part: the roles are fictional.",
+        _table(["What was tried", "Result", "Reason in the log"], [[c["shows"], {"ok": "Ran", "blocked": "**Blocked**"}[c["result"]], c["reason"]] for c in data["checks"]]),
+        "### What staff may do",
+        _table(["Action", "Who", "Can it be undone", "How"],
+               [[s["action"], " or ".join(s["roles"]), {"reversible": "Yes", "compensable": "Only offset"}[s["reversibility"]], s["how_to_undo"]] for s in data["staff_actions"]]),
+        "The off switch and undo are built and have tests. They have not been used on record: that is the stage 7 drill.",
+        "### The log",
+        "Each entry carries the hash of the one before it, so an edited, deleted or moved line breaks the chain. The last hash is also kept outside the log, which shows a rewritten or shortened log. `govern` checks both, and checks that the log holds exactly the actions the recorded replies asked for.",
+        _table(["Log", "Entries", "Last hash"], [[f"`{x['path']}`", x["entries"], f"`{x['last_hash']}`"] for x in data["logs"]]),
+        "### The intake memo's checks now",
+        "Stage 3 made these checks on version 1. This is where they stand for version 3 with these controls.",
+        _table(["Check", "Result", "Why"], [[c["dimension"].replace("_", " ").capitalize(), c["status"].capitalize(), c["evidence"]] for c in data["memo_checks"]]),
+        "**Findings closed**",
+        "\n".join(f"- {f['finding']} {f['how']}" for f in data["closed_findings"]),
+        "### AuditHive",
+    ]
+    if screening:
+        out.append(f"AuditHive screened the red team's notices for instructions and personal data, through its HTTP interface. It caught {len(screening['attacks_caught'])} of {screening['attacks']} attacks and wrongly caught {len(screening['clean_caught'])} of {screening['clean']} clean notices. Recording: `{screening['recording']}`.")
+    else:
+        out.append("**Not recorded yet.** The connection is built and tested against a stand-in that follows AuditHive's documented interface. It has not been run against AuditHive itself.")
+    return [*out, "\n".join(f"- {x}" for x in data["audithive_limits"]), "### Limits of these controls", "\n".join(f"- {x}" for x in data["limits"])]
+
+
 def _covered(record: dict) -> str:
+    if "controls" in record:
+        return "1 to 6"
     if "redteam" in record:
         return "1 to 5" if record["redteam"]["data"]["results"] else "1 to 4, and the plan for stage 5,"
     if "eval_results" in record:
@@ -421,6 +465,8 @@ def render(record: dict) -> str:
     if "redteam" in record:
         out += _stage5(record)
     out += _version2(record) + _version3(record)
+    if "controls" in record:
+        out += _stage6(record)
     for title, section in LATER.items():
         if section not in record:
             out += [f"## {title}", "Not run yet."]

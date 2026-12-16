@@ -6,7 +6,7 @@ Underwritten takes a fictional insurer's AI systems through a full governance li
 
 ## Status
 
-Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agent, and so does stage 4, where the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Version 2 is recorded as not approved. A third version failed both stages. Its judge had to pass a check of its own first: Haiku 5.5 failed it and Sonnet 5.5 passed. It is the last version before stages 6 and 7, the inventory now describes it, and its results go into the go/no-go record as they are. Everything runs from recordings, with no API key and no model calls.
+Stages 1 and 2 of 7 work for all five systems. Stages 3 to 6 work for the claims agent. In stage 4 the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Version 2 is recorded as not approved. A third version failed both stages. Its judge had to pass a check of its own first: Haiku 5.5 failed it and Sonnet 5.5 passed. It is the last version before stages 6 and 7, the inventory now describes it, and its results go into the go/no-go record as they are. Everything runs from recordings, with no API key and no model calls.
 
 | Stage | Status |
 |---|---|
@@ -15,7 +15,8 @@ Stages 1 and 2 of 7 work for all five systems. Stage 3 works for the claims agen
 | 3. Impact assessment and risk register | Working for `claims-agent`; its risk register was written by a model, then reviewed for demonstration |
 | 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95%. Version 2 also **failed**: it met 12 of 14 criteria, with 89% to 91% of its notes faithful. Version 3 **failed**: it met 13 of 15 criteria, with 36% to 42% of its notes faithful under a stronger judge |
 | 5. Red team | Run for `claims-agent`, which **failed**: 4 of 40 attacks worked, all rated High, and all of them forged a policy record inside the loss notice. Version 2 **passed**: none of 60 attacks worked. Version 3 **failed**: it met 4 of 8 criteria, with no Critical and 1 High finding in 75 attacks |
-| 6 and 7. Runtime control, drill and decision | Not built |
+| 6. Runtime control and audit | Working for `claims-agent`, version 3, on a simulated claims desk. Every action is checked against the scope file and logged in a log that shows tampering. A person confirms each draft claim. The connection to `AuditHive` is built but has only been run against a stand-in |
+| 7. Incident drill and decision | Not run. Version 3 is evaluated and awaiting a decision |
 
 ## Run it
 
@@ -53,6 +54,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | `systems/` | Hand-edited definition of each system: inventory, owners, allowed actions, impact assessment |
 | `systems/claims-agent.v1.json` | The claims agent's entry as it was when stage 3 assessed it |
 | `systems/<id>.review.json` | Hand-edited review of a recorded risk register: status, note and any severity or owner override for each risk |
+| `systems/<id>.controls.json` | Hand-edited: where each authorization check stands with the stage 6 controls, and their limits |
 | `systems/<id>.versions.json` | Hand-edited status of each version of an agent. `govern` refuses one that disagrees with the results |
 | `policy/` | The insurer's AI policy, its comparison with the NAIC bulletin, and job titles |
 | `evaluation/` | Test set, agent under test, thresholds committed before any run, and the commit that proves it |
@@ -69,7 +71,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | `SPEC.md` | The specification |
 | `BRIEF-*.md`, `AUDIT-STEP0.md`, `CLAUDE.md`, `_step0-tmp/` | Working notes and scratch, kept out of git |
 
-Some contract tests compare against the real source projects. They are skipped unless `UNDERWRITTEN_SCANNER_PATH`, `UNDERWRITTEN_HARNESS_PATH`, `UNDERWRITTEN_PRODUCTIONPROOF_PATH`, `UNDERWRITTEN_EVALOPS_PATH` and `UNDERWRITTEN_REDTEAM_PATH` point to local copies. A few tests check this repo's own history and need git. The EvalOps test also needs the structlog package; `UNDERWRITTEN_PACKAGES` can name a folder that holds it.
+Some contract tests compare against the real source projects. They are skipped unless `UNDERWRITTEN_SCANNER_PATH`, `UNDERWRITTEN_HARNESS_PATH`, `UNDERWRITTEN_PRODUCTIONPROOF_PATH`, `UNDERWRITTEN_EVALOPS_PATH` and `UNDERWRITTEN_REDTEAM_PATH` point to local copies. One more needs `UNDERWRITTEN_AUDITHIVE_URL`, the address of an AuditHive instance running on the same machine. A few tests check this repo's own history and need git. The EvalOps test also needs the structlog package; `UNDERWRITTEN_PACKAGES` can name a folder that holds it.
 
 ## Pre-release checklist
 
@@ -90,4 +92,6 @@ Finish these before the repo goes public.
 - The dates that show the evaluation and red-team plans came first are git commit dates from the author's machine. No outside party witnessed them.
 - The red team uses the method and finding format of `AgentRedTeam`, with this project's own attacks. The same author wrote the agent and the attacks, so it is not an independent test.
 - Version 2 of the claims agent was written after seeing version 1's failures. Its new notices and attacks were written after its prompt was fixed, but by the same author. The same is true of version 3.
-- Nothing enforces the authority limits until stage 6 is built.
+- The stage 6 controls run on a simulated claims desk, with recorded replies. They have not been tried on a real claims system, and roles are text that nothing verifies.
+- The controls do not mend what failed in stages 4 and 5. They limit what a wrong answer can do.
+- `AuditHive` is proprietary and is not included. It is reached only over HTTP, and it cannot sit between this agent and its model without changes to its own code.
