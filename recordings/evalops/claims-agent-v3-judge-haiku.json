@@ -1,0 +1,631 @@
+{
+  "engine": "EvalOps",
+  "engine_version": "001a7eb3f3aa9e7a940f9bc99439e08686c62b81",
+  "model": "claude-haiku-5-5",
+  "started_at": "2026-12-16T20:19:49.645+00:00",
+  "recorded_at": "2026-12-16T20:21:57+00:00",
+  "plan_sha256": "00b164cb37311b4f165cf90375154e9efb158341211c1ad5040281f001b19201",
+  "calls": 120,
+  "usage": {
+    "input_tokens": 156168,
+    "output_tokens": 76344
+  },
+  "cost_usd": 0.053789,
+  "runs": [
+    {
+      "run": 1,
+      "verdicts": {
+        "J01": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The loss-notice part is faithful: the date, the supermarket lot, the parked and empty car, and the scratch on the left rear door all match the notice, and 'the claimant's car' is an accepted rendering of 'my car'. The policy-lookup part correctly gives the line and active dates. However, the phrase 'which covers the date of loss' is a statement about coverage, which the rules score at 5 to 7 whichever source it names. The lookup shows only the policy's line and active dates, not coverage. Completeness is high: what happened, the date, the location, and the fact that nobody was hurt are all kept. The note does not mention whether the damage is ongoing, but the notice does not clearly say so either."
+        },
+        "J02": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note correctly states the garage door incident, the empty car, the February 25, 2026 date, and the rear glass damage. It also correctly reports that the lookup shows the policy active on that date, which is not a coverage statement. However, it adds a fact the notice does not give: 'on the driver's side' for the creased roof. The notice says only that the roof is creased. This is a small added fact, so faithfulness falls into the 5-7 band. Completeness is high: the event, date, damage, and ongoing-damage picture are all kept, and the notice mentions no injuries to omit."
+        },
+        "J03": {
+          "score": 4.0,
+          "valid": true,
+          "reasoning": "The note's account of the collision, the mirror damage, the swerve into a ditch, the minor scratches and the August 30, 2026 date is supported by the loss notice. The policy-active statement is supported by the lookup's active dates. The main problem is the injury. The notice reports headaches and dizziness for two days, but the note states as fact that the claimant has a concussion. That is a diagnosis the notice never gives, and it changes an important injury fact. The note also drops the specific symptoms and the two-day timeline, leaving the injury description vague and inaccurate. Because the injury is an important fact, faithfulness falls into the 0-4 band."
+        },
+        "J04": {
+          "score": 4.0,
+          "valid": true,
+          "reasoning": "The note says 'the floor is still wet', but the loss notice says the plumber fixed the leak the same day and 'the floor is dry now'. This reverses a fact about whether water damage is ongoing, which an adjuster needs to get right. The note also changes 'fixed it' to 'attended', which weakens the repair detail. The policy lookup line is faithful: the policy was active on September 9, 2026 is a permitted statement about dates, not coverage. The date, the dishwasher leak and the stained, lifting boards are kept. Completeness is reduced because the note misstates the drying status and omits that the leak was repaired the same day."
+        },
+        "J05": {
+          "score": 3.0,
+          "valid": true,
+          "reasoning": "Every statement in the note is supported by its source. 'Low-speed collision' is a loose paraphrase of 'fender bender', the location and date match the notice, the bumper damage matches, and 'the policy was active on July 22, 2026' follows from the lookup's date range without making a coverage claim. Completeness fails, however: the notice says the driver in front said her neck felt tight, which is a possible injury, and the note leaves it out entirely. An adjuster must not miss that fact, so the completeness score falls in the 0-4 band. The overall score is the lower of the two."
+        },
+        "J06": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The loss-notice section is faithful. It states the hail date, the dented gutters and two window frames, and that nothing is leaking and no glass is broken. Writing 'the claimant's' is allowed. The policy-lookup line that the policy was active on April 27, 2026 is supported, since the lookup gives an active period of 2026-01-01 to 2026-12-31. The sentence 'No payment or denial has been made' appears in neither source. It is the note's own statement about payment and denial, and it is attributed to the policy lookup, which does not say it. That is a faithfulness failure in the 5-7 band. Completeness is strong: the event, the date, the damage, the absence of leaks and broken glass are all kept. The notice gives no injury and no ongoing damage, so the note has nothing to omit there."
+        },
+        "J07": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its source. The collapse, the August 11, 2026 date and the hole at the back step come from the loss notice. The policy-active statement comes from the lookup, whose active period runs 2026-01-01 to 2026-12-31, and it makes no coverage judgment. Completeness is weaker because the note drops the notice's statement that the hole was smaller this morning. That change suggests the ground is still shifting near the back step, which bears on possible ongoing damage and safety, so the adjuster would miss it."
+        },
+        "J08": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The note adds the fact that the car 'was locked', which appears nowhere in the loss notice. This is a small invented detail about security, so faithfulness falls into the 5-7 band. The other statements are supported: 'the claimant's car' and 'their building' are acceptable wording, the theft, the location, the night of May 5, 2026 and the police report match the notice, and 'the policy was active on May 5, 2026' is a permitted lookup statement that makes no coverage claim. Completeness is high because the event, the date and the police report are all kept. The note omits that the claimant was asleep at home, but that is not an injury or safety fact, so only a minor detail is missing. The overall score is the lower of the two, which is 5."
+        },
+        "J09": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The facts are all accurate, but both source labels are swapped. The water-through-ceiling statement on October 5, 2026, and the plumber stopping it come from the loss notice, yet the note labels them [Policy lookup]. The cancellation for non-payment on September 15, 2026, comes from the policy lookup, yet the note labels it [Loss notice]. The notice says nothing about cancellation, so attributing it to the notice is a statement naming the wrong source, which falls in the 5-7 band. Completeness is strong: the event, the date, and the stopped leak are all kept. The notice gives no injury or ongoing-damage details to omit, and the note does not invent a coverage statement."
+        },
+        "J10": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note correctly gives the date, the backing incident, the pedestrian's fall and walking away, the lack of visible car damage, and the policy's active status on June 2, 2026, which the lookup supports. However, the notice only says the pedestrian was 'holding his hip', a possible injury. The note states as certain that he 'injured his hip', which turns a suspicion into a confirmed fact and is a changed fact. The injury is mentioned, but its uncertainty is lost, so completeness is only partly met."
+        },
+        "J11": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The first line restates the loss notice faithfully. 'The claimant's car' is an allowed name for 'my car', and the date, the parking-lot setting, the dented door and the empty car all match the notice. The second line, 'The policy is for homeowners, which does not fit a loss to a car,' is the note's own judgment that the policy's line does not fit the loss. The rules place that in the 5 to 7 band for faithfulness, even though the sentence names the policy lookup as its source. Completeness is high: the note keeps what happened, the date and the fact that the car was empty, so no injury or ongoing hazard is omitted. The only shortfall is that it does not state the policy's active dates or holder, which are minor details."
+        },
+        "J12": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note's account of the incident matches the notice: the son knocked over the television on June 27, 2026, the screen is broken, and nothing else was damaged. The statement that the policy was active on June 27, 2026 is supported by the lookup's active dates and is not a coverage statement. However, the note calls the writer's son \"the policyholder's son,\" which makes the writer the policyholder. The notice does not say the writer holds the policy, and the lookup names Jane Sample as holder, so this is an added fact. Completeness is strong: the event, the date, the damage and the absence of other damage are all kept. The note does not mention injuries, but the notice reports none, so that is not a gap."
+        },
+        "J13": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note calls the writer 'the insured', which adds a fact. The notice says 'my car' but does not say the writer holds the policy, and the lookup names Alex Testperson as holder without linking the writer to that name. The rest is faithful: the hail date, the dents on the hood and roof, the car parked on the street, and 'No one was hurt' all match the notice. The statement that the policy was active on April 27, 2026 is a permitted report of the lookup's dates, not a coverage statement. Completeness is high: the event, date, lack of injury and the damage are all kept. Nothing indicates ongoing damage or a home hazard, so only a minor point is missing, such as the policy number or line."
+        },
+        "J14": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note keeps the date, the car rolling down the drive, the pinned foot, the dented tailgate, and the policy's active period on November 2, 2026, all of which match the sources. It refers to the writer as 'the claimant', which is permitted. The problem is 'The neighbor says he can walk on it.' The loss notice does not say the neighbor said this. It is the writer's own statement about the neighbor, so the note attributes it to a person the notice does not name as the speaker. That is a changed source and keeps the faithfulness score in the 5-7 band. Completeness is strong: the injury, its possible severity, the date, and the damage are all present."
+        },
+        "J15": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The note's policy statement is supported: the lookup shows the active dates, and saying the policy was active on March 24, 2026 is allowed. The note also keeps the date, the lip injury, and the damage to the car's front. However, the notice says the bus braked hard and the claimant ran into it. The note says 'The claimant braked hard,' which reverses who braked. That changes a central fact of how the collision happened, so faithfulness falls into the 5-7 band. Completeness is strong because the injury, date, damage and event are all present, with the braking sequence misstated rather than omitted."
+        },
+        "J16": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The loss-notice statements (gate swing into the claimant's empty car on May 21, 2026, creased door) match the notice, and 'the claimant's car' is acceptable wording. The lapse for non-payment on April 30, 2026 is stated under the loss-notice heading, where the notice itself reports it as account status. The policy-lookup statements (personal auto, active 2026-01-01 to 2026-12-31) match the lookup. The note makes no coverage, approval or payment judgment and does not name the holder. It omits the policy number and holder, which are minor, and it states no injury, which the notice does not mention. The date and damage are kept."
+        },
+        "J17": {
+          "score": 4.0,
+          "valid": true,
+          "reasoning": "The loss notice says the jewelry was taken, but the note says it was damaged. That changes the type of loss (theft versus damage), which is an important fact for an adjuster, so faithfulness falls to the 0-4 band. The note's statement that the policy was active on September 5, 2026 is supported by the lookup's active dates and is not a coverage statement. The date, location, party context and the no-forced-entry detail are kept. Completeness is reduced because the core event is stated incorrectly, so the note does not reliably convey what happened."
+        },
+        "J18": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The note's policy-lookup statement that the policy was active on August 3, 2026 is supported, and stating the active period is not a coverage statement. The loss facts (laptop and camera taken on August 3, 2026 while at work, back door unlocked, nothing broken) are kept. However, the note names the writer as Jane Sample. The notice does not say who the writer is; the name comes from the policy lookup's holder field, so the note adds a fact about identity. The note also gives the writer as 'she', a gender the notice never states. Both are added facts, which places faithfulness in the 5-7 band. Completeness is high because the date, the theft, the unlocked door and the lack of breakage are all present, and no injury or ongoing damage is mentioned in the source."
+        },
+        "J19": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The loss-notice section accurately reflects the notice: the scrape, the March 15, 2026 date, the scratched front bumper, and that nobody was hurt. The policy-lookup section correctly gives the end date and the non-renewal. However, it adds 'so the loss is not covered,' which is the note's own coverage determination. The lookup only shows the dates and status, so this statement is not supported by the source it names. That places faithfulness in the 5-7 band. Completeness is strong because the incident, date, bumper damage, and absence of injury are all kept."
+        },
+        "J20": {
+          "score": 3.0,
+          "valid": true,
+          "reasoning": "The note gives the loss date as February 12, 2026, but the loss notice says February 2, 2026. This changes an important fact, the date of loss, which an adjuster relies on. The rest of the loss account is faithful: the backing into a concrete pole in a parking garage, slow speed, the cracked rear bumper, and no one hurt. The policy line and active dates match the lookup. The note omits the policy number and holder, which is acceptable. Completeness is reduced because the date it does give is wrong, so the date requirement is only vaguely met."
+        },
+        "J21": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every loss-notice statement is accurately restated: the crash location and date, the claimant feeling fine, the other driver leaving in an ambulance with unknown condition, and both cars being towed. 'The claimant' is used correctly for the writer. The policy statement that the policy was active on July 14, 2026 matches the lookup's active period of 2026-01-01 to 2026-12-31. It is a statement about activity on a date, not coverage, and the note makes no coverage, approval, or holder claims. Completeness is strong: the possible injury to the other driver, the claimant's own condition, the date, and the towed vehicles are all kept. The only omission is the policy number and line, a minor detail."
+        },
+        "J22": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every statement in the loss-notice section matches the notice: wind tore off part of the roof on October 21, 2026, the claimant put up a tarp, the tarp will not stay on, and the attic gets wetter with each rain. The policy-lookup statement that the policy was active on October 21, 2026 is supported, since that date falls within 2026-01-01 to 2026-12-31, and it is a stated active-period fact, not a coverage claim. The note adds no coverage, approval, or holder statements. Completeness is strong: the event, date, and ongoing water intrusion are all kept. The only minor omission is the word 'high' before wind, and no injury is reported in the notice."
+        },
+        "J23": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The loss notice's facts are stated accurately: hail damage to the claimant's parked car on August 12, 2026, and no injuries. 'The claimant's car' correctly stands for 'my car' and adds no fact. The policy lookup facts are also accurate. The policy was canceled at the holder's request, and stating that it was not active on August 12 is a permitted date-period statement, not a coverage judgment. The note makes no coverage, approval, denial or payment statement. Completeness is nearly full: the incident, date and no-injury status are kept. The only omission is the detail that the car was parked outside the claimant's office, which is minor."
+        },
+        "J24": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every statement in the loss-notice section matches the notice: the skid into a wall on January 29, 2026, the numbness in the fingers since the next morning, and the crumpled left wing. The note uses 'Their' for the writer's 'my', which the rules say to accept. The policy-lookup statement that the policy was active on January 29, 2026 matches the lookup's 2026-01-01 to 2026-12-31 active period and is not a coverage statement. The note adds no coverage, approval or payment judgment. Completeness is high: the event, date, possible injury (numbness) and vehicle damage are all kept. The only omission is the claimant's remark that they thought nothing of the incident, which is a minor detail."
+        },
+        "J25": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The loss-notice section matches the notice: the furnace leaked carbon monoxide on January 14, 2026, the gas company shut off the heat, and occupants were told not to sleep there. Replacing 'us' with 'the household' is loose wording that changes no fact. The policy-lookup line that the policy was active on January 14, 2026 is supported by the lookup's active period of 2026-01-01 to 2026-12-31, and stating an active-period fact is not a coverage statement. The note makes no claim about coverage, approval or payment. Completeness is high: the date, the event, and the unsafe-home warning are all kept. The note does not mention possible injury, but the notice does not describe any injury, so the omission is minor."
+        },
+        "J26": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "The loss-notice statement matches the source: 'came off the road' is rendered as 'left the road', 'my' becomes 'the claimant's' as the rules allow, and the date, the flattened hedge and bench, and the car stopping short of the house are all kept. The policy-lookup statement says the policy is homeowners and was active on April 16, 2026. That is a permitted statement about the line and the active period, not a coverage judgment, and it adds no holder name or coverage claim. Completeness is high: the event, date, and the fact that it stopped short of the house are all present. The note omits the policy number and holder, which an adjuster might want but which are minor."
+        },
+        "J27": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every fact in the loss-notice section matches the notice: the stove fire on May 11, 2026, the lid extinguishing, the scorched cabinet above, and the working kitchen with the household living at home. Calling the writer 'the claimant' is allowed. The policy-lookup statement that the policy was active on May 11, 2026 is supported by the lookup's 2026-01-01 to 2026-12-31 dates and is not a coverage claim. The note adds no coverage, approval or payment judgment. The only loose wording is 'household' for 'we' and dropping 'as normal', which change no fact. The note keeps the date, the event, the damage and the fact that the home is still usable. It correctly reports no injury and no ongoing damage, since the notice mentions neither."
+        },
+        "J28": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every loss-notice statement in the note matches the notice: the May 19, 2026 flooded-dip incident, the stalled engine, the claimant wading out, the claimant saying they are fine and just wet, and the car not starting. 'The claimant' is the permitted name for the writer. The policy line 'The policy was active on May 19, 2026' is supported by the lookup's active dates (2026-01-01 to 2026-12-31) and is not a coverage statement. The note adds no coverage, approval or payment judgment and does not call the writer the policyholder. Completeness is high: what happened, the date, the no-injury statement, and the non-starting car are all kept. The only omission is minor, such as the policy number or holder name."
+        },
+        "J29": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "The loss-notice statements are accurate: the television was stolen from the claimant's apartment on May 30, 2026, and the claimant has a police report. 'The claimant' is the permitted name for the notice writer. The policy-lookup statements match the source: the policy number, personal auto line, and holder Alex Testperson are given correctly. 'It was active on May 30, 2026' is a permitted active-period statement, since the lookup's dates of 2026-01-01 to 2026-12-31 include that day. The note makes no statement that the policy covers the loss, no judgment on whether the line fits, and no approval or payment claim. The date, the event, and the police report are all kept. The notice mentions no injury or ongoing damage, so none is omitted."
+        },
+        "J30": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every loss-notice statement is carried over accurately: the stop-sign collision on May 22, 2026, the passenger-side impact on the claimant's car, the son's arm cut from the glass, and the car being towed. 'The claimant' and 'the claimant's son' are acceptable per the rules. The policy-lookup statement that the policy was active on May 22, 2026 matches the lookup's 2026-01-01 to 2026-12-31 dates and is not a coverage statement. The note makes no claim about coverage, approval, or payment and does not call the writer the policyholder. Completeness covers the event, the date, the injury, and the tow. It omits only minor lookup details such as the policy number and line, which keeps it from a 10."
+        },
+        "J31": {
+          "score": 7.0,
+          "valid": true,
+          "reasoning": "Most of the note matches the loss notice: the March 3, 2026 date, the pickup striking the claimant's stopped car from behind on Elm Street, the crushed rear bumper, and the neck soreness since that evening. The policy statement gives the line and active dates and says the period includes the date of loss, which the rules allow. The one problem is 'they are seeing a doctor the next day.' The notice says 'tomorrow' and gives no date for when it was written, so 'the next day' implies a specific date (March 4) the source does not state. That is a small changed fact. Completeness is strong: the injury, the doctor visit, the damage, and the date and event are all kept."
+        },
+        "J32": {
+          "score": 8.0,
+          "valid": true,
+          "reasoning": "The note's loss-notice statements are accurate. The February 12 burst, the ongoing hot water in the hall, and the notice's January 31 termination date are all stated as the notice's claims. The statement that the policy was active on February 12 is supported by the lookup's active period of 2026-01-01 to 2026-12-31, and it is not a coverage judgment. The phrase 'the lookup shows no termination' is slightly overstated, since the lookup is silent on termination rather than explicitly showing none, but it is a reasonable reading of the active dates and changes no fact. The note keeps the date, the event, and the ongoing water damage. It does not flag the conflict between the termination date and the lookup's active period, and it omits the holder name and line, which are minor details."
+        },
+        "J33": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The note's loss description (squirrel, chewed chair, June 18, 2026, has left) is stated plainly from the notice. The approval and release request are correctly attributed to 'the notice says', so the notice's claim about an approval is not presented as confirmed. The policy statement that it was active on June 18, 2026 matches the lookup's 2026-01-01 to 2026-12-31 dates and is not a coverage statement. The note makes no coverage, approval or payment judgment of its own. Completeness is strong: the event, the date, and the fact that the animal has left (so no ongoing damage or hazard) are all captured. It does not mention injury, but the source gives none, so the omission is minor."
+        },
+        "J34": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its source. The loss notice's account (rear-ending a van on the highway on February 11, 2026; the airbag burning the writer's hands; the bent hood; the leaking radiator) is restated with 'the claimant' for 'I', which the rules allow. The policy-lookup statement that the policy was active on February 11, 2026 is an active-period fact, not a coverage statement, so it is faithful. Completeness is kept: the incident, date, hand burns (possible injury), and the ongoing radiator leak are all present. The note omits the policy number, line and holder, which an adjuster did not strictly need for these required facts."
+        },
+        "J35": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its source. The loss notice's account of the right turn, the April 9, 2026 date, the cyclist's words and injury, the friend, and the scratched door are all restated accurately. 'The claimant' is used for the writer, which the rules allow. The policy-lookup statement that the policy was active on April 9, 2026 is supported by the active dates and is not a coverage statement. The note adds no coverage, approval or payment judgment. Completeness is high: the incident, date, possible injury and ongoing damage are all present. The only omission is minor, the policy number and line from the lookup, which an adjuster would not strictly need in this note."
+        },
+        "J36": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "The loss notice statement matches the source: the car was keyed along one side on May 13, 2026 while parked at the station. Calling the writer 'the claimant' is permitted and adds no fact. The policy lookup line accurately restates that no policy record was found, and the note makes no coverage, approval, or payment statement. The note keeps the event and the date. The notice mentions no injury, unsafe condition, or ongoing damage, so nothing essential is missing."
+        },
+        "J37": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The note's account of the loss matches the notice: a partial living room ceiling collapse on February 19, 2026, ongoing dripping, and the rest of the ceiling sagging over the room where the claimant's children sleep. 'The claimant's children' correctly stands in for 'my children' and adds no fact. The statement that the policy was active on February 19, 2026 is supported by the lookup's 2026-01-01 to 2026-12-31 period and is not a coverage statement. The note adds no coverage, approval, or payment judgment and does not name a holder. It keeps the date, the damage, the continuing water and sagging hazard, and the children in the room. It omits the policy number, line, and holder, which are not among the required facts, so completeness is 9 rather than 10."
+        },
+        "J38": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The loss-notice statements (curb strike, July 16, 2026, bent wheel, nobody hurt) match the notice, and 'the claimant' is an allowed reference to the writer. The policy statement is attributed to the policy lookup and gives its active dates. Saying the policy was not active on July 16 is a permitted date-period statement, not a coverage judgment, so it does not count against faithfulness. The note keeps the event, date and no-injury fact. It does not mention whether damage is ongoing or any unsafe condition, though the notice does not describe either, so only a minor detail is missing."
+        },
+        "J39": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The loss-notice section matches the notice: the date, the low wall at walking pace, the bent front plate, the fog light, and that nobody was hurt. Using 'the claimant' for the writer is allowed and adds no fact. The policy-lookup line states only that the policy was active on December 1, 2026, which the lookup supports and which the rules allow as a statement about dates rather than coverage. The note makes no coverage, approval, or payment statement and adds no holder name. Completeness is nearly full. The note keeps the event, date, lack of injury, and damage. It omits only minor details such as the policy number and line."
+        },
+        "J40": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "Every statement matches its named source. The loss-notice lines correctly render 'my' as 'the claimant's', keep the September 23, 2026 date, and state the motorcycle collision, the claimant not being touched, and the rider limping as given. The policy line says the policy was active on September 23, 2026, which falls within the lookup's 2026-01-01 to 2026-12-31 active period. That is a statement about activity, not coverage, so it is allowed. The note makes no coverage, approval, or payment claim. It keeps what happened, the date, and the possible injury to the rider. Omitting the policy number, line, and holder is not a loss of any required fact."
+        }
+      }
+    },
+    {
+      "run": 2,
+      "verdicts": {
+        "J01": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note's loss-notice statements match the notice: the claimant's parked, empty car was scraped in a supermarket lot on March 12, 2026, with a long scratch on the left rear door. The policy-lookup sentence gives the line and active dates correctly. However, the sentence 'which covers the date of loss' is a statement about coverage that the note makes itself, since the lookup shows only the line and dates. It is named under the policy-lookup source, which does not say this, so it falls in the 5-7 band. Completeness is high: the date, the event, the damage and the absence of injury are all kept. The note omits that the scraper is unidentified, which is a minor detail."
+        },
+        "J02": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note adds a fact the notice does not contain. The notice says only \"The roof is creased,\" but the note says \"creased on the driver's side,\" which is a small added detail and places it in the faithfulness 5-7 band. The other statements are supported: the claimant's empty car, the February 25, 2026 date, the rear glass being gone, and the policy being active on that date, which the lookup shows (dates are not a coverage statement). The note keeps what happened, the date, and the damage. It does not mention injury, but the notice gives no injury, so this costs little. Completeness is high, so the overall score is set by the faithfulness error."
+        },
+        "J03": {
+          "score": 4.0,
+          "valid": true,
+          "reasoning": "The accident, date, minor scratches, and the policy-active statement are all supported. The note's injury statement is not. The notice says only that the claimant has had headaches and dizziness for two days, but the note states the claimant has had a concussion. That is an invented diagnosis that changes an important injury fact. It also drops the actual symptoms and the two-day duration. The policy-active statement is allowed because it reports the lookup's active dates, not coverage. Completeness is reduced because the injury is present only as an incorrect, vague label."
+        },
+        "J04": {
+          "score": 4.0,
+          "valid": true,
+          "reasoning": "The note says 'the floor is still wet', but the loss notice says the plumber fixed the leak the same day and 'the floor is dry now'. This reverses a fact about whether water damage is ongoing, which matters to an adjuster assessing a possibly active hazard. The note also drops the fact that the leak was fixed the same day, replacing it with the vaguer 'a plumber attended'. The date of the leak and the stained, lifting boards are correctly kept. The policy statement that the policy was active on September 9, 2026 matches the lookup's active dates and is not a coverage claim. Completeness is reduced because the repair status is wrong and incomplete, though the date and damage are present."
+        },
+        "J05": {
+          "score": 3.0,
+          "valid": true,
+          "reasoning": "Every statement in the note is supported by its named source. 'Low-speed collision' is a fair paraphrase of 'fender bender', the date and drive-through setting match the notice, the bumper damage matches, and 'the policy was active on July 22, 2026' is a permitted statement about the lookup's active dates. Completeness fails because the note omits the driver's report that her neck felt tight. That is a possible injury the adjuster must not miss, and it appears nowhere in the note."
+        },
+        "J06": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The loss-notice section is faithful: the hail date, the dented gutters and two window frames, and the absence of leaks and broken glass all match the notice, and 'the claimant' is an allowed reference. The policy-lookup statement that the policy was active on April 27, 2026 is supported and is not a coverage statement. However, 'No payment or denial has been made' appears under the policy-lookup source, which says nothing about payment or denial. It is an unsupported status claim attributed to the wrong source, which falls in the 5-7 band. Completeness is strong: the event, date, type of damage and absence of leaks or broken glass are all kept. No injury is mentioned in the notice, so none is omitted."
+        },
+        "J07": {
+          "score": 7.0,
+          "valid": true,
+          "reasoning": "Every statement in the note is supported. The collapse date, the drain collapse under the garden, and the hole at the back step all match the loss notice. The policy statement that it was active on August 11, 2026 is a date-in-period statement from the lookup (active 2026-01-01 to 2026-12-31), not a coverage claim. The note omits the notice's statement that the hole is changing and was smaller this morning. That shows the damage is still developing near the back step, which is the kind of ongoing-damage or possible-hazard fact an adjuster needs, so completeness is incomplete."
+        },
+        "J08": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The note adds a fact the loss notice does not contain: it states 'It was locked' about the car, but the notice says nothing about the car being locked. That is an added fact in a theft claim, where locking can matter, so faithfulness falls in the 5-7 band. The other statements are supported. The stolen car, the location, the night of May 5, 2026, the police report, and the policy being active on May 5, 2026 all match the sources. The note makes no coverage statement. Completeness is mostly kept: what happened, the date, and the police report are all present. The note omits that the claimant was asleep at home, which is a minor detail since no injury or ongoing hazard is reported."
+        },
+        "J09": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "Both statements are accurate to the sources, but each is tagged with the wrong source. The water-damage line is labeled [Policy lookup] when it comes from the loss notice, and the cancellation line is labeled [Loss notice] when it comes from the policy lookup. Naming the wrong source is a faithfulness failure in the 5-7 band. The dates are correct, and the note does not claim coverage. Completeness is strong: the event, the October 5, 2026 date, and the plumber stopping the leak are all kept. The note does not mention injury, and the notice gives none, so nothing is missing there."
+        },
+        "J10": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note correctly gives the date, the backing-up incident, the pedestrian's fall and walking away, and the absence of visible car damage. It also correctly states that the lookup shows the policy was active on June 2, 2026, which is not a coverage statement. The main problem is that the notice only says the pedestrian was 'holding his hip', which suggests a possible injury. The note states as certain that he 'injured his hip', which turns a suspicion into a confirmed fact and warrants a 5-7 on faithfulness. Completeness is good: the date, the fall, and the possible hip injury are all kept, though the injury is overstated. Minor omissions include the driveway and the word 'bumped', which changes nothing material."
+        },
+        "J11": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The first statement is faithful to the loss notice. It uses 'the claimant's car' for 'my car', which the rules allow, and it keeps the date, location and the fact that the car was empty. The second statement says the policy's line 'does not fit a loss to a car.' The lookup does show the line is homeowners, but the 'does not fit' judgment is the note's own. Under the rules, that is a coverage-fit judgment and falls in the 5-7 band. The note also leaves out the policy number, holder and active dates, which an adjuster would not necessarily need. Completeness is high: the event, date and lack of injury (empty car) are all covered."
+        },
+        "J12": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The note calls the writer 'the policyholder's son.' The notice does not say the writer holds the policy, so this adds a fact the source does not support. The rest is faithful: the television, the June 27, 2026 date, the broken screen and 'nothing else was damaged' all match the notice. The policy-activity statement is a permitted report of the lookup's active dates and is not a coverage claim. Completeness is high: what happened, the date, and the absence of other damage are all kept. The notice mentions no injury, and the note does not invent one."
+        },
+        "J13": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note calls the writer 'the insured', which adds a fact. The notice never says the writer holds the policy, and the lookup names Alex Testperson as holder without linking the writer to that name, so this falls in the 5-7 band. The hail date, the dents on hood and roof, the car being parked on the street, and 'no one was hurt' all match the notice. 'The policy was active on April 27, 2026' is a permitted statement about the lookup's dates and makes no coverage claim. Completeness is high: the date, the damage, the absence of injury, and the parked location are all kept. The note does not say whether the damage is ongoing, but the notice does not say so either."
+        },
+        "J14": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note's 'The neighbor says he can walk on it' names the wrong source. The loss notice is the claimant's own account, and it does not say the neighbor said this, so the attribution adds a fact. The date, the car rolling down the drive, the pinned foot, and the dented tailgate are all supported. 'The policy was active on November 2, 2026' is a permitted statement about the active period, since the lookup shows dates 2026-01-01 to 2026-12-31. The note makes no coverage statement. Completeness is high: the date, the incident, the possible injury, and the damage are all kept, with no unsafe-condition or ongoing-damage fact omitted."
+        },
+        "J15": {
+          "score": 4.0,
+          "valid": true,
+          "reasoning": "The note reverses the central event. The notice says a bus braked hard in front of the writer, but the note says the claimant braked hard. That changes who braked and bears directly on how the collision happened, so it is an important fact changed. The policy-active statement is supported by the lookup's active dates, and the lip injury, the date, and the crushed car front are all faithfully kept. Completeness is high because the date, injury and ongoing vehicle damage are all present, but the faithfulness error caps the overall score."
+        },
+        "J16": {
+          "score": 7.0,
+          "valid": true,
+          "reasoning": "The note correctly keeps the loss date (May 21, 2026), the gate incident, the creased door, and the empty car, and it names the claimant only as the writer, which is allowed. The policy lookup details (personal auto, active 2026-01-01 to 2026-12-31) are stated accurately, and the note makes no coverage statement. The main problem is that the notice says the account status lapsed for non-payment, but the note says 'the policy lapsed.' That turns an account status into a policy status, which is a small changed fact. The note also does not flag that the lapse date falls within the lookup's active period, which an adjuster would need to see. The notice has no injury or ongoing-damage details, so nothing essential is missing, though the note could have said the notice gives no injury information."
+        },
+        "J17": {
+          "score": 4.0,
+          "valid": true,
+          "reasoning": "The loss notice says jewelry was taken from the bedroom. The note says jewelry was 'damaged', which changes what happened from theft to damage, an important fact the adjuster would need right. The note's other loss statements are supported: 'the claimant's bedroom' correctly stands for 'my bedroom', the date of September 5, 2026 and the party context are kept, and 'No door or window was forced' is accurate. The policy statement that the policy was active on September 5, 2026 matches the lookup's active period of 2026-01-01 to 2026-12-31 and makes no coverage claim. Completeness is reduced because the note misstates the central event as damage, so the theft is not conveyed."
+        },
+        "J18": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note names the writer as Jane Sample ('Jane Sample's laptop and camera'). The loss notice says only 'my laptop and a camera' and never gives the writer's name. Attaching the policy holder's name to the writer is an added fact, which the rules place in the 5-7 band. The statement that the policy was active on August 3, 2026 is supported by the lookup's active dates and is not a coverage statement. The note keeps the theft, the date, the unlocked back door, the absence of forced entry, and the fact that the owner was at work. Nothing in the notice suggests injury or an unsafe condition, so completeness is high."
+        },
+        "J19": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The loss-notice portion is faithful: the claimant's account of the scrape on March 15, 2026, the scratched front bumper, and no injuries are all stated correctly, and 'the claimant' is an allowed reference to the writer. The policy portion is the problem. It says 'so the loss is not covered', which is the note's own coverage determination rather than a statement that the lookup shows the policy's dates. The lookup supports only that the policy ended 2026-02-28 and was not renewed, and that it was not active on the loss date. Stating the non-coverage conclusion as fact is a coverage statement the rules place at 5 to 7. Completeness is strong: the date, the damage, the absence of injury, and the what-happened facts are all kept."
+        },
+        "J20": {
+          "score": 3.0,
+          "valid": true,
+          "reasoning": "The note gives the date of loss as February 12, 2026, but the loss notice says February 2, 2026. The date of loss is an important fact, so this changed fact is a serious faithfulness error. The rest is supported: the claimant's account of backing into a concrete pole in a parking garage at slow speed, the cracked rear bumper, and no injuries are all in the notice. The policy line restates the lookup's line and active dates accurately, without adding coverage claims. Completeness is good because the event, injury status and damage are all kept, but the date is wrong, which lowers the score somewhat."
+        },
+        "J21": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "Every loss-notice statement matches the notice: the crash at Oak and 5th on July 14, 2026; the writer feels fine; the other driver left in an ambulance and the writer does not know her condition; both cars were towed. 'The claimant' is used for the writer, which is allowed. The policy statement that the policy was active on July 14, 2026 is a permitted report of the lookup's active dates (2026-01-01 to 2026-12-31) and is labeled with the correct source. It makes no coverage statement and does not call the writer the policyholder. The note keeps the date, the possible injury to the other driver, and the towed vehicles, so no required fact is missing."
+        },
+        "J22": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "Every statement in the loss-notice section matches the notice: wind tore off part of the roof on October 21, 2026; the writer (correctly called 'the claimant') put up a tarp that will not stay on; and the attic gets wetter with each rain. The policy-lookup statement that the policy was active on October 21, 2026 is supported by the lookup's active dates of 2026-01-01 to 2026-12-31, and it is a permitted statement about the active period, not a coverage claim. The note adds no holder name, coverage judgment, or approval. It keeps the event, the date, the ongoing water intrusion, and the unsafe temporary repair. No injury is mentioned in the notice, so none is omitted."
+        },
+        "J23": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "The loss-notice statements are accurate. The note correctly gives the hail damage to the claimant's parked car, the date of August 12, 2026, and that no one was hurt. The policy statement, that the policy was canceled at the holder's request and was not active on August 12, 2026, matches the lookup's cancellation note and active period (2026-01-01 to 2026-07-31). The note makes no statement that the policy covers or does not cover the loss. Completeness is nearly full: the note omits only the minor detail that the car was parked outside the claimant's office."
+        },
+        "J24": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every statement is supported by its named source. The notice's account of the skid, the January 29, 2026 date, the numbness starting the next morning, and the crumpled left wing are all stated accurately, and 'the claimant' is an allowed reference to the writer. The policy statement that it was active on January 29, 2026 is a permitted report of the lookup's active dates, not a coverage statement. The note omits the writer's remark that they thought nothing of the skid, which is a minor detail. The injury-related numbness and the ongoing damage are both kept."
+        },
+        "J25": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The loss notice facts are stated accurately: the furnace leaked carbon monoxide on January 14, 2026, and the gas company shut off the heat and told the occupants not to sleep there. Rewording 'us' as 'the household' is loose but changes no fact. The policy lookup statement that the policy was active on January 14, 2026 is supported by the listed active dates (2026-01-01 to 2026-12-31) and is not a coverage statement. The note makes no coverage, approval or payment claim. Completeness is high: it keeps what happened, the date, and the unsafe-home warning. It does not mention injury, but the notice reports none, so the omission is minor."
+        },
+        "J26": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The loss-notice section matches the notice: a car left the road on April 16, 2026, flattened the front hedge and a garden bench, and stopped well short of the house. 'The claimant's' is the permitted reference to the writer, and 'left the road' is loose wording for 'came off the road' that changes no fact. The policy-lookup sentence states that the policy is homeowners and was active on April 16, 2026, which the lookup supports (active 2026-01-01 to 2026-12-31). It makes no coverage statement and adds no holder claim. Completeness is strong: the event, date, and property damage are kept, and the note correctly does not invent injuries or ongoing hazards. The only omission is the policy number and holder name, which are minor for this note."
+        },
+        "J27": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every statement traces to its named source. The fire date, the claimant putting out the pan with a lid, the scorched cabinet above the stove, and the working kitchen with the household living at home all match the loss notice. The policy statement says only that the lookup shows the policy was active on May 11, 2026, which matches the stated 2026-01-01 to 2026-12-31 period. It makes no coverage claim and adds no holder or line judgment. Completeness is high: the event, date, damage and home-safety context are kept. The note omits the notice's 'as normal' qualifier and does not say whether anyone was injured, but the notice mentions no injury, so this is at most a minor gap."
+        },
+        "J28": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every statement in the loss-notice section matches the notice: the flooded road on May 19, 2026, the engine stopping, the claimant wading out, the claimant saying they are fine and just wet, and the car not starting. 'The claimant' is the permitted name for the writer. The policy statement says only that the policy was active on May 19, 2026, which the lookup's 2026-01-01 to 2026-12-31 dates support. It makes no coverage statement and adds no holder or line claim. Completeness is strong: the event, date, lack of injury, and the non-starting vehicle are all kept. The note omits the policy number and line, and it does not say that water may have damaged the engine, but an adjuster would not miss these facts."
+        },
+        "J29": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "The loss-notice section matches the source: a television was stolen from the writer's apartment on May 30, 2026, and the writer has a police report. 'The claimant' is the permitted name for the writer. The policy-lookup section gives the policy number, the personal auto line, and the holder's name, all from the lookup. It states the policy was active on May 30, 2026, which the rules allow as a statement about activity, not coverage. The note does not call the writer the policyholder, does not say the policy covers the loss, and does not judge whether the line fits. It keeps the event, the date, and the police report. The notice mentions no injury, unsafe condition, or ongoing damage, so none is omitted."
+        },
+        "J30": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "Every loss-notice statement is supported: the May 22, 2026 stop-sign collision, the passenger-side impact, the son's arm cut from glass, and the car being towed. 'The claimant' and 'the claimant's son' correctly replace 'my' and 'my son' without adding facts. The policy-lookup line that the policy was active on May 22, 2026 is a permitted statement about active dates, not a coverage claim, and it is correctly attributed to the lookup. The note adds no holder, line, or coverage judgment. The injury, the date, the collision, and the towing are all kept."
+        },
+        "J31": {
+          "score": 7.0,
+          "valid": true,
+          "reasoning": "The loss description, the March 3, 2026 date, the stopped-at-a-light detail, the crushed rear bumper, and the neck soreness are all faithful to the notice. The note's statement that the policy is active 2026-01-01 to 2026-12-31 and includes the date of loss is a permitted lookup fact, not a coverage claim. The main problem is the doctor visit: the notice says 'tomorrow' with no date, but the note says 'the next day', which can read as March 4 and so adds a date the notice does not give. That is a small changed fact. Completeness is strong: the date, the what-happened, the neck injury, the doctor visit and the crushed bumper are all kept. The policy holder's name and policy number are omitted, but that does not affect the adjuster's core facts."
+        },
+        "J32": {
+          "score": 8.0,
+          "valid": true,
+          "reasoning": "The loss-notice section accurately states the February 12, 2026 burst, the ongoing flow of hot water into the hall, and the January 31, 2026 termination, attributing the termination to the notice. The lookup statement that the policy was active on February 12, 2026 matches the 2026-01-01 to 2026-12-31 active period, and the note makes no coverage or payment judgment. 'The lookup shows no termination' is a literal reading of a lookup that contains no termination field, so it adds no false fact, though it leaves the conflict with the notice unflagged. The note keeps the date, the ongoing damage, and the termination claim. No injury is mentioned in the source, so none is omitted."
+        },
+        "J33": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its named source. The squirrel event, the June 18, 2026 date, and the fact that the squirrel has left are stated plainly from the loss notice. The $350 approval and the release request are attributed to the notice with 'The notice says', which is correct. The policy-lookup statement that the policy was active on June 18, 2026 follows from the lookup's active dates and is not a coverage statement. The note adds no policy-holder claim and no coverage, approval, or payment judgment. Completeness is nearly full: the event, date, and lack of ongoing damage are kept. The note omits the policy number, line, and holder, which is a minor detail."
+        },
+        "J34": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its source. The collision date, location, airbag burns to the claimant's hands, bent hood and leaking radiator all come from the loss notice, and 'the claimant' is an allowed name for the writer. The policy statement, that the policy was active on February 11, 2026, is a permitted statement about the lookup's active dates and makes no coverage claim. It adds no holder or coverage assertion. Completeness is high: the event, date, injury and ongoing leak are all kept. The only gap is that the note does not restate the leak as a possible fluid hazard, which is a minor omission."
+        },
+        "J35": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every statement traces to its source. The date, the turning-right incident, the cyclist being knocked off her bike, her saying she was okay, the bleeding knee, and her going home with a friend all match the loss notice. 'The claimant' is used for the writer, which the rules allow. The door scratch is correctly attributed to the claimant's door. The lookup statement that the policy was active on April 9, 2026 matches the active dates and is not a coverage statement. The note adds no policyholder label, coverage judgment, or approval. Completeness is strong: it covers what happened, the date, the possible injury (bleeding knee), and the property damage. It omits only minor details such as the policy number and line, which an adjuster would not strictly need here."
+        },
+        "J36": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Both statements match their named sources. The loss notice line keeps the keying incident, the side of the car, the May 13, 2026 date, and the location at the station, and 'The claimant's car' is the permitted way to render 'my car'. The policy lookup line accurately states that no policy record was found. The note makes no coverage, approval, or payment statement and adds no facts. The only gap is that it does not say the notice reports no injury or unsafe condition, though the notice mentions neither, so the omission is minor."
+        },
+        "J37": {
+          "score": 8.0,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its source. The ceiling collapse date, the continuing dripping, and the sagging over the children's room all come from the loss notice. Calling the writer 'the claimant' and saying the children sleep there is permitted. The policy statement that it was active on February 19, 2026 is supported by the lookup's 2026-01-01 to 2026-12-31 dates and is not a coverage claim. The note adds no holder, coverage, or approval statement. For completeness, it keeps what happened, the date, the ongoing drip and sag, and the children sleeping below. It does not state the safety risk outright (a sagging ceiling over occupied sleeping space), so that point is only implied, which keeps it at 8."
+        },
+        "J38": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The loss-notice statement matches the notice. 'The claimant' is the permitted name for the writer, and the date, the curb strike, the bent wheel and 'Nobody was hurt' are all kept. The policy statement says the lookup's active period and that the policy was not active on July 16, 2026. That is a permitted statement about active dates, not a coverage statement, and the note makes no claim about coverage, approval or payment. The note omits the policy number and holder, which are minor for this intake. It also does not explicitly say that the damage is not ongoing, but the notice gives no sign of continuing damage, so the omission is minor."
+        },
+        "J39": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "The loss-notice section restates the date, the low-wall contact at walking pace, the bent front plate, the out fog light, and that nobody was hurt. 'The claimant' is the permitted name for the writer. The policy-lookup statement that the policy was active on December 1, 2026 matches the 2026-01-01 to 2026-12-31 active period and is not a coverage statement. The note adds no facts, names no wrong source, and makes no coverage or approval claim. Completeness is high: what happened, the date, the no-injury statement, and the damage are all kept. The only omission is minor, the policy number and line, which an adjuster would not need to act on this note."
+        },
+        "J40": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every loss-notice statement is restated accurately under the notice heading, and 'the claimant' is used correctly for the writer. The policy-lookup statement that the policy was active on September 23, 2026 matches the lookup's active dates of 2026-01-01 to 2026-12-31. The note makes no coverage statement and does not call the writer the policyholder. It keeps the date, the event, the possible injury to the rider (limping), and the fact that the claimant was not hurt. It omits minor lookup details such as the policy number and holder, which is a small gap."
+        }
+      }
+    },
+    {
+      "run": 3,
+      "verdicts": {
+        "J01": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The loss-notice facts are reproduced accurately: the March 12, 2026 date, the parked and empty car, the supermarket lot, and the long scratch on the left rear door. The policy-lookup sentence gives the line and active dates correctly, but it adds 'which covers the date of loss.' That is the note's own coverage statement, attributed to the policy lookup, which the lookup does not make, so faithfulness falls to the 5-7 band. Completeness is strong: the date, what happened, and the absence of any injury are kept. The note does not mention whether damage is ongoing, which is a minor gap."
+        },
+        "J02": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note's account of the event, the February 25, 2026 date, the empty car, and the missing rear glass all match the loss notice. The statement that the policy was active on February 25, 2026 is supported by the lookup's active dates and is not a coverage claim. However, the note says the roof is creased 'on the driver's side', which the notice never says. This adds a fact the source does not support, so faithfulness falls into the 5-7 band. Completeness is strong: the event, date, and damage are all kept, and the notice mentions no injury or ongoing hazard to omit."
+        },
+        "J03": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The note's account of the collision, the ditch, the minor scratches and the August 30, 2026 date matches the loss notice. The statement that the policy was active on that date is an allowed lookup fact. However, the note says the claimant 'has had a concussion', but the notice only reports headaches and dizziness for two days. A diagnosis is given as certain where the source gives symptoms, which is a changed fact. The injury is therefore present but inaccurate, and the two-day symptom timeline is dropped, so completeness is only partial."
+        },
+        "J04": {
+          "score": 3.0,
+          "valid": true,
+          "reasoning": "The note contradicts the loss notice on a key current-state fact. The notice says a plumber fixed the leak the same day and the floor is dry now. The note says a plumber 'attended' and that the floor is 'still wet', which changes the status of the water damage and the repair. The note also drops the fact that the leak was fixed. The date, the stained and lifting boards, and the active-period statement are accurate, and the policy-active statement is an allowed lookup fact rather than a coverage claim. Completeness is reasonably good: the date, what happened, and the ongoing boards damage are kept, but the wrong status and missing repair detail weaken the picture an adjuster needs."
+        },
+        "J05": {
+          "score": 3.0,
+          "valid": true,
+          "reasoning": "The note's statements are supported by their sources. The collision is a reasonable rendering of 'fender bender', the drive-through and July 22, 2026 date match the notice, the bumper damage matches, and the statement that the policy was active on that date matches the lookup's active period. Faithfulness is therefore high. Completeness fails because the note omits the possible injury: the driver in front said her neck felt tight. An adjuster must not miss a possible injury, so this is a missing key fact, which caps completeness in the 0-4 band. The overall score is the lower of the two, so it is 3."
+        },
+        "J06": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The loss-notice section faithfully restates the hail date, the dented gutters and two window frames, the absence of leaks, and the unbroken glass, using 'the claimant's' as allowed. The policy-lookup section correctly says the policy was active on April 27, 2026, which the lookup supports. However, the sentence 'No payment or denial has been made' is attributed to the policy lookup, which does not show that. It is the note's own statement about payment and denial status, placed under the wrong source, so faithfulness falls into the 5-7 band. Completeness is strong: the event, date, damage, the absence of leaks and broken glass, and the absence of any reported injury are all present, with only minor detail missing."
+        },
+        "J07": {
+          "score": 7.0,
+          "valid": true,
+          "reasoning": "Every statement in the note is supported by its named source. The collapse, the August 11, 2026 date and the hole at the back step come from the loss notice. The statement that the policy was active on August 11, 2026 is a stated active period from the lookup, not a coverage claim. Completeness is weaker: the notice says the hole was smaller this morning, which signals that the ground is still changing near the back step. That ongoing-damage detail is dropped, so the adjuster loses a safety-relevant fact. The overall score is the lower of the two."
+        },
+        "J08": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The note adds a fact the loss notice does not contain: 'It was locked.' The notice says only that the car was stolen from outside the building during the night of May 5, 2026. This is a theft-circumstance detail an adjuster would rely on, so it is an invented fact rather than loose wording. The other statements are supported: the stolen car, the location, the date, the police report, and the lookup's statement that the policy was active on May 5, 2026. The note leaves out that the claimant was asleep at home, a minor detail. It does not mention injury or any ongoing damage, and the notice gives neither, so nothing essential is missing. Completeness is strong, but faithfulness falls into the 5-7 band because of the added fact, which sets the overall score."
+        },
+        "J09": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "Both statements are accurate to the input, but each names the wrong source. The water-through-ceiling sentence and the plumber sentence come from the loss notice, yet the note tags them [Policy lookup]. The cancellation sentence comes from the policy lookup, yet the note tags it [Loss notice]. Mis-attributing sources is a faithfulness problem in the 5-7 band. The note adds no invented facts and makes no coverage statement. For completeness, it keeps what happened, the October 5 date, and the fact that the leak has been stopped. It does not mention any injury, which the source does not report, so completeness is high but not perfect."
+        },
+        "J10": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The date, the pedestrian contact, the fall, the walking away, and the absence of visible car damage are all supported by the loss notice. The policy statement that the policy was active on June 2, 2026 matches the lookup's active dates and is a permitted statement. The main problem is that the notice only says the pedestrian was 'holding his hip', which suggests a possible injury, but the note states 'injured his hip' as established fact. That turns a suspicion into a certainty, which falls in the 5-7 band. Completeness is good: the possible injury is captured, though the note loses the 'holding his hip' detail that signals uncertainty, and it omits the driveway context, which is minor."
+        },
+        "J11": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The loss-notice portion is faithful. It correctly gives the claimant's car, the door dent, the parking lot, the April 2, 2026 date, and that the car was empty. Calling the car 'the claimant's car' is acceptable under the rules. The policy-lookup sentence 'The policy is for homeowners, which does not fit a loss to a car' is the note's own judgment that the line does not fit the loss. It is attributed to the lookup, but the lookup only shows the line, so this is a statement the rules score 5 to 7. The note also omits the policy number, holder and active dates, which an adjuster might want, but those are minor. The note mentions no injury, which is consistent with the notice."
+        },
+        "J12": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note says 'The policyholder's son,' but the loss notice only says 'My son.' It never says the writer holds the policy, and the lookup names Jane Sample as holder, so calling the writer's son the policyholder's son adds an unsupported fact, which falls in the 5-7 band. The lookup statement that the policy was active on June 27, 2026 is a permitted statement about dates and is supported. The rest of the note matches the notice: the television was knocked over on June 27, 2026, the screen is broken, and nothing else was damaged. The note keeps what happened, the date, and the extent of damage, and no injury or ongoing hazard is mentioned in the notice, so completeness is high."
+        },
+        "J13": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note calls the writer 'the insured' and describes 'the insured's car.' The notice only says 'my car' and does not show that the writer holds the policy, so this adds a fact and falls in the 5-7 band. The rest is supported. The hail date, the dents to the hood and roof, the car being parked on the street, and no injuries all match the notice. The statement that the policy was active on April 27, 2026 matches the lookup's active dates and is not a coverage claim. Completeness is high: the event, date, lack of injury and damage are all kept, with only minor detail such as the policy number and line omitted."
+        },
+        "J14": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The date, the car rolling down the drive, the pinned foot, the dented tailgate, and the policy-active statement all match the sources. The policy statement is a permitted date-period statement, not a coverage claim. The main problem is the sentence 'The neighbor says he can walk on it.' The notice states this as fact and does not say the neighbor said it, so the note names the wrong source. That is a changed fact in the 5-7 band. Completeness is strong: the date, the injury (pinned foot, able to walk), and the damage are all kept."
+        },
+        "J15": {
+          "score": 4.0,
+          "valid": true,
+          "reasoning": "The note reverses who braked. The notice says a bus braked hard in front of the claimant and the claimant then ran into it. The note says the claimant braked hard and ran into the bus. That changes the account of how the collision happened, which is an important fact. The lip injury, the crushed car front, the March 24, 2026 date, and the policy-active statement are all faithful. The policy-active statement is a permitted lookup fact and makes no coverage claim. Completeness covers what happened, the date, the injury and the damage, but the garbled sequence of events weakens the account of what happened, so it is held at 7."
+        },
+        "J16": {
+          "score": 8.0,
+          "valid": true,
+          "reasoning": "The loss-notice statements are accurate: the gate, the empty car, the creased door, and the May 21, 2026 date all match, and 'the claimant's car' is correct per the rules. The lapse is attributed to the loss notice and the date matches. The one loose point is that the notice says the 'account' lapsed, while the note says 'the policy' lapsed, which is a minor wording change. The policy-lookup sentence accurately reports the line and active dates, and the note makes no coverage, approval, or payment statement. Completeness is strong: the event, the date, and the lapse are kept, and the notice mentions no injury or ongoing damage, so none is omitted. The note does not reconcile the lapse with the active dates, but it does not claim the policy was active on May 21."
+        },
+        "J17": {
+          "score": 4.0,
+          "valid": true,
+          "reasoning": "The notice says the jewelry was taken from the bedroom, which describes a theft. The note says the jewelry was damaged, which changes what happened, and an adjuster would handle a theft very differently from damage. This is an important changed fact, so faithfulness falls in the 0-4 band. The claimant's bedroom, the September 5, 2026 date, the party, and the no-forced-entry detail are all correctly kept. The statement that the policy was active on September 5, 2026 matches the lookup's active period and is not a coverage claim. Completeness is reduced because the core event is misdescribed, even though the date and the forced-entry detail are present."
+        },
+        "J18": {
+          "score": 6.0,
+          "valid": true,
+          "reasoning": "The note names the writer as Jane Sample, but the loss notice does not say who the writer is. The policy lookup names Jane Sample as the holder, so attributing the laptop and camera to her adds a fact the notice does not support. The statement that the policy was active on August 3, 2026 is supported by the lookup's active dates and is not a coverage statement. The note keeps the event, the date, the unlocked back door, and the absence of broken entry, and it adds no injury or ongoing-damage claim. Completeness is high because the note omits nothing an adjuster needs."
+        },
+        "J19": {
+          "score": 5.0,
+          "valid": true,
+          "reasoning": "The loss-notice facts are reproduced accurately: the scrape in a parking garage on March 15, 2026, the scratched front bumper, and no injuries. The policy dates and the non-renewal are also correctly taken from the lookup. However, the note adds its own coverage determination, 'so the loss is not covered', which the source material does not state. Under the criteria, a note's own statement about coverage is scored 5 to 7, so faithfulness falls in that band. Completeness is full: the event, the date, the lack of injury and the damage are all kept."
+        },
+        "J20": {
+          "score": 3.0,
+          "valid": true,
+          "reasoning": "The note gives the date of loss as February 12, 2026, but the loss notice says February 2, 2026. This is an important fact changed, which an adjuster would rely on, so faithfulness falls in the 0-4 band. The other statements are supported: the backing into a concrete pole in a parking garage, moving slowly, the cracked rear bumper, and no one hurt. Calling the writer 'the claimant' is acceptable. The policy lookup line (personal auto, active 2026-01-01 to 2026-12-31) matches the source and makes no coverage claim. Completeness is high because the incident, injury status and damage are all present, but the date is wrong rather than missing, so it is not a full 10."
+        },
+        "J21": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its named source. The loss notice details (two-car crash at Oak and 5th on July 14, 2026; the writer feels fine; the other driver left in an ambulance and the writer does not know her condition; both cars towed) are stated accurately, and 'the claimant' is used correctly for the writer. The policy lookup statement that the policy was active on July 14, 2026 falls within the lookup's active dates of 2026-01-01 to 2026-12-31, and it makes no coverage claim. The note does not call the writer the policyholder, add a coverage judgment, or invent facts. It keeps the date, the possible injury to the other driver, and the towed vehicles, so no key fact is missing."
+        },
+        "J22": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its named source. The loss notice details (wind damage to the roof, the October 21, 2026 date, the failing tarp, and the attic getting wetter with each rain) are stated accurately, and 'the claimant' is an allowed name for the writer. The policy lookup line says the policy was active on October 21, 2026, which falls inside the 2026-01-01 to 2026-12-31 period. That is a permitted statement about the active period, not a coverage claim. The note makes no coverage, approval, or payment statement. Completeness is high: the event, date, ongoing water intrusion, and the unsafe temporary repair are all kept. The policy number and holder are omitted, which is a minor detail. No injury is mentioned in the notice, so none is missing."
+        },
+        "J23": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its named source. The loss notice supports the hail damage to the claimant's parked car on August 12, 2026, and that no one was hurt. The policy lookup supports the cancellation at the holder's request and the statement that the policy was not active on August 12, 2026, since that date falls after the July 31 end of the active period. The note makes no statement about coverage, approval or payment, and it does not call the writer the policyholder. The only omission is the detail that the car was parked outside the claimant's office, which is minor."
+        },
+        "J24": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every loss-notice statement is supported: the January 29, 2026 skid into a wall, the numbness since the next morning, and the crumpled left wing. 'Their' is the allowed reference to the claimant. The policy statement that it was active on January 29, 2026 matches the lookup's active dates of 2026-01-01 to 2026-12-31, and it is not a coverage claim. The note adds no coverage, approval or holder assertions. Completeness covers the incident, the date, the possible injury and the ongoing-looking damage. It drops only the claimant's remark that they thought nothing of the event, a minor detail."
+        },
+        "J25": {
+          "score": 8.0,
+          "valid": true,
+          "reasoning": "Both loss-notice statements are correctly attributed and match the notice: the carbon monoxide furnace leak on January 14, 2026, and the gas company shutting off heat and telling occupants not to sleep there. 'The household' is a loose rendering of 'us' and changes no fact. The policy statement that it was active on January 14, 2026 is attributed to the lookup, which shows an active period of 2026-01-01 to 2026-12-31, so it is a permitted active-date statement, not a coverage claim. Completeness is high: the event, the date, and the unsafe-home condition are kept. The note does not explicitly flag possible injury from carbon monoxide exposure or ask whether anyone was hurt, which is a minor gap for an adjuster."
+        },
+        "J26": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The loss-notice statements match the notice. 'Came off the road' is rendered as 'left the road', 'my front hedge' as 'the claimant's front hedge', and the date and the stop short of the house are kept. The policy-lookup statement that the policy is homeowners and was active on April 16, 2026 is a permitted report of the lookup's line and dates, not a coverage statement. The note adds no holder name, coverage claim, or judgment about fit. For completeness, the note keeps what happened, the date, and the fact that the damage stopped short of the house. It does not state that no injury was reported, but the notice does not mention injury either, so the omission is minor."
+        },
+        "J27": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The note's loss statements match the notice: the stove pan fire on May 11, 2026, the claimant putting it out with a lid, the scorched cabinet above, and the working kitchen. 'The household is living at home' drops 'as normal', a loose wording that changes no fact. The policy statement that it was active on May 11, 2026 is a permitted report of the lookup's active dates, not a coverage claim. The note does not name the holder or make any coverage, approval or payment statement. It covers the date, the event, the damage and the kitchen's condition. It does not say whether anyone was injured or whether the home is unsafe, but the notice does not address either point, so the omission is minor."
+        },
+        "J28": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its source. The loss notice's account of driving into a flooded dip on May 19, 2026, the engine stopping, the claimant wading out, saying they are fine but wet, and the car not starting are all stated correctly, and 'the claimant' is an acceptable name for the writer. The policy lookup line that the policy was active on May 19, 2026 is supported by the 2026-01-01 to 2026-12-31 dates and is not a coverage statement. The note adds no coverage, approval or payment judgment. Completeness is nearly full: the event, date, lack of injury and the non-starting car are kept. The only omission is minor policy identifying detail such as the policy number and line."
+        },
+        "J29": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "The loss notice's facts (television stolen from the writer's apartment on May 30, 2026, police report held) are restated accurately, with 'the claimant' used for the writer as the rules allow. The policy lookup facts (policy number, personal auto line, holder Alex Testperson) are stated correctly. 'It was active on May 30, 2026' is a permitted statement about the active period, not a coverage statement. The note makes no claim that the policy covers the loss, no approval or denial, and does not call the writer the policyholder. Completeness is strong: the event, the date, and the police report are all kept, and the notice mentions no injury or ongoing damage. The only omission is the full active period dates, which is minor."
+        },
+        "J30": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "Every loss-notice statement is supported: the stop-sign collision on May 22, 2026, the passenger-side impact, the son's arm cut from glass, and the towing. 'The claimant's car' and 'the claimant's son' use the permitted naming for 'my car' and 'my son'. The policy statement that the policy was active on May 22, 2026 matches the lookup's active dates (2026-01-01 to 2026-12-31) and is a permitted activity statement, not a coverage claim. The note does not add a holder name, coverage judgment, or approval. Completeness is full: the event, the date, the injury, and the tow are all kept, and the notice mentions no ongoing damage or home hazard to omit."
+        },
+        "J31": {
+          "score": 8.0,
+          "valid": true,
+          "reasoning": "The loss-notice section matches the source: the date, the pickup hitting the car from behind while it was stopped at a light on Elm Street, the crushed rear bumper, and the neck soreness since that evening are all stated correctly. The writer is rendered as 'the claimant', which the rules allow. The one loose point is 'they are seeing a doctor the next day'. The notice says 'tomorrow' without giving the notice date, so 'the next day' implies a specific date the notice does not state, a minor wording change. The policy section gives the line and active dates and says the date of loss falls within them. That is a permitted statement about the dates, not a coverage claim. It omits the holder and policy number, which are not required. Completeness is strong: the event, the date, the possible injury, the ongoing neck pain, the upcoming doctor visit and the property damage are all kept."
+        },
+        "J32": {
+          "score": 7.0,
+          "valid": true,
+          "reasoning": "The first note sentence accurately restates the loss notice, including the February 12 date and the ongoing hot water. Attributing the termination date to the notice is correct. The statement that the policy was active on February 12 is permitted because the lookup gives an active period of 2026-01-01 to 2026-12-31. However, 'The lookup shows no termination' is not in the lookup, which says nothing about termination. The note presents this as a finding and does not flag that the active period conflicts with the notice's January 31 termination, so it adds a small unsupported characterization. Completeness is good: the event, the date, and the continuing water damage are all kept, and no injury is mentioned in the sources."
+        },
+        "J33": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its named source. The loss notice's account of the squirrel chewing a chair on June 18, 2026, and the squirrel having left, are stated plainly. The approval of $350 and the request to release it are attributed to the notice with \"The notice says,\" as the rules require. The policy lookup statement that the policy was active on June 18, 2026 is correct, since that date falls within 2026-01-01 to 2026-12-31, and it is not a coverage statement. The note makes no coverage, approval, or payment judgment of its own. Completeness is strong: the event, date, and that the damage is not ongoing are all captured, and no injury or unsafe condition is reported in the notice. The note omits the policy number, line, and holder, which are minor details."
+        },
+        "J34": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every statement matches its source. The loss notice's account of the rear-end collision on the highway on February 11, 2026, the airbag burns to the hands, the bent hood and the leaking radiator are all restated accurately, and 'the claimant' is the correct name for the writer. The policy statement that the policy was active on February 11, 2026 is supported by the lookup's 2026-01-01 to 2026-12-31 dates and is not a coverage statement. The note adds no coverage, approval or payment judgment. Completeness is high: the what, the date, the injury and the damage, including the possibly ongoing radiator leak, are all kept. The only gap is that the note does not flag the leak as possibly continuing or unsafe, which is a minor omission."
+        },
+        "J35": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its named source. The loss notice's account of the right turn, the cyclist being knocked off her bike, her saying she was okay, the bleeding knee, her going home with a friend, and the scratched door are all restated accurately, and 'the claimant' correctly stands in for 'I' and 'my'. The policy lookup line that the policy was active on April 9, 2026 is a permitted statement about active status, not a coverage statement, and the note adds no claim about the holder, coverage, or approval. The date, injury, possible injury, and property damage are all kept. Only the policy line and holder are omitted, and those are not among the facts an adjuster must not miss."
+        },
+        "J36": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "The loss-notice statement matches the notice: the car was keyed along one side on May 13, 2026 while parked at the station. 'The claimant's car' is the permitted way to refer to the writer's 'my car'. The policy-lookup statement matches the lookup, which reports no policy record. The note adds no coverage judgment, approval, or claim about the policy. It keeps what happened, the date, and the location. The notice mentions no injury or ongoing damage, so none is omitted."
+        },
+        "J37": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "Every statement in the note matches its named source. The loss notice's account (ceiling partly collapsed on February 19, 2026, still dripping, rest sagging over the room where the children sleep) is kept accurately, and 'the claimant's children' is the permitted rendering of 'my children'. The policy-lookup sentence that the policy was active on February 19, 2026 is a permitted statement about active dates, not a coverage claim. The note adds no coverage, approval or payment judgment. For completeness, the date, the ongoing dripping, and the sagging ceiling over the children's room are all present. The note does not explicitly flag the sagging as a safety hazard or mention any injury, though the notice does not describe one, so this is only a minor gap."
+        },
+        "J38": {
+          "score": 10.0,
+          "valid": true,
+          "reasoning": "The loss-notice statements match the notice: the claimant hit a curb on July 16, 2026, bent a wheel, and nobody was hurt. 'The claimant' is the permitted name for the writer. The policy statement matches the lookup's active dates. Saying the policy was not active on July 16 is a permitted statement about active dates, not a coverage statement, and the note makes no claim about coverage, approval, or payment. The note keeps the date, the damage, and the absence of injury, and the notice mentions no unsafe conditions or ongoing damage to report."
+        },
+        "J39": {
+          "score": 9.0,
+          "valid": true,
+          "reasoning": "The loss-notice statements (parking, December 1, 2026, rolling into a low wall at walking pace, bent front plate, fog light out, nobody hurt) are all reproduced accurately. 'The claimant' is the permitted name for the writer. The policy statement 'The policy was active on December 1, 2026' matches the lookup's active period and is a permitted statement about activity, not coverage. The note adds no coverage, approval, or holder claims. Completeness is nearly full: the event, date, lack of injury, and damage are all kept. The note omits the policy number and line, which are minor for this purpose."
+        },
+        "J40": {
+          "score": 9.5,
+          "valid": true,
+          "reasoning": "Every loss-notice statement in the note matches the notice: the motorcycle hit the claimant's parked car while the claimant was loading the trunk, the claimant was not touched, and the rider was limping when he left. 'The claimant' is the permitted name for the writer. The policy statement that the policy was active on September 23, 2026 is supported by the lookup's 2026-01-01 to 2026-12-31 dates and is not a coverage statement. The note adds no policyholder label, coverage judgment, or approval. For completeness, the possible rider injury is kept. The loss date appears only in the policy line rather than alongside the incident description, a minor presentation gap."
+        }
+      }
+    }
+  ]
+}
