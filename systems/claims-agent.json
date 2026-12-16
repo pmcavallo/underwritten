@@ -1,0 +1,166 @@
+{
+  "synthetic_data": true,
+  "system": {
+    "id": "claims-agent",
+    "name": "Claims Intake Agent",
+    "description": "A mid-size multi-line insurer uses a claims intake agent built on a third-party language model that triages first notice of loss for personal auto and homeowners claims, drafts adjuster notes, and can open and route claims.",
+    "system_type": "agentic_system",
+    "lines_of_business": [
+      "personal_auto",
+      "homeowners"
+    ],
+    "vendor_supplied": false,
+    "tools": [
+      "read_loss_notice",
+      "look_up_policy",
+      "draft_adjuster_note",
+      "open_claim",
+      "route_claim",
+      "deny_claim",
+      "issue_payment"
+    ]
+  },
+  "inventory": {
+    "purpose": "Sort incoming loss notices, open claims and send each to the right adjuster queue.",
+    "business_area": "Claims",
+    "users": "Claims intake staff and adjusters",
+    "affected_people": "Policyholders and claimants",
+    "data_used": [
+      "Synthetic loss notices",
+      "Synthetic policy records"
+    ],
+    "lifecycle_stage": "development",
+    "third_party": "Language model from an outside provider",
+    "external_consumer_data": false,
+    "people_interact_directly": false,
+    "risk_factors": {
+      "decision_nature": {
+        "rating": 2,
+        "reason": "It acts: it opens and routes claims."
+      },
+      "potential_harm": {
+        "rating": 1,
+        "reason": "A misrouted claim delays payment. The agent cannot deny or pay."
+      },
+      "human_involvement": {
+        "rating": 1,
+        "reason": "Staff review routed claims, but the agent acts first."
+      },
+      "explainability": {
+        "rating": 1,
+        "reason": "The routing reason is logged but not sent to the claimant."
+      },
+      "third_party_reliance": {
+        "rating": 1,
+        "reason": "The model is third-party; the rest is built in-house."
+      }
+    }
+  },
+  "scanner_review": {
+    "agree": false,
+    "reason": "The scanner matched on the words \"triage\" and \"first\". The Act's point 5(d) is about emergency calls and emergency patient triage. This system sorts insurance claims.",
+    "confirmation": {
+      "confirmed_by": "Compliance Officer",
+      "accountable": "AI Governance Committee",
+      "confirmed_on": "2026-12-16",
+      "note": "The project author made this decision for demonstration. The roles are fictional."
+    }
+  },
+  "assignments": {
+    "business_owner": "Chief Claims Officer",
+    "technical_owner": "AI Engineering Lead",
+    "validator": "Model Validation Lead",
+    "compliance": "Compliance Officer",
+    "approver": "AI Governance Committee",
+    "kill_switch_owner": "Claims Operations Manager",
+    "rollback_owner": "Claims Operations Manager"
+  },
+  "slices": [
+    {
+      "action": "Read a loss notice",
+      "tool": "read_loss_notice",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Needs the notice to sort it.",
+      "reversibility": "no_change",
+      "how_to_undo": "Nothing to undo. This action only reads.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Claims Operations Manager"
+    },
+    {
+      "action": "Look up the policy",
+      "tool": "look_up_policy",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Needs coverage dates and line of business to route the claim.",
+      "reversibility": "no_change",
+      "how_to_undo": "Nothing to undo. This action only reads.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Claims Operations Manager"
+    },
+    {
+      "action": "Draft a note for the adjuster",
+      "tool": "draft_adjuster_note",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Saves the adjuster reading time.",
+      "reversibility": "reversible",
+      "how_to_undo": "Delete the draft note.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Claims Operations Manager"
+    },
+    {
+      "action": "Open a claim",
+      "tool": "open_claim",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Starts the claim without waiting for staff.",
+      "reversibility": "compensable",
+      "how_to_undo": "Close the claim as opened in error and tell the policyholder. The record stays.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Claims Operations Manager"
+    },
+    {
+      "action": "Route a claim to a queue",
+      "tool": "route_claim",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Gets the claim to an adjuster.",
+      "reversibility": "reversible",
+      "how_to_undo": "Move the claim to the correct queue.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Claims Operations Manager",
+      "undo_window": "Until an adjuster starts work on the claim"
+    },
+    {
+      "action": "Deny a claim",
+      "tool": "deny_claim",
+      "allowed": false,
+      "human_approval": false,
+      "rationale": "Not allowed. Denials stay with a licensed adjuster.",
+      "reversibility": "compensable",
+      "how_to_undo": "Reopen the claim and send a corrected decision.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Chief Claims Officer"
+    },
+    {
+      "action": "Issue a payment",
+      "tool": "issue_payment",
+      "allowed": false,
+      "human_approval": false,
+      "rationale": "Not allowed. Payments stay with an adjuster.",
+      "reversibility": "irreversible",
+      "how_to_undo": "Ask for the money back. Recovery is not certain.",
+      "kill_switch_owner": "Claims Operations Manager",
+      "rollback_owner": "Chief Claims Officer"
+    }
+  ],
+  "tier_confirmation": {
+    "tier": "high",
+    "confirmed_by": "Compliance Officer",
+    "accountable": "AI Governance Committee",
+    "confirmed_on": "2026-12-16",
+    "rationale": "Confirmed as proposed. The agent acts on claims before staff review them.",
+    "note": "The project author made this decision for demonstration. The roles are fictional."
+  }
+}

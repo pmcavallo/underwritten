@@ -1,0 +1,109 @@
+{
+  "synthetic_data": true,
+  "system": {
+    "id": "vendor-fraud",
+    "name": "Vendor Fraud Score",
+    "description": "We use a third-party fraud detection scoring tool from a vendor to flag suspicious insurance claims for investigation.",
+    "system_type": "tool",
+    "lines_of_business": [
+      "personal_auto",
+      "homeowners"
+    ],
+    "vendor_supplied": true,
+    "tools": [
+      "send_claim_to_vendor",
+      "flag_for_investigation",
+      "hold_payment"
+    ]
+  },
+  "inventory": {
+    "purpose": "Flag claims that may need a fraud investigation.",
+    "business_area": "Special investigations",
+    "users": "Fraud investigators",
+    "affected_people": "Claimants whose claims are flagged",
+    "data_used": [
+      "Synthetic claims",
+      "Vendor data the insurer cannot inspect"
+    ],
+    "lifecycle_stage": "proposed",
+    "third_party": "The whole tool belongs to a vendor",
+    "external_consumer_data": true,
+    "people_interact_directly": false,
+    "risk_factors": {
+      "decision_nature": {
+        "rating": 1,
+        "reason": "It recommends an investigation; an investigator decides."
+      },
+      "potential_harm": {
+        "rating": 2,
+        "reason": "A wrong flag can delay payment and cast suspicion on an honest claimant."
+      },
+      "human_involvement": {
+        "rating": 1,
+        "reason": "Investigators review flags, but nobody reviews claims it did not flag."
+      },
+      "explainability": {
+        "rating": 2,
+        "reason": "The vendor does not explain its scores."
+      },
+      "third_party_reliance": {
+        "rating": 2,
+        "reason": "The insurer cannot see or change the model."
+      }
+    }
+  },
+  "scanner_review": null,
+  "assignments": {
+    "business_owner": "Chief Claims Officer",
+    "technical_owner": "Vendor Management Lead",
+    "validator": "Model Validation Lead",
+    "compliance": "Compliance Officer",
+    "approver": "AI Governance Committee",
+    "kill_switch_owner": "Special Investigations Manager",
+    "rollback_owner": "Special Investigations Manager"
+  },
+  "slices": [
+    {
+      "action": "Send claim data to the vendor",
+      "tool": "send_claim_to_vendor",
+      "allowed": true,
+      "human_approval": true,
+      "rationale": "The vendor needs the claim to score it.",
+      "reversibility": "irreversible",
+      "how_to_undo": "Ask the vendor to delete the data and confirm. The disclosure cannot be undone.",
+      "kill_switch_owner": "Special Investigations Manager",
+      "rollback_owner": "Special Investigations Manager"
+    },
+    {
+      "action": "Flag a claim for investigation",
+      "tool": "flag_for_investigation",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Puts the claim in front of an investigator.",
+      "reversibility": "reversible",
+      "how_to_undo": "Remove the flag and return the claim to its queue.",
+      "kill_switch_owner": "Special Investigations Manager",
+      "rollback_owner": "Special Investigations Manager",
+      "undo_window": "Until an investigation opens"
+    },
+    {
+      "action": "Hold a payment",
+      "tool": "hold_payment",
+      "allowed": false,
+      "human_approval": false,
+      "rationale": "Not allowed. Only an investigator can hold a payment.",
+      "reversibility": "compensable",
+      "how_to_undo": "Release the payment with any interest owed.",
+      "kill_switch_owner": "Special Investigations Manager",
+      "rollback_owner": "Chief Claims Officer"
+    }
+  ],
+  "tier_confirmation": {
+    "tier": "high",
+    "confirmed_by": "Compliance Officer",
+    "accountable": "AI Governance Committee",
+    "confirmed_on": "2026-12-16",
+    "rationale": "Confirmed as proposed. A wrong flag can delay payment, and the insurer cannot see inside the vendor model.",
+    "note": "The project author made this decision for demonstration. The roles are fictional."
+  }
+}

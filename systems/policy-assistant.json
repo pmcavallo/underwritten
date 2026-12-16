@@ -1,0 +1,108 @@
+{
+  "synthetic_data": true,
+  "system": {
+    "id": "policy-assistant",
+    "name": "Policy Document Assistant",
+    "description": "Service staff use a retrieval assistant over policy documents to answer questions about coverage, with citations.",
+    "system_type": "llm_application",
+    "lines_of_business": [
+      "personal_auto",
+      "homeowners",
+      "term_life"
+    ],
+    "vendor_supplied": false,
+    "tools": [
+      "search_policy_documents",
+      "answer_with_citations",
+      "change_policy_record"
+    ]
+  },
+  "inventory": {
+    "purpose": "Help service staff find and cite policy wording.",
+    "business_area": "Customer service",
+    "users": "Customer service staff",
+    "affected_people": "Policyholders who are told what the assistant found",
+    "data_used": [
+      "Synthetic policy documents"
+    ],
+    "lifecycle_stage": "development",
+    "third_party": "Language model from an outside provider",
+    "external_consumer_data": false,
+    "people_interact_directly": true,
+    "risk_factors": {
+      "decision_nature": {
+        "rating": 0,
+        "reason": "It informs staff and decides nothing."
+      },
+      "potential_harm": {
+        "rating": 1,
+        "reason": "A wrong answer passed on could mislead a policyholder about coverage."
+      },
+      "human_involvement": {
+        "rating": 0,
+        "reason": "A staff member reads every answer before using it."
+      },
+      "explainability": {
+        "rating": 1,
+        "reason": "Answers cite the policy wording, but policyholders are not told an assistant was used."
+      },
+      "third_party_reliance": {
+        "rating": 1,
+        "reason": "The model is third-party; the documents are in-house."
+      }
+    }
+  },
+  "scanner_review": null,
+  "assignments": {
+    "business_owner": "Head of Customer Service",
+    "technical_owner": "AI Engineering Lead",
+    "validator": "Model Validation Lead",
+    "compliance": "Compliance Officer",
+    "approver": "AI Governance Committee",
+    "kill_switch_owner": "Customer Service Manager",
+    "rollback_owner": "Customer Service Manager"
+  },
+  "slices": [
+    {
+      "action": "Search policy documents",
+      "tool": "search_policy_documents",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Needs the wording to answer.",
+      "reversibility": "no_change",
+      "how_to_undo": "Nothing to undo. This action only reads.",
+      "kill_switch_owner": "Customer Service Manager",
+      "rollback_owner": "Customer Service Manager"
+    },
+    {
+      "action": "Show staff an answer with citations",
+      "tool": "answer_with_citations",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "This is what the assistant is for.",
+      "reversibility": "compensable",
+      "how_to_undo": "Correct the answer and contact anyone who was given it.",
+      "kill_switch_owner": "Customer Service Manager",
+      "rollback_owner": "Customer Service Manager"
+    },
+    {
+      "action": "Change a policy record",
+      "tool": "change_policy_record",
+      "allowed": false,
+      "human_approval": false,
+      "rationale": "Not allowed. The assistant only reads.",
+      "reversibility": "compensable",
+      "how_to_undo": "Restore the record from its history.",
+      "kill_switch_owner": "Customer Service Manager",
+      "rollback_owner": "Customer Service Manager"
+    }
+  ],
+  "tier_confirmation": {
+    "tier": "medium",
+    "confirmed_by": "Compliance Officer",
+    "accountable": "AI Governance Committee",
+    "confirmed_on": "2026-12-16",
+    "rationale": "Confirmed as proposed. The assistant only informs staff, but a wrong answer could mislead a policyholder.",
+    "note": "The project author made this decision for demonstration. The roles are fictional."
+  }
+}

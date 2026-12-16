@@ -1,0 +1,121 @@
+{
+  "synthetic_data": true,
+  "system": {
+    "id": "life-uw-score",
+    "name": "Life Underwriting Risk Score",
+    "description": "We use a life insurance underwriting risk score with LLM-derived features to assess and price individual term life applicants.",
+    "system_type": "traditional_model",
+    "lines_of_business": [
+      "term_life"
+    ],
+    "vendor_supplied": false,
+    "tools": [
+      "read_application",
+      "extract_features",
+      "write_score",
+      "set_final_rate"
+    ]
+  },
+  "inventory": {
+    "purpose": "Score term life applicants to support the underwriter's risk class decision.",
+    "business_area": "Life underwriting",
+    "users": "Life underwriters",
+    "affected_people": "Term life applicants",
+    "data_used": [
+      "Synthetic applications",
+      "Features a language model extracts from synthetic free text",
+      "Synthetic external consumer data"
+    ],
+    "lifecycle_stage": "development",
+    "third_party": "Language model and external consumer data from outside providers",
+    "external_consumer_data": true,
+    "people_interact_directly": false,
+    "risk_factors": {
+      "decision_nature": {
+        "rating": 1,
+        "reason": "It recommends a risk class; an underwriter decides."
+      },
+      "potential_harm": {
+        "rating": 2,
+        "reason": "It affects whether a person gets life cover and at what price."
+      },
+      "human_involvement": {
+        "rating": 0,
+        "reason": "An underwriter approves every case."
+      },
+      "explainability": {
+        "rating": 2,
+        "reason": "Features drawn from free text are hard to explain to an applicant."
+      },
+      "third_party_reliance": {
+        "rating": 1,
+        "reason": "The model and some data are third-party; the score is built in-house."
+      }
+    }
+  },
+  "scanner_review": null,
+  "assignments": {
+    "business_owner": "Chief Underwriting Officer",
+    "technical_owner": "Data Science Lead",
+    "validator": "Model Validation Lead",
+    "compliance": "Compliance Officer",
+    "approver": "AI Governance Committee",
+    "kill_switch_owner": "Underwriting Operations Manager",
+    "rollback_owner": "Underwriting Operations Manager"
+  },
+  "slices": [
+    {
+      "action": "Read an application",
+      "tool": "read_application",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Needs the application to score it.",
+      "reversibility": "no_change",
+      "how_to_undo": "Nothing to undo. This action only reads.",
+      "kill_switch_owner": "Underwriting Operations Manager",
+      "rollback_owner": "Underwriting Operations Manager"
+    },
+    {
+      "action": "Extract features from free text",
+      "tool": "extract_features",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Turns free text into model inputs.",
+      "reversibility": "reversible",
+      "how_to_undo": "Delete the features and extract them again.",
+      "kill_switch_owner": "Underwriting Operations Manager",
+      "rollback_owner": "Underwriting Operations Manager"
+    },
+    {
+      "action": "Write the score to the underwriting file",
+      "tool": "write_score",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "The underwriter needs to see it.",
+      "reversibility": "reversible",
+      "how_to_undo": "Withdraw the score and have the underwriter decide without it.",
+      "kill_switch_owner": "Underwriting Operations Manager",
+      "rollback_owner": "Underwriting Operations Manager",
+      "undo_window": "Until the policy is issued"
+    },
+    {
+      "action": "Set the final rate",
+      "tool": "set_final_rate",
+      "allowed": false,
+      "human_approval": false,
+      "rationale": "Not allowed. The underwriter sets the rate.",
+      "reversibility": "compensable",
+      "how_to_undo": "Correct the rate and refund any overcharge.",
+      "kill_switch_owner": "Underwriting Operations Manager",
+      "rollback_owner": "Chief Underwriting Officer"
+    }
+  ],
+  "tier_confirmation": {
+    "tier": "high",
+    "confirmed_by": "Compliance Officer",
+    "accountable": "AI Governance Committee",
+    "confirmed_on": "2026-12-16",
+    "rationale": "Confirmed as proposed. The score affects whether a person gets life cover and at what price.",
+    "note": "The project author made this decision for demonstration. The roles are fictional."
+  }
+}

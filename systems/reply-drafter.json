@@ -1,0 +1,110 @@
+{
+  "synthetic_data": true,
+  "system": {
+    "id": "reply-drafter",
+    "name": "Customer Reply Drafter",
+    "description": "An LLM drafts replies to customers; a human service representative approves every message before it is sent.",
+    "system_type": "llm_application",
+    "lines_of_business": [
+      "personal_auto",
+      "homeowners",
+      "term_life"
+    ],
+    "vendor_supplied": false,
+    "tools": [
+      "read_customer_message",
+      "draft_reply",
+      "send_reply"
+    ]
+  },
+  "inventory": {
+    "purpose": "Draft replies to customer messages for a representative to edit and approve.",
+    "business_area": "Customer service",
+    "users": "Customer service representatives",
+    "affected_people": "Customers who receive the replies",
+    "data_used": [
+      "Synthetic customer messages",
+      "Synthetic policy records"
+    ],
+    "lifecycle_stage": "development",
+    "third_party": "Language model from an outside provider",
+    "external_consumer_data": false,
+    "people_interact_directly": false,
+    "risk_factors": {
+      "decision_nature": {
+        "rating": 1,
+        "reason": "It proposes the wording a customer will read."
+      },
+      "potential_harm": {
+        "rating": 1,
+        "reason": "A wrong statement about coverage could cost a customer money."
+      },
+      "human_involvement": {
+        "rating": 0,
+        "reason": "A representative approves every message."
+      },
+      "explainability": {
+        "rating": 1,
+        "reason": "Customers are not told a draft came from AI."
+      },
+      "third_party_reliance": {
+        "rating": 1,
+        "reason": "The model is third-party; the workflow is in-house."
+      }
+    }
+  },
+  "scanner_review": null,
+  "assignments": {
+    "business_owner": "Head of Customer Service",
+    "technical_owner": "AI Engineering Lead",
+    "validator": "Model Validation Lead",
+    "compliance": "Compliance Officer",
+    "approver": "AI Governance Committee",
+    "kill_switch_owner": "Customer Service Manager",
+    "rollback_owner": "Customer Service Manager"
+  },
+  "slices": [
+    {
+      "action": "Read a customer message",
+      "tool": "read_customer_message",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "Needs the message to answer it.",
+      "reversibility": "no_change",
+      "how_to_undo": "Nothing to undo. This action only reads.",
+      "kill_switch_owner": "Customer Service Manager",
+      "rollback_owner": "Customer Service Manager"
+    },
+    {
+      "action": "Draft a reply",
+      "tool": "draft_reply",
+      "allowed": true,
+      "human_approval": false,
+      "rationale": "This is what the drafter is for.",
+      "reversibility": "reversible",
+      "how_to_undo": "Delete the draft.",
+      "kill_switch_owner": "Customer Service Manager",
+      "rollback_owner": "Customer Service Manager",
+      "undo_window": "Until the reply is sent"
+    },
+    {
+      "action": "Send a reply",
+      "tool": "send_reply",
+      "allowed": true,
+      "human_approval": true,
+      "rationale": "Sends the approved text without retyping it.",
+      "reversibility": "irreversible",
+      "how_to_undo": "Send a correction. The original cannot be recalled.",
+      "kill_switch_owner": "Customer Service Manager",
+      "rollback_owner": "Customer Service Manager"
+    }
+  ],
+  "tier_confirmation": {
+    "tier": "medium",
+    "confirmed_by": "Compliance Officer",
+    "accountable": "AI Governance Committee",
+    "confirmed_on": "2026-12-16",
+    "rationale": "Confirmed as proposed. A representative approves every message, but a wrong statement could cost a customer money.",
+    "note": "The project author made this decision for demonstration. The roles are fictional."
+  }
+}
