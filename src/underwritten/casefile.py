@@ -17,6 +17,61 @@ def _table(head: list[str], rows: list[list]) -> str:
     return "\n".join([line(head), "|" + "---|" * len(head), *map(line, rows)])
 
 
+def _stage3_open_items(record: dict) -> list[str]:
+    memo = record["impact"]["data"]["intake_memo"]
+    critical = [g["requirement"].lower() for g in memo["documentation_gaps"] if g["severity"] == "Critical"]
+    missing = [c["dimension"].replace("_", " ") for c in memo["authorization_checks"] if c["status"] == "missing"]
+    items = []
+    if critical:
+        items.append(f"Critical evidence still missing: {', '.join(critical)}.")
+    if missing:
+        items.append(f"Authorization controls still missing: {', '.join(missing)}.")
+    items.append("A person needs to review the risk register, which a model wrote." if "risk_register" in record
+                 else "The risk register has not been recorded yet.")
+    return items
+
+
+def _stage3(record: dict) -> list[str]:
+    impact = record["impact"]["data"]
+    memo, fairness = impact["intake_memo"], impact["fairness"]
+    out = [
+        "## 3. Impact assessment and risk register",
+        f"Written for this project on {impact['assessed_on']}. It describes what could happen; nothing has been tested yet.",
+        "### Expected benefits",
+        "\n".join(f"- {b}" for b in impact["benefits"]),
+        "### Possible harms",
+        _table(["Severity", "Harm", "Who", "Control today", "How to put it right"],
+               [[h["severity"], h["harm"], h["affected"], h["control"], h["remedy"]] for h in impact["harms"]]),
+        "### Fairness",
+        f"{fairness['concern']} Planned check: {fairness['planned_check']}",
+        "### Open questions",
+        "\n".join(f"- {q}" for q in impact["open_questions"]),
+        "### Intake memo",
+        f"*Written for this project, {memo['memo_date']}, in the MROps memo format. MROps was not run.*",
+        f"**Recommendation: {memo['recommendation']}.** {memo['recommendation_detail']}",
+        memo["summary"],
+        "**Authorization checks**",
+        _table(["Layer", "Check", "Result", "What was found", "Fix"],
+               [[c["layer"].replace("_", " ").capitalize(), c["dimension"].replace("_", " ").capitalize(), c["status"].capitalize(),
+                 c["evidence"], c["recommendation"] or "None needed"] for c in memo["authorization_checks"]]),
+        "**Missing evidence**",
+        _table(["Severity", "Requirement", "Result", "What was found"],
+               [[g["severity"], g["requirement"], g["status"].capitalize(), g["finding"]] for g in memo["documentation_gaps"]]),
+        "**Required actions**",
+        "\n".join(f"{n}. {a}" for n, a in enumerate(memo["required_actions"], 1)),
+        "### Risk register",
+    ]
+    if "risk_register" not in record:
+        return out + ["Not recorded yet."]
+    register = record["risk_register"]["data"]
+    return out + [
+        f"*A language model wrote these risks through ProductionProof. No person has reviewed them, and the laws and rules they mention have not been checked. This project added the owners, by category, and marked every risk open. Full output: `{register['recording']}`.*",
+        _table(["ID", "Severity", "Likelihood", "Category", "Risk", "Impact", "Mitigation", "Owner", "Status"],
+               [[r["id"], r["severity"], r["likelihood"], r["category"].capitalize(), r["description"], r["impact"], r["mitigation"], r["owner"], r["status"].capitalize()]
+                for r in register["risks"]]),
+    ]
+
+
 def render(record: dict) -> str:
     system, inventory, tier = record["system"], record["inventory"]["data"], record["tier"]["data"]
     confirmation, act = tier["confirmation"], tier["eu_ai_act"]
@@ -25,7 +80,7 @@ def render(record: dict) -> str:
     out = [
         f"# Case file: {system['name']}",
         f"{INSURER} is a fictional insurer. Every policy, claim, document and role in this file is synthetic.",
-        "**Decision: none yet.** This file covers stages 1 and 2 of 7.",
+        f"**Decision: none yet.** This file covers stages {'1 to 3' if 'impact' in record else '1 and 2'} of 7.",
     ]
 
     waiting = []
@@ -36,6 +91,8 @@ def render(record: dict) -> str:
     high = [g["gap_category"].lower() for g in policy["gaps"] if g["gap_severity"] in ("CRITICAL", "HIGH")]
     if high:
         waiting.append(f"Serious policy gaps to close: {', '.join(high)}.")
+    if "impact" in record:
+        waiting += _stage3_open_items(record)
     if waiting:
         out += ["## Open items", "\n".join(f"- {w}" for w in waiting)]
 
@@ -90,6 +147,8 @@ def render(record: dict) -> str:
         f"These limits are also written to `scopes/{system['id']}.toml`. Nothing enforces them until stage 6.",
     ]
 
+    if "impact" in record:
+        out += _stage3(record)
     for title, section in LATER.items():
         if section not in record:
             out += [f"## {title}", "Not run yet."]
@@ -97,7 +156,8 @@ def render(record: dict) -> str:
     current = {s["provenance_id"] for s in record.values() if isinstance(s, dict) and "provenance_id" in s}
     out += ["## Where each section came from", _table(["Section", "How", "Engine and version", "Recorded", "Produced"], [
         [p["section"].replace("_", " ").capitalize(), MODES[p["mode"]],
-         p["engine_version"] if p["engine"] in p["engine_version"] or ";" in p["engine_version"] else f"{p['engine']} {p['engine_version']}",
+         (p["engine_version"] if p["engine"] in p["engine_version"] or ";" in p["engine_version"] else f"{p['engine']} {p['engine_version']}")
+         + (f"; {p['model']}, ${p['cost_usd']:.4f} to record" if p["model"] else ""),
          p["recorded_at"] or "N/A", p["produced_at"]]
         for p in record["provenance"] if p["id"] in current])]
     return "\n\n".join(out) + "\n"

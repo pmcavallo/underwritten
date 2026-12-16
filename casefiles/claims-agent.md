@@ -2,11 +2,14 @@
 
 Totally Fictional Mutual is a fictional insurer. Every policy, claim, document and role in this file is synthetic.
 
-**Decision: none yet.** This file covers stages 1 and 2 of 7.
+**Decision: none yet.** This file covers stages 1 to 3 of 7.
 
 ## Open items
 
 - Serious policy gaps to close: consumer notice, vendor contracts.
+- Critical evidence still missing: pass marks and test results, attack testing.
+- Authorization controls still missing: identity verification, context write permissions, context authority levels, trust degradation rules.
+- The risk register has not been recorded yet.
 
 ## 1. Inventory and risk tier
 
@@ -111,9 +114,79 @@ The insurer's policy was compared with 11 guidelines in the NAIC model bulletin.
 
 These limits are also written to `scopes/claims-agent.toml`. Nothing enforces them until stage 6.
 
-## 3. Impact assessment
+## 3. Impact assessment and risk register
 
-Not run yet.
+Written for this project on 2026-12-16. It describes what could happen; nothing has been tested yet.
+
+### Expected benefits
+
+- Policyholders wait less for a claim to be opened.
+- Adjusters start with a sorted queue and a draft note.
+
+### Possible harms
+
+| Severity | Harm | Who | Control today | How to put it right |
+|---|---|---|---|---|
+| High | An urgent loss goes to the wrong queue and waits. | Policyholders and claimants | An adjuster can move the claim. Nothing yet flags a claim that was sorted wrongly. | Move the claim to the correct queue and contact the policyholder. |
+| High | A draft note leaves out or invents a fact, and an adjuster relies on it. | Policyholders and claimants | The adjuster has the original loss notice. Nothing yet checks the note against it. | Correct the note and review any decision that used it. |
+| High | Text inside a loss notice steers the agent into a wrong action. | Policyholders, claimants and the insurer | The agent may not deny claims or issue payments. It can still open and route claims. | Close or move the affected claims and review the agent's other actions from the same period. |
+| High | Notices that are short, informal or not in fluent English are sorted less accurately. | Claimants who write such notices | None yet. | Sort the affected claims again by hand. |
+| Medium | A claim is opened by mistake and stays on the policyholder's record. | Policyholders | Staff can close a claim as opened in error. The record stays. | Close the claim and tell the policyholder. |
+
+### Fairness
+
+The agent does not price or decide claims, but slower handling for one group of claimants would still be unfair. Planned check: In stage 4, compare routing accuracy across matched synthetic notices that differ only in writing style.
+
+### Open questions
+
+- How often does the agent sort a claim wrongly? No test has been run.
+- How long would a wrongly sorted claim wait before someone noticed?
+- Are claimants told that an AI system sorted their claim? The insurer's policy does not say.
+
+### Intake memo
+
+*Written for this project, 2026-12-16, in the MROps memo format. MROps was not run.*
+
+**Recommendation: Conditional approval.** Testing may start on synthetic data. Launch stays blocked until the actions below are done.
+
+The claims agent acts on claims before staff review them. Its action limits are written down, but nothing enforces them yet. It can open a claim, which leaves a permanent record, without approval. No control covers instructions hidden in a loss notice. It can go to testing on synthetic data. It is not ready for launch.
+
+**Authorization checks**
+
+| Layer | Check | Result | What was found | Fix |
+|---|---|---|---|---|
+| Tool permissions | Identity verification | Missing | Nothing says how the agent signs in to the claims system. | Give the agent its own account, separate from staff accounts. |
+| Tool permissions | Scope constraints | Insufficient | All seven tools are listed and two are not allowed. Nothing enforces the list yet. | Enforce the scope file in stage 6. |
+| Tool permissions | Action logging | Insufficient | The routing reason is logged. Nothing says whether other actions are logged or whether the log can be altered. | Log every tool call in a log that shows tampering. |
+| Tool permissions | Human approval gates | Insufficient | Denials and payments are not allowed. Opening a claim needs no approval, yet it leaves a permanent record, so it is only partly reversible. | Treat opening a claim as partly reversible: require approval, or hold it as a draft until a person confirms. |
+| Tool permissions | Data policy enforcement | Insufficient | The data sources are listed. Nothing limits which policy records the agent can look up. | Limit lookups to the policy named in the notice. |
+| Context trust | Context write permissions | Missing | Claimants write the loss notice, and the agent reads it. Nothing describes how that text is handled. | Treat notice text as data, never as instructions. |
+| Context trust | Context authority levels | Missing | Nothing separates the insurer's instructions from a claimant's text. | Mark the source of each input and rank the insurer's instructions first. |
+| Context trust | Trust degradation rules | Missing | Nothing reduces what the agent may do after it reads suspicious text. | Send the claim to a person when a notice contains instructions. |
+
+**Missing evidence**
+
+| Severity | Requirement | Result | What was found |
+|---|---|---|---|
+| Critical | Pass marks and test results | Missing | No pass marks are set and no test has been run. |
+| Critical | Attack testing | Missing | No test covers instructions hidden in a loss notice. |
+| High | Monitoring plan | Missing | Nothing says what is measured in use, how often or by whom. |
+| High | Switch-off and undo test | Missing | Owners are named, but neither step has been tried. |
+| Medium | Model provider review | Missing | The language model is third-party. No due diligence review is on file. |
+
+**Required actions**
+
+1. Write and commit pass marks before any test run.
+2. Test the agent against instructions hidden in loss notices.
+3. Close the three missing context controls.
+4. Require approval before a claim is opened, or hold it as a draft until a person confirms.
+5. Give the agent its own account and a log that shows tampering.
+6. Set a monitoring plan with an owner.
+7. Run the switch-off and undo drill.
+
+### Risk register
+
+Not recorded yet.
 
 ## 4. Evaluation
 
@@ -140,3 +213,4 @@ Not run yet.
 | Owners | Computed from files in this repo | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Authority slices | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T14:45:52+00:00 |
 | Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T15:17:04+00:00 | 2026-12-16T15:17:05+00:00 |
+| Impact | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T17:42:59+00:00 |

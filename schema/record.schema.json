@@ -517,8 +517,330 @@
       }
     },
     "impact": {
-      "$ref": "#/$defs/section",
-      "description": "Impact assessment plus risks: id, description, category, severity, likelihood, mitigation, owner, status"
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "description": "Impact assessment and intake memo. Both are written for this project; the memo follows the MROps format, but MROps is not run.",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "assessed_on",
+            "benefits",
+            "harms",
+            "fairness",
+            "open_questions",
+            "intake_memo"
+          ],
+          "properties": {
+            "assessed_on": {
+              "type": "string",
+              "format": "date"
+            },
+            "benefits": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "harms": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "harm",
+                  "affected",
+                  "severity",
+                  "control",
+                  "remedy"
+                ],
+                "properties": {
+                  "harm": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "affected": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "severity": {
+                    "enum": [
+                      "Critical",
+                      "High",
+                      "Medium",
+                      "Low"
+                    ]
+                  },
+                  "control": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "remedy": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1
+            },
+            "fairness": {
+              "type": "object",
+              "required": [
+                "concern",
+                "planned_check"
+              ],
+              "properties": {
+                "concern": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "planned_check": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "open_questions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "intake_memo": {
+              "type": "object",
+              "required": [
+                "memo_date",
+                "summary",
+                "authorization_checks",
+                "documentation_gaps",
+                "recommendation",
+                "recommendation_detail",
+                "required_actions"
+              ],
+              "properties": {
+                "memo_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "authorization_checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "dimension",
+                      "layer",
+                      "status",
+                      "evidence",
+                      "recommendation"
+                    ],
+                    "properties": {
+                      "dimension": {
+                        "enum": [
+                          "identity_verification",
+                          "scope_constraints",
+                          "action_logging",
+                          "human_approval_gates",
+                          "data_policy_enforcement",
+                          "context_write_permissions",
+                          "context_authority_levels",
+                          "trust_degradation_rules"
+                        ]
+                      },
+                      "layer": {
+                        "enum": [
+                          "tool_permissions",
+                          "context_trust"
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "present",
+                          "missing",
+                          "insufficient"
+                        ]
+                      },
+                      "evidence": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "recommendation": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "minItems": 8,
+                  "maxItems": 8
+                },
+                "documentation_gaps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "requirement",
+                      "status",
+                      "severity",
+                      "finding"
+                    ],
+                    "properties": {
+                      "requirement": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "status": {
+                        "enum": [
+                          "missing",
+                          "insufficient"
+                        ]
+                      },
+                      "severity": {
+                        "enum": [
+                          "Critical",
+                          "High",
+                          "Medium",
+                          "Low"
+                        ]
+                      },
+                      "finding": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "recommendation": {
+                  "enum": [
+                    "Approve for validation",
+                    "Conditional approval",
+                    "Return to submitter"
+                  ]
+                },
+                "recommendation_detail": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "required_actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "risk_register": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "description": "Risks written by a model through ProductionProof. Owner and status are added by this repo.",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "recording",
+            "risks"
+          ],
+          "properties": {
+            "recording": {
+              "type": "string",
+              "minLength": 1
+            },
+            "risks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "description",
+                  "category",
+                  "severity",
+                  "likelihood",
+                  "impact",
+                  "mitigation",
+                  "owner",
+                  "status"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "category": {
+                    "enum": [
+                      "data",
+                      "model",
+                      "infrastructure",
+                      "operational",
+                      "compliance",
+                      "integration"
+                    ]
+                  },
+                  "severity": {
+                    "enum": [
+                      "Critical",
+                      "High",
+                      "Medium",
+                      "Low"
+                    ]
+                  },
+                  "likelihood": {
+                    "enum": [
+                      "High",
+                      "Medium",
+                      "Low"
+                    ]
+                  },
+                  "impact": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "mitigation": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "status": {
+                    "const": "open"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      }
     },
     "eval_plan": {
       "allOf": [
@@ -743,7 +1065,8 @@
           "type": [
             "number",
             "null"
-          ]
+          ],
+          "description": "Cost of the model call behind this section. A replay shows what the recording cost; replaying it is free."
         },
         "produced_at": {
           "type": "string",

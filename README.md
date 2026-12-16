@@ -6,13 +6,14 @@ Underwritten takes a fictional insurer's AI systems through a full governance li
 
 ## Status
 
-Stages 1 and 2 of 7 work for all five systems. They run from recordings, with no API key and no model calls.
+Stages 1 and 2 of 7 work for all five systems. Stage 3 is in progress for the claims agent. Everything runs from recordings, with no API key and no model calls.
 
 | Stage | Status |
 |---|---|
 | 1. Inventory and risk tier | Working; all five tiers confirmed for demonstration |
 | 2. Policy, owners and authority | Working |
-| 3 to 7. Impact assessment, evaluation, red team, runtime control, drill and decision | Not built |
+| 3. Impact assessment and risk register | In progress for `claims-agent`: the impact assessment and an intake memo are done; the risk register has not been recorded |
+| 4 to 7. Evaluation, red team, runtime control, drill and decision | Not built |
 
 ## Run it
 
@@ -47,7 +48,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 
 | Path | Contents |
 |---|---|
-| `systems/` | Hand-edited definition of each system: inventory, owners, allowed actions |
+| `systems/` | Hand-edited definition of each system: inventory, owners, allowed actions, impact assessment |
 | `policy/` | The insurer's AI policy, its comparison with the NAIC bulletin, and job titles |
 | `data/` | Rule citations with the date each was checked, and corrected Annex III labels |
 | `schema/` | The shared record's schema |
@@ -59,7 +60,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | `SPEC.md` | The specification |
 | `BRIEF-*.md`, `AUDIT-STEP0.md`, `CLAUDE.md`, `_step0-tmp/` | Working notes and scratch, kept out of git |
 
-Ten contract tests compare against the real source projects. They are skipped unless `UNDERWRITTEN_SCANNER_PATH` and `UNDERWRITTEN_HARNESS_PATH` point to local copies.
+Eleven contract tests compare against the real source projects. They are skipped unless `UNDERWRITTEN_SCANNER_PATH`, `UNDERWRITTEN_HARNESS_PATH` and `UNDERWRITTEN_PRODUCTIONPROOF_PATH` point to local copies.
 
 ## Pre-release checklist
 
@@ -75,4 +76,5 @@ Finish these before the repo goes public.
 - The scanner matches keywords. It wrongly flagged the claims agent as an emergency triage system; the case file shows the match and why it was rejected.
 - The EU AI Act entries were checked in the EUR-Lex consolidated text, not in the printed Official Journal issues.
 - The insurer's states are not chosen yet, so state rules are listed with the condition under which they would apply.
+- The impact assessment and the intake memo are written for this project, not computed. The memo follows the MROps format, but MROps was not run.
 - Nothing enforces the authority limits until stage 6 is built.

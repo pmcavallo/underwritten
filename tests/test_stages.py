@@ -5,7 +5,8 @@ import tomllib
 
 import pytest
 
-from underwritten import ROOT, SYSTEM_IDS, GovernanceError, casefile, stage1, stage2
+from underwritten import ROOT, SYSTEM_IDS, GovernanceError, casefile, stage1, stage2, stage3
+from underwritten.adapters import productionproof
 from underwritten.cli import govern, main
 from underwritten.record import load_or_new, read_json, validate
 
@@ -147,6 +148,93 @@ def test_validator_must_be_independent():
     a["validator"] = a["technical_owner"]
     with pytest.raises(GovernanceError, match="independent"):
         stage2.check_assignments(a)
+
+
+REGISTER = """# Production Risk Assessment
+
+## 1. Executive Summary
+Made-up test text.
+
+## 2. Risk Register
+
+| Risk ID | Description | Category | Severity | Likelihood | Impact | Mitigation Strategy | Status |
+|---|---|---|---|---|---|---|---|
+| R-01 | Notice text steers the agent | **Model risks** | **High** | Medium | Wrong routing | Treat text as data \\| test it | Open |
+| R-02 | No drill | Operational | Critical | High | Slow stop | Run a drill | Mitigated |
+
+## 3. Identified Gaps
+| Not | a | risk |
+"""
+
+
+def made_up_recording(d, **changes):
+    return {"engine": "ProductionProof", "engine_version": "test", "model": "test-model", "recorded_at": "2026-01-01T00:00:00+00:00",
+            "stop_reason": "end_turn", "usage": {"input_tokens": 1, "output_tokens": 1}, "cost_usd": 0.001,
+            "input_sha256": productionproof.fingerprint(productionproof.project_text(d)), "output": REGISTER, **changes}
+
+
+@pytest.fixture
+def recordings(tmp_path, monkeypatch):
+    folder = tmp_path / "productionproof"
+    folder.mkdir()
+    monkeypatch.setattr(productionproof, "RECORDINGS", folder)
+    return folder
+
+
+def run_stages(d):
+    record = load_or_new(ROOT / "no-such-record.json", d["system"])
+    for stage in (stage1, stage2, stage3):
+        stage.run(record, d)
+    validate(record)
+    return record
+
+
+def test_stage_3_says_when_the_register_is_not_recorded(recordings):
+    record = run_stages(definition())
+    text = casefile.render(record)
+    assert "risk_register" not in record and "Not recorded yet." in text and "covers stages 1 to 3" in text
+    assert "MROps was not run" in text and record["provenance"][-1]["mode"] == "authored"
+
+
+def test_stage_3_builds_the_register_from_a_recording(recordings):
+    d = definition()
+    (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
+    record = run_stages(d)
+    first, second = record["risk_register"]["data"]["risks"]
+    assert (first["category"], first["severity"], first["owner"]) == ("model", "High", "AI Engineering Lead")
+    assert first["mitigation"] == "Treat text as data | test it"
+    assert (second["owner"], second["status"]) == ("Claims Operations Manager", "open")
+    assert record["risk_register"]["status"] == "awaiting_confirmation"
+    assert (record["provenance"][-1]["model"], record["provenance"][-1]["cost_usd"]) == ("test-model", 0.001)
+    assert "No person has reviewed them" in casefile.render(record)
+
+
+@pytest.mark.parametrize("changes, message", [
+    ({"input_sha256": "stale"}, "Record it again"),
+    ({"stop_reason": "max_tokens"}, "incomplete"),
+    ({"output": "No table here."}, "no risk register table"),
+    ({"output": REGISTER.replace("Operational", "Astrology")}, "unknown risk category"),
+    ({"output": REGISTER.replace("| Critical |", "| Severe |")}, "unknown severity"),
+    ({"output": REGISTER.replace("R-02", "R-01")}, "repeats a risk ID"),
+])
+def test_bad_recordings_are_refused(recordings, changes, message):
+    d = definition()
+    (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d, **changes)), encoding="utf-8")
+    with pytest.raises(GovernanceError, match=message):
+        run_stages(d)
+
+
+def test_memo_must_cover_all_eight_checks():
+    memo = definition()["intake_memo"]
+    memo["authorization_checks"][1] = memo["authorization_checks"][0]
+    with pytest.raises(GovernanceError, match="eight authorization checks"):
+        stage3.check_memo(memo)
+
+
+def test_recording_stops_at_the_estimate(monkeypatch, capsys):
+    monkeypatch.setattr(productionproof, "record", lambda *a: pytest.fail("made a call without approval"))
+    assert productionproof.main(["no-such-folder", "claims-agent"]) == 0
+    assert "No call made" in capsys.readouterr().out
 
 
 def test_schema_rejects_a_broken_record(tmp_path):

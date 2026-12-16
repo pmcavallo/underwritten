@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import ROOT, SYSTEM_IDS, GovernanceError, casefile, stage1, stage2
+from . import ROOT, SYSTEM_IDS, GovernanceError, casefile, stage1, stage2, stage3
 from .adapters.harness import to_scope_toml
 from .record import load_or_new, read_json, save, write_text
 
@@ -17,6 +17,7 @@ def govern(system_id: str, out: Path = ROOT) -> dict:
     record = load_or_new(record_path, definition["system"])
     stage1.run(record, definition)
     stage2.run(record, definition)
+    stage3.run(record, definition)
     save(record, record_path)
     write_text(out / "scopes" / f"{system_id}.toml", to_scope_toml(
         definition["system"], definition["assignments"]["business_owner"], definition["slices"], definition["tier_confirmation"]))
@@ -25,7 +26,7 @@ def govern(system_id: str, out: Path = ROOT) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="govern", description="Run stages 1 and 2 for a system, from recordings. Makes no model calls.")
+    parser = argparse.ArgumentParser(prog="govern", description="Run the stages built so far for a system, from recordings. Makes no model calls.")
     parser.add_argument("system", choices=[*SYSTEM_IDS, "all"])
     parser.add_argument("--out", type=Path, default=ROOT, help="folder for records, scopes and case files (default: this repo)")
     args = parser.parse_args(argv)

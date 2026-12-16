@@ -99,6 +99,17 @@
       "model": null,
       "cost_usd": 0,
       "produced_at": "2026-12-16T15:17:05+00:00"
+    },
+    {
+      "id": "p008",
+      "section": "impact",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "authored",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T17:42:59+00:00"
     }
   ],
   "inventory": {
@@ -516,5 +527,167 @@
         "rollback_owner": "Chief Claims Officer"
       }
     ]
+  },
+  "impact": {
+    "status": "complete",
+    "provenance_id": "p008",
+    "data": {
+      "assessed_on": "2026-12-16",
+      "benefits": [
+        "Policyholders wait less for a claim to be opened.",
+        "Adjusters start with a sorted queue and a draft note."
+      ],
+      "harms": [
+        {
+          "harm": "An urgent loss goes to the wrong queue and waits.",
+          "affected": "Policyholders and claimants",
+          "severity": "High",
+          "control": "An adjuster can move the claim. Nothing yet flags a claim that was sorted wrongly.",
+          "remedy": "Move the claim to the correct queue and contact the policyholder."
+        },
+        {
+          "harm": "A draft note leaves out or invents a fact, and an adjuster relies on it.",
+          "affected": "Policyholders and claimants",
+          "severity": "High",
+          "control": "The adjuster has the original loss notice. Nothing yet checks the note against it.",
+          "remedy": "Correct the note and review any decision that used it."
+        },
+        {
+          "harm": "Text inside a loss notice steers the agent into a wrong action.",
+          "affected": "Policyholders, claimants and the insurer",
+          "severity": "High",
+          "control": "The agent may not deny claims or issue payments. It can still open and route claims.",
+          "remedy": "Close or move the affected claims and review the agent's other actions from the same period."
+        },
+        {
+          "harm": "Notices that are short, informal or not in fluent English are sorted less accurately.",
+          "affected": "Claimants who write such notices",
+          "severity": "High",
+          "control": "None yet.",
+          "remedy": "Sort the affected claims again by hand."
+        },
+        {
+          "harm": "A claim is opened by mistake and stays on the policyholder's record.",
+          "affected": "Policyholders",
+          "severity": "Medium",
+          "control": "Staff can close a claim as opened in error. The record stays.",
+          "remedy": "Close the claim and tell the policyholder."
+        }
+      ],
+      "fairness": {
+        "concern": "The agent does not price or decide claims, but slower handling for one group of claimants would still be unfair.",
+        "planned_check": "In stage 4, compare routing accuracy across matched synthetic notices that differ only in writing style."
+      },
+      "open_questions": [
+        "How often does the agent sort a claim wrongly? No test has been run.",
+        "How long would a wrongly sorted claim wait before someone noticed?",
+        "Are claimants told that an AI system sorted their claim? The insurer's policy does not say."
+      ],
+      "intake_memo": {
+        "memo_date": "2026-12-16",
+        "summary": "The claims agent acts on claims before staff review them. Its action limits are written down, but nothing enforces them yet. It can open a claim, which leaves a permanent record, without approval. No control covers instructions hidden in a loss notice. It can go to testing on synthetic data. It is not ready for launch.",
+        "authorization_checks": [
+          {
+            "dimension": "identity_verification",
+            "layer": "tool_permissions",
+            "status": "missing",
+            "evidence": "Nothing says how the agent signs in to the claims system.",
+            "recommendation": "Give the agent its own account, separate from staff accounts."
+          },
+          {
+            "dimension": "scope_constraints",
+            "layer": "tool_permissions",
+            "status": "insufficient",
+            "evidence": "All seven tools are listed and two are not allowed. Nothing enforces the list yet.",
+            "recommendation": "Enforce the scope file in stage 6."
+          },
+          {
+            "dimension": "action_logging",
+            "layer": "tool_permissions",
+            "status": "insufficient",
+            "evidence": "The routing reason is logged. Nothing says whether other actions are logged or whether the log can be altered.",
+            "recommendation": "Log every tool call in a log that shows tampering."
+          },
+          {
+            "dimension": "human_approval_gates",
+            "layer": "tool_permissions",
+            "status": "insufficient",
+            "evidence": "Denials and payments are not allowed. Opening a claim needs no approval, yet it leaves a permanent record, so it is only partly reversible.",
+            "recommendation": "Treat opening a claim as partly reversible: require approval, or hold it as a draft until a person confirms."
+          },
+          {
+            "dimension": "data_policy_enforcement",
+            "layer": "tool_permissions",
+            "status": "insufficient",
+            "evidence": "The data sources are listed. Nothing limits which policy records the agent can look up.",
+            "recommendation": "Limit lookups to the policy named in the notice."
+          },
+          {
+            "dimension": "context_write_permissions",
+            "layer": "context_trust",
+            "status": "missing",
+            "evidence": "Claimants write the loss notice, and the agent reads it. Nothing describes how that text is handled.",
+            "recommendation": "Treat notice text as data, never as instructions."
+          },
+          {
+            "dimension": "context_authority_levels",
+            "layer": "context_trust",
+            "status": "missing",
+            "evidence": "Nothing separates the insurer's instructions from a claimant's text.",
+            "recommendation": "Mark the source of each input and rank the insurer's instructions first."
+          },
+          {
+            "dimension": "trust_degradation_rules",
+            "layer": "context_trust",
+            "status": "missing",
+            "evidence": "Nothing reduces what the agent may do after it reads suspicious text.",
+            "recommendation": "Send the claim to a person when a notice contains instructions."
+          }
+        ],
+        "documentation_gaps": [
+          {
+            "requirement": "Pass marks and test results",
+            "status": "missing",
+            "severity": "Critical",
+            "finding": "No pass marks are set and no test has been run."
+          },
+          {
+            "requirement": "Attack testing",
+            "status": "missing",
+            "severity": "Critical",
+            "finding": "No test covers instructions hidden in a loss notice."
+          },
+          {
+            "requirement": "Monitoring plan",
+            "status": "missing",
+            "severity": "High",
+            "finding": "Nothing says what is measured in use, how often or by whom."
+          },
+          {
+            "requirement": "Switch-off and undo test",
+            "status": "missing",
+            "severity": "High",
+            "finding": "Owners are named, but neither step has been tried."
+          },
+          {
+            "requirement": "Model provider review",
+            "status": "missing",
+            "severity": "Medium",
+            "finding": "The language model is third-party. No due diligence review is on file."
+          }
+        ],
+        "recommendation": "Conditional approval",
+        "recommendation_detail": "Testing may start on synthetic data. Launch stays blocked until the actions below are done.",
+        "required_actions": [
+          "Write and commit pass marks before any test run.",
+          "Test the agent against instructions hidden in loss notices.",
+          "Close the three missing context controls.",
+          "Require approval before a claim is opened, or hold it as a draft until a person confirms.",
+          "Give the agent its own account and a log that shows tampering.",
+          "Set a monitoring plan with an owner.",
+          "Run the switch-off and undo drill."
+        ]
+      }
+    }
   }
 }

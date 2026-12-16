@@ -48,13 +48,14 @@ def load_or_new(path: Path, system: dict) -> dict:
 
 
 def put(record: dict, section: str, data: Any, *, status: str, engine: str, engine_version: str,
-        mode: str, recorded_at: str | None = None) -> None:
+        mode: str, recorded_at: str | None = None, model: str | None = None, cost_usd: float = 0) -> None:
     """Write one section and log where it came from.
 
     Provenance is append-only. A rerun that changes nothing adds no entry,
     so running the same command twice leaves the file as it was.
     """
-    source = {"engine": engine, "engine_version": engine_version, "mode": mode, "recorded_at": recorded_at}
+    source = {"engine": engine, "engine_version": engine_version, "mode": mode,
+              "model": model, "recorded_at": recorded_at, "cost_usd": cost_usd}
     old = record.get(section)
     if old and old["data"] == data and old["status"] == status:
         entry = next(e for e in record["provenance"] if e["id"] == old["provenance_id"])
@@ -62,7 +63,7 @@ def put(record: dict, section: str, data: Any, *, status: str, engine: str, engi
             return
     entry_id = f"p{len(record['provenance']) + 1:03d}"
     record["provenance"].append({
-        "id": entry_id, "section": section, **source, "model": None, "cost_usd": 0,
+        "id": entry_id, "section": section, **source,
         "produced_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     })
     record[section] = {"status": status, "provenance_id": entry_id, "data": data}
