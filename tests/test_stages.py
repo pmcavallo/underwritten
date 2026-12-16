@@ -379,3 +379,13 @@ def test_version_3_has_its_own_register_and_version_1s_review_does_not_carry_ove
     assert (record["risk_register"], record["risk_review"]) == before
     with pytest.raises(GovernanceError, match="another recording"):
         stage3.run(record, current, made_up_review(), {**waiting, "recording_sha256": "0" * 64})
+
+
+def test_an_earlier_attempt_is_shown_and_never_used(recordings):
+    d = definition("claims-agent.v1")
+    cut = made_up_recording(d, stop_reason="max_tokens", output=REGISTER.replace("R-01", "R-99"))
+    (recordings / "claims-agent.attempt-1.json").write_text(json.dumps(cut), encoding="utf-8")
+    assert "risk_register" not in run_stages(d)
+    (recordings / "claims-agent.json").write_text(json.dumps(made_up_recording(d)), encoding="utf-8")
+    text = casefile.render(run_stages(d))
+    assert "Attempt 1," in text and "claims-agent.attempt-1.json" in text and "R-99" not in text

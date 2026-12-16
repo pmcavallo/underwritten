@@ -117,6 +117,7 @@ def _risk_register(record: dict, suffix: str) -> list[str]:
     legal = review.get("legal_references", "The laws and rules they mention have not been checked.")
     return [
         f"*A language model wrote these risks through ProductionProof. {'The review is below' if review else 'No person has reviewed them'}. {legal} This project added the owners, by category, and marked every risk open. Full output: `{register['recording']}`.*",
+        *[f"*Attempt {n}, on {_when(a['recorded_at'])}, was cut off at its output limit (${a['cost_usd']:.4f}). None of it is used. It stays on record: `{a['recording']}`.*" for n, a in enumerate(register.get("earlier_attempts", []), 1)],
         _table(["ID", "Severity", "Likelihood", "Category", "Risk", "Impact", "Mitigation", "Owner", "Status"],
                [[r["id"], r["severity"], r["likelihood"], r["category"].capitalize(), r["description"], r["impact"], r["mitigation"], r["owner"], r["status"].capitalize()]
                 for r in register["risks"]]),

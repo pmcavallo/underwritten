@@ -38,7 +38,9 @@ def check_memo(memo: dict) -> None:
 def build_register(recording: dict, system_id: str, assignments: dict) -> dict:
     if recording["stop_reason"] != "end_turn":
         raise GovernanceError(f"The ProductionProof recording for {system_id} is incomplete: {recording['stop_reason']}.")
+    earlier = productionproof.earlier_attempts(system_id)
     return {
+        **({"earlier_attempts": earlier} if earlier else {}),
         "recording": f"recordings/{productionproof.RECORDINGS.name}/{system_id}.json",
         "risks": [{**risk, "owner": assignments[OWNERS[risk["category"]]], "status": "open"}
                   for risk in productionproof.parse_risks(recording["output"])],
