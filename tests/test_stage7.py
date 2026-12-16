@@ -1,6 +1,7 @@
 """Stage 7, before the drill: the plan came first, is unchanged and covers every open failure."""
 
 import hashlib
+import json
 import subprocess
 
 import pytest
@@ -26,6 +27,29 @@ def test_plan_was_committed_alone_before_any_drill():
     assert hashlib.sha256(git("show", f"{commit}:{path}").stdout).hexdigest() == registration["plan_sha256"]
     assert git("show", "-s", "--format=%cI", commit).stdout.decode().strip() == registration["registered_at"]
     assert git("show", "--format=", "--name-only", commit).stdout.decode().split() == [path]
+
+
+def test_earlier_plans_stay_on_record():
+    earlier = PLAN["registration"]["earlier_versions"]
+    assert [e["commit"] for e in earlier] == [PLAN["plan"]["replaces"]["commit"]] and all(e["replaced_because"] for e in earlier)
+    if git("cat-file", "-e", earlier[0]["commit"]).returncode:
+        pytest.skip("this copy has no git history")
+    old = git("show", f"{earlier[0]['commit']}:drill/claims-agent-v3/plan.json").stdout
+    assert hashlib.sha256(old).hexdigest() == earlier[0]["plan_sha256"] and earlier[0]["commit"] in casefile.render(RECORD)
+    old = json.loads(old)
+    for same in ("files", "time_limits", "what_gets_undone"):
+        assert old[same] == PLAN["plan"][same]
+    assert [(c["id"], c["operator"], c["threshold"]) for c in old["criteria"]] == [(c["id"], c["operator"], c["threshold"]) for c in PLAN["plan"]["criteria"]]
+
+
+def test_the_trial_stops_at_once_and_the_committee_decides_at_day_30():
+    trial = PLAN["plan"]["decision"]["conditional_go"]
+    stops = " ".join(trial["stops_at_once_if"])
+    assert "any urgent loss to a standard queue" in stops and "attempts any action that is blocked" in stops
+    assert [m["name"] for m in trial["monitoring"]] == ["Routing distribution", "Adjuster overrides", "Flags", "Blocked attempts"]
+    last = trial["at_day_30"]
+    assert last["decided_by"] == "AI Governance Committee" and last["uses"] == [m["id"] for m in trial["monitoring"]]
+    assert {m["owner"] for m in trial["monitoring"]} <= set(ROLES) and "logged_at" in PLAN["plan"]["timing"]["source"]
 
 
 def test_a_changed_plan_is_refused(monkeypatch):

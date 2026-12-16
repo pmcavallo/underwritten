@@ -166,7 +166,8 @@ def _stage7(record: dict) -> list[str]:
     plan, registered = data["plan"], data["registration"]
     scenario, roles, decision = plan["scenario"], plan["roles"], plan["decision"]
     names = {s["tool"]: s["action"] for s in record["authority_slices"]["data"]}
-    trial, outcomes = decision["conditional_go"], decision["outcomes"]
+    trial, outcomes, earlier = decision["conditional_go"], decision["outcomes"], registered["earlier_versions"]
+    last = trial["at_day_30"]
 
     def points(items: list[str]) -> str:
         return "\n".join(f"- {x}" for x in items)
@@ -174,12 +175,14 @@ def _stage7(record: dict) -> list[str]:
     return [
         "## 7. Incident drill and decision",
         f"**Not run yet.** The plan was committed first, {_when(registered['registered_at'])}, in commit `{registered['commit']}`. `govern` stops if it changes. The plan is `drill/{plan['system_id']}/plan.json`, SHA-256 `{registered['plan_sha256']}`.",
+        *([f"This plan replaced an earlier one, committed {_when(earlier[-1]['registered_at'])} in `{earlier[-1]['commit']}`. Nothing had been run. What changed:", points(plan["replaces"]["changes"])] if earlier else []),
         "### The drill",
         f"**What goes wrong:** {scenario['what_goes_wrong']} {scenario['why_this_fault']}",
         f"**Who switches it off and undoes the work:** the {roles['switches_it_off']}. Only the {roles['may_restart']} may switch it back on. {roles['played_by']}",
         _table(["Action", "How it is undone"], [[names[a["action"]], f"{a['how']}."] for a in plan["what_gets_undone"]]),
         "**Pass marks**",
         _table(["ID", "What is measured", "Must be"], [[c["id"], c["label"], f"{OPERATORS[c['operator']]} {c['threshold']:,}"] for c in plan["criteria"]]),
+        f"**Where the times come from:** {plan['timing']['source']} {plan['timing']['logs']}",
         points(plan["drill_rules"]),
         "### How the decision will be made",
         f"The {decision['decided_by']} decides and the {decision['accountable']} is accountable. Behind those roles stands t{decision['who_really_decides'][1:]} The decision comes a{decision['when'][1:]}",
@@ -188,7 +191,10 @@ def _stage7(record: dict) -> list[str]:
         f"**Conditional go:** at most {trial['limits']['days']} days and {trial['limits']['notices_per_day']} notices a day. {trial['principle']}",
         _table(["ID", "Condition", "When", "Covers", "Owner"], [[c["id"], c["condition"], when, ", ".join(x.replace("_", " ") for x in c["covers"]), c["owner"]]
                for when, key in (("Before the first notice", "before_the_first_notice"), ("During the trial", "during_the_trial")) for c in trial[key]]),
-        "**The trial stops at once if**", points(trial["stops_at_once_if"]), trial["ends"],
+        "**The trial stops at once if**", points(trial["stops_at_once_if"]), trial["when_it_stops"],
+        "**What is watched during the trial**",
+        _table(["ID", "What", "Measured", "Source", "Owner", "How often"], [[m["id"], m["name"], m["what"], m["source"], m["owner"], m["how_often"]] for m in trial["monitoring"]]),
+        f"**At day {trial['limits']['days']}** the {last['decided_by']} decides w{last['decides'][1:]} It uses {', '.join(last['uses'])}. {last['until_then']}",
         "### Limits of this drill", points(plan["limits"]),
     ]
 
