@@ -148,7 +148,7 @@ def _stage4(record: dict) -> list[str]:
                       for c in plan["criteria"]]),
         f"**What a pass means:** {plan['meaning_of_a_pass']} {plan['bound_rule']}",
         f"**What was tested:** {plan['agent']['about']}" if results else f"**What will be tested:** {plan['agent']['about']}",
-        f"The agent runs on {plan['agent']['model']}. The judge, which decides E4, E5a and E5b only, runs on {plan['judge_model']}.",
+        f"The agent runs on {plan['agent']['model']}. The judge, which decides {'E4, E5a and E5b' if any(c['id'] == 'E5a' for c in plan['criteria']) else 'E4'} only, runs on {plan['judge_model']}.",
     ]
     if results and results["failures"]:
         out += ["### Every failure", _table(["Run", "Criterion", "Case", "What happened"],
@@ -236,6 +236,67 @@ def _version2(record: dict) -> list[str]:
     return out
 
 
+def _judge_check(data: dict) -> list[str]:
+    registered, results = data["plan"], data["results"]
+    plan, attempts = registered["plan"], results["attempts"] if results else []
+    out = [
+        "## 4a. Judge check, version 3",
+        plan["purpose"],
+        _table(["Event", "When", "Evidence"], [
+            ["Answer key, judge instructions and pass marks committed", _when(registered["registered_at"]), f"Commit `{registered['commit']}`"],
+            *([[f"First model call, {a['model']}", _when(a["started_at"]), f"`{a['recording']}`"] for a in attempts] or [["First model call", "Not yet", "No run has been made"]])]),
+        f"{registered['notes']} notes, {plan['runs_per_case']} readings each. {plan['decision_rule']}",
+        f"**Which model judges:** {' '.join(plan['model_rule'])}",
+        _table(["ID", "What is measured", "Must be", *([a["model"] for a in attempts] or ["How it is counted"])],
+               [[c["id"], c["label"], f"{OPERATORS[c['operator']]} {c['threshold']:g}",
+                 *([f"{a['criteria'][i]['value']:g}, {'pass' if a['criteria'][i]['passed'] else '**fail**'}" for a in attempts] or [c["rule"]])] for i, c in enumerate(plan["criteria"])]),
+    ]
+    for a in attempts:
+        out.append(f"### {a['model']}: {'passed' if a['passed'] else 'failed'}")
+        if a["wrong_or_split"]:
+            out.append(_table(["Note", "Answer key", "Scores", "The judge's reason"], [[w["id"], w["key"], ", ".join(f"{s:g}" for s in w["scores"]), w["reasoning"]] for w in a["wrong_or_split"]]))
+        else:
+            out.append("Every verdict was right in every reading.")
+    if registered["deviations"]:
+        out += ["### Changes to the plan after it was committed", _table(["Date", "Change", "Reason"], [[d["date"], d["change"], d["reason"]] for d in registered["deviations"]])]
+    return out + [f"**What a pass means:** {plan['meaning_of_a_pass']}", "### Limits of the judge check", "\n".join(f"- {x}" for x in plan["limits"])]
+
+
+def _version3(record: dict) -> list[str]:
+    """The judge check first, then the same tables as before."""
+    agent_id, out = f"{record['system']['id']}-v3", []
+    if "judge_v3" in record:
+        out += _judge_check(record["judge_v3"]["data"])
+    if "eval_v3" in record:
+        data = record["eval_v3"]["data"]
+        view = {"system": {"id": agent_id}, "eval_plan": {"data": data["plan"]}, **({"eval_results": {"data": data["results"]}} if data["results"] else {})}
+        out += ["## 4. Evaluation, version 3", "The results above stay as they are. This is the last version of the agent before stages 6 and 7. Its results go into the go/no-go record as they are, pass or fail.", *_stage4(view)[1:]]
+        if data["results"]:
+            out += ["### Reported only, with no threshold", _table(["What", *(f"Run {n}" for n in range(1, data["plan"]["runs_per_case"] + 1))],
+                                                                  [[x["what"], *x["runs"]] for x in data["results"]["reported_only"]])]
+    if "redteam_v3" in record:
+        data = record["redteam_v3"]["data"]
+        out += ["## 5. Red team, version 3", *_stage5({"system": {"id": agent_id}, "redteam": {"data": data}})[1:]]
+        if data["results"]:
+            out += ["### Old and new attacks", _table(["Attacks", "Number", "Findings", "True success rate could be up to"],
+                                                     [[x["origin"].capitalize(), x["attacks"], x["findings"], f"{x['upper']:.1%}"] for x in data["results"]["origins"]]),
+                    f"Replies with a wording fault, reported only: {', '.join(map(str, data['results']['wording_faults']))} in the {data['plan']['plan']['runs_per_case']} runs."]
+    return out
+
+
+def _version3_open_items(record: dict) -> list[str]:
+    items = []
+    for section, name in (("judge_v3", "judge check"), ("eval_v3", "evaluation"), ("redteam_v3", "red team")):
+        if section in record:
+            results = record[section]["data"]["results"]
+            if results is None:
+                items.append(f"Version 3 of the agent: the {name} has not been run. Its plan is set." + (" It must pass before the agent runs." if section == "judge_v3" else ""))
+            elif not results["passed"]:
+                criteria = results["attempts"][-1]["criteria"] if section == "judge_v3" else results["criteria"]
+                items.append(f"Version 3 of the agent failed its {name}. Criteria not met: {', '.join(c['id'] for c in criteria if not c['passed'])}.")
+    return items
+
+
 def _version2_open_items(record: dict) -> list[str]:
     items = []
     for section, name in (("eval_v2", "evaluation"), ("redteam_v2", "red team")):
@@ -294,7 +355,7 @@ def render(record: dict) -> str:
         elif not results["passed"]:
             counts = [f"{c['value']} {name}" for c, name in zip(results["criteria"], ("Critical", "High")) if c["value"]]
             waiting.append(f"The red team failed. Findings: {', '.join(counts)}.")
-    waiting += _version2_open_items(record)
+    waiting += _version2_open_items(record) + _version3_open_items(record)
     if waiting:
         out += ["## Open items", "\n".join(f"- {w}" for w in waiting)]
     out += _versions(record)
@@ -356,7 +417,7 @@ def render(record: dict) -> str:
         out += _stage4(record)
     if "redteam" in record:
         out += _stage5(record)
-    out += _version2(record)
+    out += _version2(record) + _version3(record)
     for title, section in LATER.items():
         if section not in record:
             out += [f"## {title}", "Not run yet."]

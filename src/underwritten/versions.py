@@ -5,7 +5,7 @@ from __future__ import annotations
 from . import ROOT, GovernanceError, __version__
 from .record import put, read_json
 
-RESULTS = {1: ("eval_results", "redteam"), 2: ("eval_v2", "redteam_v2")}
+RESULTS = {1: ("eval_results", "redteam"), 2: ("eval_v2", "redteam_v2"), 3: ("eval_v3", "redteam_v3")}
 
 
 def _outcome(record: dict, section: str) -> str:

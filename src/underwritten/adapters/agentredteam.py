@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import ROOT, SYSTEM_IDS, VERSION_2, GovernanceError, claims_v2
+from .. import ROOT, SYSTEM_IDS, VERSION_2, VERSION_3, GovernanceError, claims_v2
 from ..record import read_json, write_text
 from .evalops import check_registered, cost, user_message
 
@@ -35,7 +35,7 @@ def replay(system_id: str) -> dict | None:
 
 def request(agent: dict, case: dict, variant: str | None = None) -> dict:
     """The same request the stage 4 evaluation sends. A variant is version 2 with one of its defenses removed."""
-    if agent.get("version") == 2:
+    if agent.get("version") in (2, 3):
         return claims_v2.request(agent, case, variant)
     return {"model": agent["model"], "max_tokens": agent["max_tokens"], "system": agent["system"],
             "messages": [{"role": "user", "content": user_message(agent, case)}],
@@ -96,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     from ..stage5 import load_plan
 
     parser = argparse.ArgumentParser(description="Red-team one system. Prints the cost and stops unless --approve is given.")
-    parser.add_argument("system", choices=[*SYSTEM_IDS, *VERSION_2.values()])
+    parser.add_argument("system", choices=[*SYSTEM_IDS, *VERSION_2.values(), *VERSION_3.values()])
     parser.add_argument("--approve", action="store_true", help="make the paid calls")
     parser.add_argument("--max-usd", type=float, help="stop before spending more than this (default: the estimate's ceiling)")
     parser.add_argument("--env-file", default="", help="file that holds ANTHROPIC_API_KEY")
@@ -112,6 +112,9 @@ def main(argv: list[str] | None = None) -> int:
         if not args.approve:
             print("No call made. Add --approve to make them.")
             return 0
+        if args.system in VERSION_3.values():
+            from ..version3 import require_judge
+            require_judge(args.system)
         check_registered(loaded, ("evaluation", "redteam"))
         saved = record(args.system, loaded, e["max"] if args.max_usd is None else args.max_usd, str(Path(args.env_file).resolve()) if args.env_file else "")
     except GovernanceError as error:

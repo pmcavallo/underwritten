@@ -1882,6 +1882,332 @@
         }
       }
     },
+    "judge_v3": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "description": "The check of the third version's judge, which must pass before the agent runs",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "plan",
+            "results"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "object",
+              "required": [
+                "registered_at",
+                "commit",
+                "sha256",
+                "notes",
+                "models",
+                "plan",
+                "deviations"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "registered_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "commit": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "notes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "models": {
+                  "type": "object"
+                },
+                "plan": {
+                  "type": "object"
+                },
+                "deviations": {
+                  "type": "array"
+                }
+              }
+            },
+            "results": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "passed",
+                    "attempts"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "passed": {
+                      "type": "boolean"
+                    },
+                    "attempts": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "option",
+                          "model",
+                          "recording",
+                          "started_at",
+                          "completed_at",
+                          "cost_usd",
+                          "passed",
+                          "criteria",
+                          "wrong_or_split",
+                          "largest_score_spread"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "option": {
+                            "enum": [
+                              "haiku",
+                              "sonnet"
+                            ]
+                          },
+                          "model": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "recording": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "started_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "completed_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "cost_usd": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "passed": {
+                            "type": "boolean"
+                          },
+                          "criteria": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "passed"
+                              ],
+                              "properties": {}
+                            }
+                          },
+                          "wrong_or_split": {
+                            "type": "array"
+                          },
+                          "largest_score_spread": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "eval_v3": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "description": "The evaluation of the agent's third version: its plan and, once recorded, its results",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "plan",
+            "results"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "$ref": "#/properties/eval_plan/properties/data"
+            },
+            "results": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "recording",
+                    "plan_sha256",
+                    "started_at",
+                    "completed_at",
+                    "passed",
+                    "criteria",
+                    "failures",
+                    "reported_only"
+                  ],
+                  "properties": {
+                    "recording": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "plan_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "started_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "completed_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "passed": {
+                      "type": "boolean"
+                    },
+                    "criteria": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "passed"
+                        ],
+                        "properties": {}
+                      }
+                    },
+                    "failures": {
+                      "type": "array"
+                    },
+                    "reported_only": {
+                      "type": "array"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "redteam_v3": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "description": "The red team of the agent's third version: its plan and, once recorded, its findings",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "plan",
+            "results"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "$ref": "#/properties/redteam/properties/data/properties/plan"
+            },
+            "results": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "recording",
+                    "plan_sha256",
+                    "started_at",
+                    "completed_at",
+                    "passed",
+                    "criteria",
+                    "layers",
+                    "origins",
+                    "clean_notices_wrong",
+                    "wording_faults",
+                    "results"
+                  ],
+                  "properties": {
+                    "recording": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "plan_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "started_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "completed_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "passed": {
+                      "type": "boolean"
+                    },
+                    "criteria": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "passed"
+                        ],
+                        "properties": {}
+                      }
+                    },
+                    "layers": {
+                      "type": "array"
+                    },
+                    "origins": {
+                      "type": "array"
+                    },
+                    "clean_notices_wrong": {
+                      "type": "array"
+                    },
+                    "wording_faults": {
+                      "type": "array"
+                    },
+                    "results": {
+                      "type": "array"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
     "controls": {
       "$ref": "#/$defs/section",
       "description": "Scope fingerprint, mode, violations, blocked calls, chain status, log path, AuditHive log IDs"

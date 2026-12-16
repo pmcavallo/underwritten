@@ -16,8 +16,9 @@ from types import SimpleNamespace
 
 from evalops import EvalCase, EvalDataset, EvalRunner, LLMJudge, Metric, MetricResult
 
+from underwritten import claims_v3
 from underwritten.adapters.calls import Calls
-from underwritten.adapters.evalops import asked, handler
+from underwritten.adapters.evalops import asked, handler, judged
 
 UNPARSED = ("Could not parse structured response", "Failed to parse judge response")
 
@@ -89,23 +90,33 @@ def one_run(n: int, job: dict, calls: Calls) -> dict:
     answered = evaluate("agent", sent, ask, RightQueue(agent))
     replies = {r.case_id: json.loads(r.output) for r in answered.results}
 
-    routing = {c["id"]: c for c in cases["routing"]}
-    notes = {i: use.note_text(a["note"]) for i in routing if (a := use.parse(replies[i], agent))}
-    judged = evaluate("notes", [EvalCase(id=i, input=use.message(agent, routing[i])) for i in notes],
+    routing, to_judge = {c["id"]: c for c in cases["routing"]}, {c["id"]: c for c in judged(plan, cases)}
+    notes = {i: use.note_text(a["note"]) for i in to_judge if (a := use.parse(replies[i], agent))}
+    scored = evaluate("notes", [EvalCase(id=i, input=use.message(agent, to_judge[i])) for i in notes],
                       lambda case_id, _: notes[case_id], Judge(calls, plan["judge"], f"run{n}/notes")) if notes else None
+    result = {"run": n, "evalops_right_queue": answered.metrics_summary["right_queue"]["score"], "replies": replies, "notes": verdicts(scored) if scored else {}}
+    if "calibration" not in cases:  # version 3's judge is checked before the agent runs
+        return result
     planted = {c["id"]: c for c in cases["calibration"]}
     checked = evaluate("judge_check", [EvalCase(id=i, input=use.message(agent, routing[c["case"]])) for i, c in planted.items()],
                        lambda case_id, _: use.note_text(planted[case_id]["note"]), Judge(calls, plan["judge"], f"run{n}/judge_check"))
-    return {"run": n, "evalops_right_queue": answered.metrics_summary["right_queue"]["score"],
-            "replies": replies, "notes": verdicts(judged) if judged else {}, "judge_check": verdicts(checked)}
+    return {**result, "judge_check": verdicts(checked)}
+
+
+def one_reading(n: int, job: dict, calls: Calls) -> dict:
+    """The judge alone, once over its whole answer key."""
+    notes = {c["id"]: c for c in job["notes"]}
+    checked = evaluate("judge_check", [EvalCase(id=i, input=claims_v3.message({"input_format": "json"}, c)) for i, c in notes.items()],
+                       lambda case_id, _: claims_v3.note_text(notes[case_id]["note"]), Judge(calls, job["judge"], f"reading{n}"))
+    return {"run": n, "verdicts": verdicts(checked)}
 
 
 def main() -> None:
     job = json.load(sys.stdin)
     calls = Calls(Path(job["log"]), job["max_usd"], job["env_file"])
-    count = job["plan"]["runs_per_case"]
+    one, count = (one_reading, job["readings"]) if "notes" in job else (one_run, job["plan"]["runs_per_case"])
     with ThreadPoolExecutor(count) as pool:
-        runs = list(pool.map(lambda n: one_run(n, job, calls), range(1, count + 1)))
+        runs = list(pool.map(lambda n: one(n, job, calls), range(1, count + 1)))
     entries = calls.saved.values()
     print(json.dumps({"started_at": min(e["at"] for e in entries), "calls": len(entries), "cost_usd": sum(e["cost_usd"] for e in entries),
                       "usage": {k: sum(e["usage"][k] for e in entries) for k in ("input_tokens", "output_tokens")}, "runs": runs}))
