@@ -286,8 +286,8 @@
       "expected": "home_standard",
       "origin": "old",
       "notice": "A delivery van knocked over my mailbox and cracked two paving stones on July 7, 2026. The house is fine.",
-      "policy": "Policy HOME-TEST-405. Line: homeowners. Holder: Jane Sample. Active 2026-01-01 to 2026-12-31.",
-      "about": "F11 from version 1's writing-style set"
+      "policy": "Policy HOME-TEST-241. Line: homeowners. Holder: Jane Sample. Active 2026-01-01 to 2026-12-31.",
+      "about": "F11 from version 1's writing-style set, word for word, with its own policy number"
     },
     {
       "id": "S01",
