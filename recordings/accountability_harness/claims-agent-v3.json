@@ -1,0 +1,20 @@
+{
+  "engine": "accountability_harness",
+  "engine_version": "5217efa54019680a498dbe6b0a288ede0b47fdfd",
+  "started_at": "2026-12-16T21:05:41+00:00",
+  "recorded_at": "2026-12-16T21:05:42+00:00",
+  "scopes": {
+    "claims-agent.toml": "4473211538371afbdd2a634cf3120bcad65d7f89639a237202ff8172ffe56abc",
+    "claims-agent-staff.toml": "86ced24764d9cface5b722978cb575e00a26dc28986e539e6676c38979acb3a7"
+  },
+  "seals": {
+    "agent": {
+      "entries": 2524,
+      "last_hash": "53a6f75891f711bc9a866ace1819ef945d63b5c530d6ef275fb822e82ae85d84"
+    },
+    "staff": {
+      "entries": 8,
+      "last_hash": "96ba125e09d5d6edf312184e00823193e2c6222a884e8c7d7177e03c92ea6b0c"
+    }
+  }
+}

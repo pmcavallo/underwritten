@@ -1,16 +1,30 @@
-"""Adapter for accountability_harness: turns authority slices into its scope file.
+"""Adapter for accountability_harness: writes its scope files, loads it, and checks the logs it leaves.
 
-Stage 6 loads the file. The format has no field for a kill switch owner, a
+Normal runs read the logs in recordings/accountability_harness and check them
+here, without the harness. The chain rule is the one its README describes, and
+a contract test compares this check with the harness's own.
+
+Stage 6 loads the scope files. The format has no field for a kill switch owner, a
 rollback owner or a person's approval, so those appear as comments; the
 record is the source for them.
 """
 
 from __future__ import annotations
 
+import hashlib
+import importlib
 import json
+import subprocess
+import sys
+from pathlib import Path
+from types import ModuleType
 
 from .. import INSURER, ROOT, GovernanceError
 from ..record import read_json
+
+ENGINE = "accountability_harness"
+RECORDINGS = ROOT / "recordings" / ENGINE
+GENESIS = "0" * 64
 
 
 def _text(value: str) -> str:
@@ -64,3 +78,72 @@ def staff_slices(actions: list[dict], assignments: dict) -> list[dict]:
             raise GovernanceError(f"{a['tool']}: roles must come from policy/roles.json; got {a['roles']}.")
     return [{**a, "allowed": True, "human_approval": False, "kill_switch_owner": assignments["kill_switch_owner"], "rollback_owner": assignments["rollback_owner"],
              "rules": [{"arg": "role", "allowed": a["roles"], "description": f"Only the {' or the '.join(a['roles'])} may do this"}]} for a in actions]
+
+
+def scope_files(definition: dict) -> dict[str, str]:
+    """Every scope file of a system, by file name: the agent's, then the staff's if there is one."""
+    system, assignments, signed = definition["system"], definition["assignments"], definition["tier_confirmation"]
+    owner, scope = assignments["business_owner"], definition.get("scope")
+    files = {f"{system['id']}.toml": to_scope_toml(system, owner, definition["slices"], signed, scope)}
+    if "staff_actions" in definition:
+        staff = {"id": f"{system['id']}-staff", "description": f"What staff may do to the work of the {system['name']}, by role."}
+        files[f"{staff['id']}.toml"] = to_scope_toml(staff, owner, staff_slices(definition["staff_actions"], assignments), signed,
+                                                     {"version": "0.1", "change_note": "First version, written for stage 6."})
+    return files
+
+
+def load(source: Path) -> ModuleType:
+    """Import a local copy of the harness, without writing into its folder."""
+    sys.dont_write_bytecode = True
+    folder = str(source.resolve() / "src")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    return importlib.import_module(ENGINE)
+
+
+def version(source: Path) -> str:
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "-C", str(source), *args], capture_output=True, text=True, check=True).stdout.strip()
+    return git("rev-parse", "HEAD") + (" with uncommitted changes" if git("status", "--porcelain", "--", "src") else "")
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def read_chain(text: str) -> list[dict]:
+    """The log's entries, after checking that each one carries the hash of the one before and of itself."""
+    entries, previous = [], GENESIS
+    for number, line in enumerate(text.splitlines(), 1):
+        try:
+            entry = json.loads(line)
+            claimed = entry.pop("hash")
+        except (json.JSONDecodeError, KeyError, AttributeError, TypeError):
+            raise GovernanceError(f"The log is broken at line {number}.") from None
+        if entry.get("prev_hash") != previous or claimed != digest(json.dumps(entry, sort_keys=True, separators=(",", ":"))):
+            raise GovernanceError(f"The log is broken at line {number}.")
+        previous = claimed
+        entries.append(entry)
+    return entries
+
+
+def seal(text: str) -> dict:
+    """What has to be kept outside the log, so that a rewritten or shortened log shows too."""
+    return {"entries": len(read_chain(text)), "last_hash": json.loads(text.splitlines()[-1])["hash"]}
+
+
+def replay(agent_id: str) -> dict | None:
+    """The saved run with both logs read and checked, or None if there is none."""
+    path = RECORDINGS / f"{agent_id}.json"
+    if not path.exists():
+        return None
+    saved, logs = read_json(path), {}
+    for name, expected in saved["seals"].items():
+        text = (RECORDINGS / agent_id / f"{name}.jsonl").read_text(encoding="utf-8")
+        try:
+            logs[name] = read_chain(text)
+        except GovernanceError as error:
+            raise GovernanceError(f"The {name} log of {agent_id} was changed after it was written. {error}") from None
+        if seal(text) != expected:
+            raise GovernanceError(f"The {name} log of {agent_id} is not the one that was sealed: it was rewritten or lines were cut from its end.")
+    return {**saved, "logs": logs}
