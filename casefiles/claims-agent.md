@@ -1260,7 +1260,7 @@ These calls were written for this test. No person took part: the roles are ficti
 | Switch the agent off | Claims Operations Manager | Yes | Switch it back on, which needs the AI Governance Committee. |
 | Switch the agent back on | AI Governance Committee | Yes | Switch it off again. |
 
-The off switch and undo are built and have tests. They have not been used on record: that is the stage 7 drill.
+The off switch and undo are built and have tests. A person uses them on record in the stage 7 drill.
 
 ### The log
 

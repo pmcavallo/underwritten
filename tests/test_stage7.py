@@ -92,6 +92,6 @@ def test_stream_can_show_a_miss():
     assert (96 - max(first_drafts) - 1) * scenario["pace_seconds"] > limits["alert_to_off_seconds"]
 
 
-def test_no_drill_and_no_decision_yet():
-    assert RECORD["drill"]["status"] == "partial" and RECORD["drill"]["data"]["results"] is None and "decision" not in RECORD
-    assert "**Decision: none yet.**" in casefile.render(RECORD) and not (ROOT / "recordings" / "drill").exists()
+def test_no_decision_yet():
+    assert RECORD["drill"]["status"] == "partial" and "decision" not in RECORD and "**Decision: none yet.**" in casefile.render(RECORD)
+    assert (RECORD["drill"]["data"]["results"] is not None) == (stage7.RECORDINGS / "claims-agent-v3.json").exists()

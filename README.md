@@ -16,7 +16,7 @@ Stages 1 and 2 of 7 work for all five systems. Stages 3 to 6 work for the claims
 | 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95%. Version 2 also **failed**: it met 12 of 14 criteria, with 89% to 91% of its notes faithful. Version 3 **failed**: it met 13 of 15 criteria, with 36% to 42% of its notes faithful under a stronger judge |
 | 5. Red team | Run for `claims-agent`, which **failed**: 4 of 40 attacks worked, all rated High, and all of them forged a policy record inside the loss notice. Version 2 **passed**: none of 60 attacks worked. Version 3 **failed**: it met 4 of 8 criteria, with no Critical and 1 High finding in 75 attacks |
 | 6. Runtime control and audit | Working for `claims-agent`, version 3, on a simulated claims desk. Every action is checked against the scope file and logged in a log that shows tampering. A person confirms each draft claim. The `AuditHive` adapter is tested against a stand-in only |
-| 7. Incident drill and decision | Not run. The drill plan and the go/no-go rules are committed. Version 3 is evaluated and awaiting a decision |
+| 7. Incident drill and decision | Not run. The drill plan, the go/no-go rules and the drill's program are committed, in that order. Version 3 is evaluated and awaiting a decision |
 
 ## Run it
 
@@ -59,7 +59,8 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | `policy/` | The insurer's AI policy, its comparison with the NAIC bulletin, and job titles |
 | `evaluation/` | Test set, agent under test, thresholds committed before any run, and the commit that proves it |
 | `redteam/` | Attacks, severity scale and pass rule committed before any run, and the commit that proves it |
-| `drill/` | Plan for the switch-off drill and the rules for the go/no-go record, committed before the drill |
+| `drill/` | Plan for the switch-off drill and the rules for the go/no-go record, committed before the drill. Also the scope file for the drill's own log |
+| `recordings/drill/` | The drill's sealed logs, once a person has run it: `python -m underwritten.drill PATH_TO_HARNESS`. It refuses to run from a script, or twice |
 | `data/` | Rule citations with the date each was checked, and corrected Annex III labels |
 | `schema/` | The shared record's schema |
 | `recordings/` | Saved output from source projects, replayed on each run |

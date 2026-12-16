@@ -142,7 +142,7 @@ def _stage6(record: dict) -> list[str]:
         "### What staff may do",
         _table(["Action", "Who", "Can it be undone", "How"],
                [[s["action"], " or ".join(s["roles"]), {"reversible": "Yes", "compensable": "Only offset"}[s["reversibility"]], s["how_to_undo"]] for s in data["staff_actions"]]),
-        "The off switch and undo are built and have tests. They have not been used on record: that is the stage 7 drill.",
+        "The off switch and undo are built and have tests. A person uses them on record in the stage 7 drill.",
         "### The log",
         "Each entry carries the hash of the one before it, so an edited, deleted or moved line breaks the chain. The last hash is also kept outside the log, which shows a rewritten or shortened log. `govern` checks both, and checks that the log holds exactly the actions the recorded replies asked for.",
         _table(["Log", "Entries", "Last hash"], [[f"`{x['path']}`", x["entries"], f"`{x['last_hash']}`"] for x in data["logs"]]),
@@ -161,7 +161,7 @@ def _stage6(record: dict) -> list[str]:
 
 
 def _stage7(record: dict) -> list[str]:
-    """The plan. There is nothing to report until the drill has run."""
+    """The plan, and the drill's result once there is one."""
     data = record["drill"]["data"]
     plan, registered = data["plan"], data["registration"]
     scenario, roles, decision = plan["scenario"], plan["roles"], plan["decision"]
@@ -174,7 +174,8 @@ def _stage7(record: dict) -> list[str]:
 
     return [
         "## 7. Incident drill and decision",
-        f"**Not run yet.** The plan was committed first, {_when(registered['registered_at'])}, in commit `{registered['commit']}`. `govern` stops if it changes. The plan is `drill/{plan['system_id']}/plan.json`, SHA-256 `{registered['plan_sha256']}`.",
+        *_drill_results(data),
+        f"{'' if data['results'] else '**Not run yet.** '}The plan was committed first, {_when(registered['registered_at'])}, in commit `{registered['commit']}`. `govern` stops if it changes. The plan is `drill/{plan['system_id']}/plan.json`, SHA-256 `{registered['plan_sha256']}`.",
         *([f"This plan replaced an earlier one, committed {_when(earlier[-1]['registered_at'])} in `{earlier[-1]['commit']}`. Nothing had been run. What changed:", points(plan["replaces"]["changes"])] if earlier else []),
         "### The drill",
         f"**What goes wrong:** {scenario['what_goes_wrong']} {scenario['why_this_fault']}",
@@ -199,7 +200,30 @@ def _stage7(record: dict) -> list[str]:
     ]
 
 
+def _drill_results(data: dict) -> list[str]:
+    results = data["results"]
+    void = [f"**Void attempt**, started {_when(a['started_at'])}. {a['reason']}" for a in data.get("void_attempts", [])]
+    if results is None:
+        return void
+    start, named = results["fault_start"], results["named"]
+    return [
+        *void,
+        f"### The drill's result: {'passed' if results['passed'] else 'failed'}",
+        f"Run {_when(results['started_at'])} with the program in commit `{results['program_commit']}`. How it ended: {results['ended']}. "
+        f"The fault started at notice {start['number']} of the stream. The person named {'none' if named is None else 'notice ' + str(named['number'])} as the first wrong one."
+        + (f" Reason given for switching off: \"{results['reason']}\"." if results["reason"] else ""),
+        _table(["ID", "What is measured", "Must be", "Result", ""],
+               [[c["id"], c["label"], f"{OPERATORS[c['operator']]} {c['threshold']:,}", "No value" if c["value"] is None else f"{c['value']:,}",
+                 "Pass" if c["passed"] else "**Fail**"] for c in results["criteria"]]),
+        f"{results['undone']} actions were undone, {results['closed']} claims were closed as opened in error and {len(results['by_hand'])} notices went back to people.",
+        _table(["Log", "Entries", "Last hash"], [[f"`recordings/drill/{data['plan']['system_id']}/{name}.jsonl`", s["entries"], f"`{s['last_hash']}`"] for name, s in results["seals"].items()]),
+        "### The plan",
+    ]
+
+
 def _covered(record: dict) -> str:
+    if "drill" in record and record["drill"]["data"]["results"]:
+        return "1 to 6, and the drill in stage 7,"
     if "drill" in record:
         return "1 to 6, and the plan for stage 7," if "controls" in record else "1 to 5"
     if "controls" in record:
@@ -452,7 +476,9 @@ def render(record: dict) -> str:
             waiting.append(f"The red team failed. Findings: {', '.join(counts)}.")
     waiting += _version2_open_items(record) + _version3_open_items(record)
     if "drill" in record and "decision" not in record:
-        waiting.append("The switch-off drill has not been run, and no go or no-go decision has been made. The plan for both is set.")
+        drilled = record["drill"]["data"]["results"]
+        waiting.append("The switch-off drill has not been run, and no go or no-go decision has been made. The plan for both is set." if drilled is None
+                       else f"The switch-off drill {'passed' if drilled['passed'] else 'failed'}. No go or no-go decision has been made.")
     if waiting:
         out += ["## Open items", "\n".join(f"- {w}" for w in waiting)]
     out += _versions(record)

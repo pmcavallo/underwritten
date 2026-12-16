@@ -2646,6 +2646,13 @@
                 "object",
                 "null"
               ]
+            },
+            "void_attempts": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "description": "Attempts in which the program itself crashed"
             }
           }
         }

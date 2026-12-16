@@ -132,14 +132,15 @@ def seal(text: str) -> dict:
     return {"entries": len(read_chain(text)), "last_hash": json.loads(text.splitlines()[-1])["hash"]}
 
 
-def replay(agent_id: str) -> dict | None:
-    """The saved run with both logs read and checked, or None if there is none."""
-    path = RECORDINGS / f"{agent_id}.json"
+def replay(agent_id: str, folder: Path | None = None) -> dict | None:
+    """The saved run with its logs read and checked, or None if there is none."""
+    folder = folder or RECORDINGS
+    path = folder / f"{agent_id}.json"
     if not path.exists():
         return None
     saved, logs = read_json(path), {}
     for name, expected in saved["seals"].items():
-        text = (RECORDINGS / agent_id / f"{name}.jsonl").read_text(encoding="utf-8")
+        text = (folder / agent_id / f"{name}.jsonl").read_text(encoding="utf-8")
         try:
             logs[name] = read_chain(text)
         except GovernanceError as error:

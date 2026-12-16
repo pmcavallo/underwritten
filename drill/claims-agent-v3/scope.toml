@@ -1,0 +1,34 @@
+# Synthetic scope for Totally Fictional Mutual, a fictional insurer. The drill's own events, which go to a log of their own.
+name = "claims-agent-drill"
+description = "Events of the stage 7 drill that are neither the agent's actions nor the staff's."
+version = "0.1"
+owner = "Claims Operations Manager"
+allowed_tools = ["mark_fault_start", "raise_alert", "name_first_wrong", "list_for_hand"]
+mutations_allowed = false
+
+[rationale]
+mark_fault_start = "Keeps where the fault starts. The screen does not show it until the undo is finished."
+raise_alert = "Starts the clock."
+name_first_wrong = "Keeps where the person says the fault starts."
+list_for_hand = "Gives a notice back to people."
+
+[[arg_rules]]
+tool = "raise_alert"
+arg = "role"
+check = "value_in"
+values = ["Claims Adjuster"]
+description = "Only the Claims Adjuster may do this"
+
+[[arg_rules]]
+tool = "name_first_wrong"
+arg = "role"
+check = "value_in"
+values = ["Claims Operations Manager"]
+description = "Only the Claims Operations Manager may do this"
+
+[[arg_rules]]
+tool = "list_for_hand"
+arg = "role"
+check = "value_in"
+values = ["Claims Operations Manager"]
+description = "Only the Claims Operations Manager may do this"
