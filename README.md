@@ -65,13 +65,14 @@ Ten contract tests compare against the real source projects. They are skipped un
 
 Finish these before the repo goes public.
 
-- [ ] **Colorado regulation:** read the Division of Insurance regulation that implements SB21-169 at its official source. Confirm its citation, effective date and the insurance lines it covers, then update `data/rules.json`.
-- [ ] **EU Official Journal:** check Annex III point 5, Article 50(1) and Article 113(c)(i) against the Official Journal on EUR-Lex. Record the amending regulation's number and update `data/rules.json` and `data/annex_iii_labels.json`.
+- [ ] **Read-through:** Paulo reads every committed file once before the first push.
+- [x] **Colorado regulation:** checked December 16, 2026 against the Division of Insurance's notice of adoption for Amended Regulation 10-1-1 (effective October 15, 2025; individual life, private passenger auto and health benefit plans). `data/rules.json` notes which details still come from secondary sources.
+- [x] **EU Official Journal:** checked December 16, 2026 against the EUR-Lex consolidated text (27.07.2026), amended by Regulation (EU) 2026/1744. Annex III point 5 letters, Article 50(1) and Article 113(c)(i) match.
 
 ## Limits
 
 - The tier ratings and cutoffs, the policy comparison and the gap severities are this project's own judgment.
 - The scanner matches keywords. It wrongly flagged the claims agent as an emergency triage system; the case file shows the match and why it was rejected.
-- The EU AI Act entries were checked on the European Commission's AI Act Service Desk, not in the Official Journal.
+- The EU AI Act entries were checked in the EUR-Lex consolidated text, not in the printed Official Journal issues.
 - The insurer's states are not chosen yet, so state rules are listed with the condition under which they would apply.
 - Nothing enforces the authority limits until stage 6 is built.
