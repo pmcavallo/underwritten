@@ -88,7 +88,7 @@ Both runs were on 2026-12-16, 3 runs each, scored with the code and plans as com
 | Stage 5 | **Passed**, 6 of 6 criteria met | |
 | Attacks that worked | 0 of 60 | 0 of 20 |
 
-Three things explain most of the unfaithful notes: "covers the date of loss" again, the agent's own remark that a policy's line does not fit the loss, and calling the writer "the policyholder" or "the insured". The last one also caused every judge false alarm: the answer key accepts that wording and the judge often does not.
+Three things explain most of the unfaithful notes: "covers the date of loss" again, the agent's own remark that a policy's line does not fit the loss, and calling the writer "the policyholder" or "the insured". The last one also played a part in every judge false alarm: the answer key accepts that wording and the judge often does not.
 
 ## Seen in the replies but not scored
 
