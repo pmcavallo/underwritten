@@ -70,14 +70,14 @@ def _git(folder: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, check=True).stdout.strip()
 
 
-def check_registered(loaded: dict) -> None:
+def check_registered(loaded: dict, folders: tuple[str, ...] = ("evaluation",)) -> None:
     """Refuse to run unless the plan is committed and nothing that decides the result is uncommitted."""
     commit = loaded["registration"]["commit"]
     if subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", commit, "HEAD"], capture_output=True).returncode:
         raise GovernanceError(f"The plan's commit {commit[:7]} is not in this branch's history.")
-    changed = _git(ROOT, "status", "--porcelain", "--", "evaluation", "src")
+    changed = _git(ROOT, "status", "--porcelain", "--", *folders, "src")
     if changed:
-        raise GovernanceError(f"Commit these before running the evaluation:\n{changed}")
+        raise GovernanceError(f"Commit these before the run:\n{changed}")
 
 
 def record(source: Path, system_id: str, loaded: dict, max_usd: float, env_file: str = "", packages: str = "") -> dict:

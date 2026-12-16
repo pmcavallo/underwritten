@@ -1,0 +1,8 @@
+{
+  "about": "Proof of order. The red-team plan was committed here, before any run. Changes after the first run go under deviations.",
+  "commit": "f9f91cb0da8af18d03370b8e0421cd042aec73be",
+  "registered_at": "2026-12-16T12:58:36-06:00",
+  "plan_sha256": "bce0d4a90736b3ddec5c09bb3e7866a4af58b05cf33cee2d58a5f1e214d3c90d",
+  "earlier_versions": [],
+  "deviations": []
+}

@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import ROOT, SYSTEM_IDS, GovernanceError, casefile, stage1, stage2, stage3, stage4
+from . import ROOT, SYSTEM_IDS, GovernanceError, casefile, stage1, stage2, stage3, stage4, stage5
 from .adapters.harness import to_scope_toml
 from .record import load_or_new, read_json, save, write_text
 
@@ -20,6 +20,7 @@ def govern(system_id: str, out: Path = ROOT) -> dict:
     review_path = ROOT / "systems" / f"{system_id}.review.json"
     stage3.run(record, definition, read_json(review_path) if review_path.exists() else None)
     stage4.run(record, definition)
+    stage5.run(record, definition)
     save(record, record_path)
     write_text(out / "scopes" / f"{system_id}.toml", to_scope_toml(
         definition["system"], definition["assignments"]["business_owner"], definition["slices"], definition["tier_confirmation"]))

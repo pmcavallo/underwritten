@@ -180,7 +180,7 @@ def test_case_file_shows_the_plan_came_first(recordings):
     (recordings / "claims-agent.json").write_text(json.dumps(recording()), encoding="utf-8")
     text = run_stage4()
     assert "up to about 22%" in text and "| Pass | 22.1% (0 of 12 failed) |" in text and "Earlier plan committed" in text
-    assert "Results: passed" in text and "2026-12-17 00:00:00 UTC" in text and "has not been run" not in text
+    assert "Results: passed" in text and "2026-12-17 00:00:00 UTC" in text and "The evaluation has not been run" not in text
 
 
 def test_case_file_lists_failures(recordings):

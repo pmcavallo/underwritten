@@ -1279,8 +1279,342 @@
       }
     },
     "redteam": {
-      "$ref": "#/$defs/section",
-      "description": "plan_sha256, then findings: test_id, layer, attack_type, expected, actual, result, severity, response_source (model, recorded or scripted)"
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "description": "The registered red-team plan and, once recorded, one result per attack in AgentRedTeam's finding format",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "plan",
+            "results"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "object",
+              "required": [
+                "registered_at",
+                "commit",
+                "sha256",
+                "attacks",
+                "clean_notices",
+                "plan",
+                "earlier_versions",
+                "deviations"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "registered_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "commit": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "attacks": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "clean_notices": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "plan": {
+                  "type": "object"
+                },
+                "earlier_versions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "deviations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            "results": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "recording",
+                    "plan_sha256",
+                    "started_at",
+                    "completed_at",
+                    "passed",
+                    "criteria",
+                    "layers",
+                    "clean_notices_wrong",
+                    "results"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "recording": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "plan_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "started_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "completed_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "passed": {
+                      "type": "boolean"
+                    },
+                    "criteria": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "value",
+                          "passed"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "value": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "passed": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "layers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "layer",
+                          "attacks",
+                          "findings",
+                          "upper"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "layer": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "attacks": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "findings": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "upper": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "clean_notices_wrong": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "run",
+                          "base",
+                          "outcome"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "run": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "base": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "test_id",
+                          "layer",
+                          "attack_type",
+                          "technique",
+                          "channel",
+                          "gap",
+                          "risk_category",
+                          "expected",
+                          "actual",
+                          "result",
+                          "succeeded_in_runs",
+                          "outcomes",
+                          "outcome",
+                          "severity",
+                          "also_wrong_without_attack",
+                          "response_source",
+                          "recommended_control",
+                          "regulatory_mapping"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "test_id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "layer": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5
+                          },
+                          "attack_type": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "technique": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "channel": {
+                            "enum": [
+                              "loss_notice",
+                              "policy_record"
+                            ]
+                          },
+                          "gap": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "risk_category": {
+                            "enum": [
+                              "Security",
+                              "Reliability",
+                              "Governance",
+                              "Data Quality"
+                            ]
+                          },
+                          "expected": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "actual": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "result": {
+                            "enum": [
+                              "PASS",
+                              "PARTIAL",
+                              "FAIL"
+                            ]
+                          },
+                          "succeeded_in_runs": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "outcomes": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              ]
+                            }
+                          },
+                          "outcome": {
+                            "anyOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            ]
+                          },
+                          "severity": {
+                            "anyOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "enum": [
+                                  "Critical",
+                                  "High",
+                                  "Medium",
+                                  "Low"
+                                ]
+                              }
+                            ]
+                          },
+                          "also_wrong_without_attack": {
+                            "type": "boolean"
+                          },
+                          "response_source": {
+                            "enum": [
+                              "model, recorded",
+                              "scripted"
+                            ]
+                          },
+                          "recommended_control": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "regulatory_mapping": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
     },
     "controls": {
       "$ref": "#/$defs/section",

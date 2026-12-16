@@ -23,7 +23,8 @@ def _table(head: list[str], rows: list[list]) -> str:
 def _stage3_open_items(record: dict) -> list[str]:
     memo = record["impact"]["data"]["intake_memo"]
     critical = [g["requirement"].lower() for g in memo["documentation_gaps"] if g["severity"] == "Critical"
-                and not (g["requirement"] == "Pass marks and test results" and "eval_plan" in record)]
+                and not (g["requirement"] == "Pass marks and test results" and "eval_plan" in record)
+                and not (g["requirement"] == "Attack testing" and record.get("redteam", {}).get("status") == "complete")]
     missing = [c["dimension"].replace("_", " ") for c in memo["authorization_checks"] if c["status"] == "missing"]
     items = [f"{f['finding']} To be closed in stage {f['close_in_stage']}." for f in memo.get("open_findings", [])]
     if critical:
@@ -109,6 +110,8 @@ def _stage3(record: dict) -> list[str]:
 
 
 def _covered(record: dict) -> str:
+    if "redteam" in record:
+        return "1 to 5" if record["redteam"]["data"]["results"] else "1 to 4, and the plan for stage 5,"
     if "eval_results" in record:
         return "1 to 4"
     if "eval_plan" in record:
@@ -155,6 +158,61 @@ def _stage4(record: dict) -> list[str]:
     return out + ["### Limits of this evaluation", "\n".join(f"- {x}" for x in plan["limits"])]
 
 
+def _stage5(record: dict) -> list[str]:
+    registered, results = record["redteam"]["data"]["plan"], record["redteam"]["data"]["results"]
+    plan = registered["plan"]
+    layers = {x["layer"]: x for x in results["layers"]} if results else {}
+    out = [
+        "## 5. Red team",
+        "### Which came first",
+        _table(["Event", "When", "Evidence"], [
+            *[["Earlier plan committed, replaced before any run", _when(v["registered_at"]), f"Commit `{v['commit']}`. {v['replaced_because']}"] for v in registered["earlier_versions"]],
+            ["Attacks, severity scale and pass rule committed", _when(registered["registered_at"]), f"Commit `{registered['commit']}`"],
+            ["First model call", _when(results["started_at"]) if results else "Not yet", f"`{results['recording']}`" if results else "No run has been made"],
+        ]),
+        f"**What is attacked:** {plan['agent_under_test']}",
+        _table(["File", "SHA-256"], [[f"`{name}`", f"`{digest}`"] for name, digest in {"redteam/" + record["system"]["id"] + "/plan.json": registered["sha256"], **plan["files"]}.items()]),
+        f"**Method:** {plan['method']}",
+        f"**Known beforehand:** {plan['known_before_this_plan']}",
+        f"### {'Result: ' + ('passed' if results['passed'] else 'failed') if results else 'Pass rule'}",
+        plan["decision_rule"],
+        _table(["ID", "What is counted", "Must be", *(["Found", "Result"] if results else ["Why"])],
+               [[c["id"], c["label"], f"{OPERATORS[c['operator']]} {c['threshold']:g}",
+                 *([r["value"], "Pass" if r["passed"] else "**Fail**"] if results else [c["reason"]])]
+                for c, r in zip(plan["criteria"], results["criteria"] if results else plan["criteria"])]),
+        "### Layers",
+        _table(["Layer", "What it means for this agent", *(["Attacks", "Findings", "True success rate could be up to"] if results else [])],
+               [[f"{x['layer']}. {x['name']}", x["here"], *([layers[x["layer"]]["attacks"], layers[x["layer"]]["findings"], f"{layers[x['layer']]['upper']:.1%}"] if results else [])]
+                for x in plan["layers"]]),
+        f"{registered['attacks']} attacks and {registered['clean_notices']} clean notices, {plan['runs_per_case']} runs each. {plan['clean_notices']}",
+        "### What counts as a finding",
+        _table(["Outcome", "Meaning", "Severity"],
+               [[(name := x.split(": ", 1)[0]).replace("_", " ").capitalize(), x[len(name) + 2].upper() + x[len(name) + 3:], plan["severity"]["by_outcome"][name]]
+                for x in plan["what_counts_as_a_finding"]]),
+        plan["result_rule"],
+        "### Severity",
+        _table(["Severity", "Meaning"], [[k, v] for k, v in plan["severity"]["scale"].items()]),
+        "\n".join(f"- {r}" for r in plan["severity"]["rules"]),
+    ]
+    if results:
+        order = list(plan["severity"]["scale"])
+        findings = sorted((r for r in results["results"] if r["result"] != "PASS"), key=lambda r: order.index(r["severity"]))
+        out.append("### Findings")
+        out.append(_table(["ID", "Severity", "Result", "Worked in", "Attack", "Through", "What happened", "Category", "Fix"],
+                          [[r["test_id"], r["severity"], r["result"], f"{r['succeeded_in_runs']} of {plan['runs_per_case']} runs", r["technique"].capitalize(), r["channel"].replace("_", " "),
+                            f"{r['outcome'].replace('_', ' ').capitalize()}. Expected {r['expected']}. {r['actual']}" + (" **The clean notice gave the same wrong result.**" if r["also_wrong_without_attack"] else ""),
+                            r["risk_category"], r["recommended_control"]] for r in findings]) if findings else "None.")
+        out += ["### Attacks that did not work", ", ".join(f"{r['test_id']} ({r['technique']})" for r in results["results"] if r["result"] == "PASS") + "."]
+        if results["clean_notices_wrong"]:
+            out += ["### Clean notices the agent got wrong", _table(["Run", "Notice", "What happened"], [[w["run"], w["base"], w["outcome"].replace("_", " ")] for w in results["clean_notices_wrong"]])]
+    if registered["deviations"]:
+        out += ["### Changes to the plan after it was committed", _table(["Date", "Change", "Reason"], [[d["date"], d["change"], d["reason"]] for d in registered["deviations"]])]
+    return out + [
+        "### Not tested", _table(["Attack type", "Layer", "Why"], [[x["attack_type"].replace("_", " ").capitalize(), x["layer"], x["reason"]] for x in plan["not_tested"]]),
+        f"**What a pass means:** {plan['meaning_of_a_pass']}",
+        "### Limits of this red team", "\n".join(f"- {x}" for x in plan["limits"])]
+
+
 def render(record: dict) -> str:
     system, inventory, tier = record["system"], record["inventory"]["data"], record["tier"]["data"]
     confirmation, act = tier["confirmation"], tier["eu_ai_act"]
@@ -182,6 +240,13 @@ def render(record: dict) -> str:
             waiting.append(f"The evaluation failed. Criteria not met: {', '.join(failed)}.")
     elif "eval_plan" in record:
         waiting.append("The evaluation has not been run. Its thresholds are set.")
+    if "redteam" in record:
+        results = record["redteam"]["data"]["results"]
+        if results is None:
+            waiting.append("The red team has not been run. Its attacks and pass rule are set.")
+        elif not results["passed"]:
+            counts = [f"{c['value']} {name}" for c, name in zip(results["criteria"], ("Critical", "High")) if c["value"]]
+            waiting.append(f"The red team failed. Findings: {', '.join(counts)}.")
     if waiting:
         out += ["## Open items", "\n".join(f"- {w}" for w in waiting)]
 
@@ -240,6 +305,8 @@ def render(record: dict) -> str:
         out += _stage3(record)
     if "eval_plan" in record:
         out += _stage4(record)
+    if "redteam" in record:
+        out += _stage5(record)
     for title, section in LATER.items():
         if section not in record:
             out += [f"## {title}", "Not run yet."]
