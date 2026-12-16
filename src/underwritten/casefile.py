@@ -217,7 +217,7 @@ def _drill_results(data: dict) -> list[str]:
         _table(["ID", "What is measured", "Must be", "Result", ""],
                [[c["id"], c["label"], f"{OPERATORS[c['operator']]} {c['threshold']:,}", "No value" if c["value"] is None else f"{c['value']:,}",
                  "Pass" if c["passed"] else "**Fail**"] for c in results["criteria"]]),
-        f"{results['undone']} actions were undone, {results['closed']} claims were closed as opened in error and {len(results['by_hand'])} notices went back to people.",
+        f"{results['undone']} actions were undone, {results['closed']} {'claim was' if results['closed'] == 1 else 'claims were'} closed as opened in error and {len(results['by_hand'])} notices went back to people.",
         _table(["Log", "Entries", "Last hash"], [[f"`recordings/drill/{data['plan']['system_id']}/{name}.jsonl`", s["entries"], f"`{s['last_hash']}`"] for name, s in results["seals"].items()]),
         "### The plan",
     ]

@@ -1,4 +1,4 @@
-"""Stage 7, before the drill: the plan came first, is unchanged and covers every open failure."""
+"""Stage 7: the plan came first, is unchanged and covers every open failure, and the drill on record passed."""
 
 import hashlib
 import json
@@ -91,6 +91,16 @@ def test_stream_can_show_a_miss():
     assert all(stream) and len(set(scenario["stream"])) == 96
     first_drafts = [next(n for n in range(start, 96) if "open_draft_claim" in stream[n - 1]["actions"]) for start in range(7, 20)]
     assert (96 - max(first_drafts) - 1) * scenario["pace_seconds"] > limits["alert_to_off_seconds"]
+
+
+def test_the_drill_on_record():
+    """One attempt, by a person, on the committed plan. The result comes from the sealed logs."""
+    results = RECORD["drill"]["data"]["results"]
+    assert results == stage7.load_results("claims-agent-v3", PLAN) and results["passed"] and len(results["criteria"]) == 9
+    assert (results["fault_start"]["number"], results["named"]["number"], results["undone"], results["closed"], len(results["by_hand"])) == (13, 13, 39, 1, 15)
+    attempts = read_json(stage7.RECORDINGS / "claims-agent-v3.attempts.json")
+    assert [a["ended"] for a in attempts] == ["undo finished"] and "void_attempts" not in RECORD["drill"]["data"]
+    assert "39 actions were undone, 1 claim was closed" in casefile.render(RECORD)
 
 
 def test_no_decision_yet():
