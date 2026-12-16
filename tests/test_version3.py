@@ -463,7 +463,7 @@ def test_a_changed_judge_is_refused(monkeypatch):
 
 def test_version_statuses():
     data = {v["version"]: v for v in read_json(ROOT / "systems" / "claims-agent.versions.json")["versions"]}
-    assert {n: v["status"] for n, v in data.items()} == {1: "in_inventory", 2: "evaluated_not_approved", 3: "planned"}
+    assert {n: v["status"] for n, v in data.items()} == {1: "in_inventory", 2: "evaluated_not_approved", 3: "evaluated_awaiting_decision"}
     record = read_json(ROOT / "records" / "claims-agent.json")
     versions.run(record, DEFINITION)
     record["eval_v2"]["data"]["results"]["passed"] = True

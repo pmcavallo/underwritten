@@ -19,11 +19,11 @@
     },
     {
       "version": 3,
-      "status": "planned",
-      "evaluation": "Not run",
-      "red_team": "Not run",
+      "status": "evaluated_awaiting_decision",
+      "evaluation": "Failed",
+      "red_team": "Failed",
       "decided_on": "2026-12-16",
-      "decision": "The last version before stages 6 and 7. Its judge must pass its own check before the agent runs. Its results go into the go/no-go record as they are, pass or fail."
+      "decision": "The last version before stages 6 and 7. Its judge passed its own check on the second attempt. The agent then failed its evaluation and its red team. These results go into the go/no-go record as they are."
     }
   ],
   "decided_by": "Compliance Officer",

@@ -1674,6 +1674,7 @@
                     "enum": [
                       "in_inventory",
                       "evaluated_not_approved",
+                      "evaluated_awaiting_decision",
                       "planned"
                     ]
                   },
