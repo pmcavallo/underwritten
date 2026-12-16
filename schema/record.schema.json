@@ -2601,8 +2601,42 @@
       }
     },
     "drill": {
-      "$ref": "#/$defs/section",
-      "description": "Trigger, who switched it off, start and stop times, actions undone, actions that could not be undone"
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        }
+      ],
+      "description": "The registered drill plan and, once run, who switched the agent off, the times, and what was and was not undone",
+      "properties": {
+        "data": {
+          "type": "object",
+          "required": [
+            "plan",
+            "registration",
+            "results"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "type": "object"
+            },
+            "registration": {
+              "type": "object",
+              "required": [
+                "commit",
+                "registered_at",
+                "plan_sha256"
+              ]
+            },
+            "results": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        }
+      }
     },
     "decision": {
       "allOf": [

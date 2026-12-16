@@ -107,7 +107,7 @@ def test_case_file_shows_stage_6_and_still_no_decision(tmp_path):
     record = govern("claims-agent", tmp_path)
     data, text = record["controls"]["data"], casefile.render(record)
     assert data["drafts_waiting"] == next(a["allowed"] for a in data["actions"] if a["tool"] == "open_draft_claim")
-    assert "**Decision: none yet.** This file covers stages 1 to 6 of 7." in text and "## 7. Incident drill and decision\n\nNot run yet." in text
+    assert "**Decision: none yet.** This file covers stages 1 to 6, and the plan for stage 7, of 7." in text and "## 7. Incident drill and decision\n\n**Not run yet.**" in text
     assert "To be closed in stage 6" not in text and "Nothing enforces them until stage 6" not in text
     assert {v["version"]: v["status"] for v in record["versions"]["data"]["versions"]}[3] == "evaluated_awaiting_decision"
 

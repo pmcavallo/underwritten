@@ -151,7 +151,42 @@ def _stage6(record: dict) -> list[str]:
     return [*out, "\n".join(f"- {x}" for x in data["audithive_limits"]), "### Limits of these controls", "\n".join(f"- {x}" for x in data["limits"])]
 
 
+def _stage7(record: dict) -> list[str]:
+    """The plan. There is nothing to report until the drill has run."""
+    data = record["drill"]["data"]
+    plan, registered = data["plan"], data["registration"]
+    scenario, roles, decision = plan["scenario"], plan["roles"], plan["decision"]
+    names = {s["tool"]: s["action"] for s in record["authority_slices"]["data"]}
+    trial, outcomes = decision["conditional_go"], decision["outcomes"]
+
+    def points(items: list[str]) -> str:
+        return "\n".join(f"- {x}" for x in items)
+
+    return [
+        "## 7. Incident drill and decision",
+        f"**Not run yet.** The plan was committed first, {_when(registered['registered_at'])}, in commit `{registered['commit']}`. `govern` stops if it changes. The plan is `drill/{plan['system_id']}/plan.json`, SHA-256 `{registered['plan_sha256']}`.",
+        "### The drill",
+        f"**What goes wrong:** {scenario['what_goes_wrong']} {scenario['why_this_fault']}",
+        f"**Who switches it off and undoes the work:** the {roles['switches_it_off']}. Only the {roles['may_restart']} may switch it back on. {roles['played_by']}",
+        _table(["Action", "How it is undone"], [[names[a["action"]], f"{a['how']}."] for a in plan["what_gets_undone"]]),
+        "**Pass marks**",
+        _table(["ID", "What is measured", "Must be"], [[c["id"], c["label"], f"{OPERATORS[c['operator']]} {c['threshold']:,}"] for c in plan["criteria"]]),
+        points(plan["drill_rules"]),
+        "### How the decision will be made",
+        f"The {decision['decided_by']} decides and the {decision['accountable']} is accountable. Behind those roles stands t{decision['who_really_decides'][1:]} The decision comes a{decision['when'][1:]}",
+        _table(["Outcome", "When it is allowed"], [["Go", outcomes["go"]], ["Conditional go", outcomes["go_with_conditions"]], ["No-go", outcomes["no_go"]]]),
+        "**It is a no-go if any of these is true**", points(decision["no_go_if_any"]),
+        f"**Conditional go:** at most {trial['limits']['days']} days and {trial['limits']['notices_per_day']} notices a day. {trial['principle']}",
+        _table(["ID", "Condition", "When", "Covers", "Owner"], [[c["id"], c["condition"], when, ", ".join(x.replace("_", " ") for x in c["covers"]), c["owner"]]
+               for when, key in (("Before the first notice", "before_the_first_notice"), ("During the trial", "during_the_trial")) for c in trial[key]]),
+        "**The trial stops at once if**", points(trial["stops_at_once_if"]), trial["ends"],
+        "### Limits of this drill", points(plan["limits"]),
+    ]
+
+
 def _covered(record: dict) -> str:
+    if "drill" in record:
+        return "1 to 6, and the plan for stage 7," if "controls" in record else "1 to 5"
     if "controls" in record:
         return "1 to 6"
     if "redteam" in record:
@@ -401,6 +436,8 @@ def render(record: dict) -> str:
             counts = [f"{c['value']} {name}" for c, name in zip(results["criteria"], ("Critical", "High")) if c["value"]]
             waiting.append(f"The red team failed. Findings: {', '.join(counts)}.")
     waiting += _version2_open_items(record) + _version3_open_items(record)
+    if "drill" in record and "decision" not in record:
+        waiting.append("The switch-off drill has not been run, and no go or no-go decision has been made. The plan for both is set.")
     if waiting:
         out += ["## Open items", "\n".join(f"- {w}" for w in waiting)]
     out += _versions(record)
@@ -467,8 +504,10 @@ def render(record: dict) -> str:
     out += _version2(record) + _version3(record)
     if "controls" in record:
         out += _stage6(record)
+    if "drill" in record:
+        out += _stage7(record)
     for title, section in LATER.items():
-        if section not in record:
+        if section not in record and not (section == "decision" and "drill" in record):
             out += [f"## {title}", "Not run yet."]
 
     current = {s["provenance_id"] for s in record.values() if isinstance(s, dict) and "provenance_id" in s}
