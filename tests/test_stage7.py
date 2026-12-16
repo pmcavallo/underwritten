@@ -1,5 +1,6 @@
 """Stage 7: the plan came first, is unchanged and covers every open failure, and the drill on record passed."""
 
+import copy
 import hashlib
 import json
 import subprocess
@@ -7,7 +8,7 @@ import subprocess
 import pytest
 
 from underwritten import ROOT, GovernanceError, casefile, runtime, stage7
-from underwritten.record import read_json
+from underwritten.record import read_json, validate
 
 PLAN = stage7.load_plan("claims-agent-v3")
 RECORD = read_json(ROOT / "records" / "claims-agent.json")
@@ -103,6 +104,69 @@ def test_the_drill_on_record():
     assert "39 actions were undone, 1 claim was closed" in casefile.render(RECORD)
 
 
-def test_no_decision_yet():
-    assert RECORD["drill"]["status"] == "partial" and "decision" not in RECORD and "**Decision: none yet.**" in casefile.render(RECORD)
-    assert (RECORD["drill"]["data"]["results"] is not None) == (stage7.RECORDINGS / "claims-agent-v3.json").exists()
+DRAFT = read_json(ROOT / "systems" / "claims-agent-v3.decision.json")
+
+
+def with_conditions(**changes):
+    """A made-up conditional go that meets every rule: a new condition covers what nothing covered."""
+    decision = copy.deepcopy(DRAFT)
+    decision["conditions"].append({"id": "C9", "condition": "Made up.", "covers": ["The rest"], "owner": "Compliance Officer", "due": None, "check": "Made up.", "today": "Not met."})
+    for item in decision["open_items"]:
+        item["covered_by"] = item["covered_by"] or ["C9"]
+    for condition in decision["conditions"]:
+        condition["due"] = "2027-01-15"
+    decision["no_go_rules"][4]["applies"] = False
+    return {**decision, "outcome": "go_with_conditions", "decided_at": "2026-12-17T10:00:00+00:00", "disagreement": "None.", **changes}
+
+
+def check(decision):
+    stage7.check_decision(decision, PLAN, RECORD)
+
+
+def test_the_decision_is_left_for_a_person():
+    assert RECORD["decision"]["data"] == DRAFT and RECORD["decision"]["status"] == "awaiting_confirmation"
+    assert DRAFT["outcome"] is DRAFT["decided_at"] is DRAFT["disagreement"] is None and DRAFT["recommendation"]["outcome"] == "no_go"
+    entry = next(e for e in RECORD["provenance"] if e["id"] == RECORD["decision"]["provenance_id"])
+    text = casefile.render(RECORD)
+    assert entry["mode"] == "authored" and "**Decision: none yet.**" in text and "draft, not decided" in text and "**Empty. No one has decided.**" in text
+    assert "recommends a no-go. The Compliance Officer has not decided." in text
+    assert next(v["status"] for v in RECORD["versions"]["data"]["versions"] if v["version"] == 3) == "evaluated_awaiting_decision"
+
+
+def test_every_serious_gap_weak_control_and_other_gap_is_listed():
+    listed = " ".join(i["item"] for i in DRAFT["open_items"]).lower()
+    assert all(word in listed for word in ("consumer notice", "vendor contracts", "escalation", "bias checks on data", "retest", "own", "context controls", "audithive", "model provider"))
+    assert sum(not i["covered_by"] for i in DRAFT["open_items"]) == 7 and "seven open items" in DRAFT["no_go_rules"][4]["why"]
+
+
+def test_a_person_can_decide_either_way():
+    check({**DRAFT, "outcome": "no_go", "decided_at": "2026-12-17T10:00:00+00:00", "disagreement": "None."})
+    check(with_conditions())
+    record = copy.deepcopy(RECORD)
+    record["decision"].update(data=with_conditions(), status="complete")
+    validate(record)
+    text = casefile.render(record)
+    assert "**Decision: conditional go.** This file covers stages 1 to 7 of 7." in text and "not decided" not in text and "has not decided" not in text
+
+
+@pytest.mark.parametrize("decision, message", [
+    ({**DRAFT, "plan_sha256": "0" * 64}, "another plan"),
+    ({**DRAFT, "drill_log_hash": "0" * 64}, "another drill"),
+    ({**DRAFT, "decided_by": "Alex Testperson"}, "Never put a person's name"),
+    ({**DRAFT, "failed_criteria": DRAFT["failed_criteria"][1:]}, "must list exactly"),
+    ({**DRAFT, "conditions": DRAFT["conditions"][1:]}, "each condition of the plan"),
+    ({**DRAFT, "conditions": [{**DRAFT["conditions"][0], "condition": "Easier."}, *DRAFT["conditions"][1:]]}, "word for word"),
+    ({**DRAFT, "no_go_rules": DRAFT["no_go_rules"][1:]}, "each of the plan's rules"),
+    ({**DRAFT, "no_go_rules": [{**r, "applies": False} for r in DRAFT["no_go_rules"]]}, "rule 5 is marked False"),
+    ({**DRAFT, "recommendation": {**DRAFT["recommendation"], "outcome": "go"}}, "go is ruled out"),
+    ({**DRAFT, "recommendation": {**DRAFT["recommendation"], "outcome": "go_with_conditions"}}, "while a no-go rule applies"),
+    ({**DRAFT, "decided_at": "2026-12-17T10:00:00+00:00"}, "stay empty"),
+    ({**DRAFT, "outcome": "no_go"}, "needs its time"),
+    ({**DRAFT, "before_asking_again": []}, "what would have to change"),
+    (with_conditions(outcome="go"), "go is ruled out"),
+    (with_conditions(decided_at="2026-12-16T20:00:00+00:00"), "after the drill"),
+    (with_conditions(conditions=[{**c, "due": None} for c in with_conditions()["conditions"]]), "due date"),
+])
+def test_a_record_that_breaks_the_plans_rules_is_refused(decision, message):
+    with pytest.raises(GovernanceError, match=message):
+        check(decision)

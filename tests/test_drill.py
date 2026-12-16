@@ -112,6 +112,7 @@ def test_giving_up_is_a_failed_drill_and_a_crash_is_void(source, tmp_path):
 def test_the_result_is_worked_out_from_the_sealed_logs(source, tmp_path, monkeypatch):
     results, _ = simulate(source, tmp_path / "drill", *good())
     monkeypatch.setattr(stage7, "RECORDINGS", tmp_path / "drill")
+    monkeypatch.setattr(stage7, "DECISIONS", tmp_path)  # the record on file was made on the real drill
     record = govern("claims-agent", tmp_path / "out")
     data, text = record["drill"]["data"]["results"], casefile.render(record)
     assert data["criteria"] == results["criteria"] and record["drill"]["status"] == "partial"
