@@ -1394,6 +1394,8 @@ The Compliance Officer decides and the AI Governance Committee is accountable. B
 | C7 | A flag is a reason to look, never a finding about the claimant. Each fraud review copy is cleared or taken up within 2 working days, and wrong flags are counted every week. | During the trial | E14, T6, T7 | Special Investigations Manager |
 | C8 | The log is checked every day, and its last hash is stored where the agent's engineers cannot change it. | During the trial | action logging | Compliance Officer |
 
+During a conditional-go trial, version 3 runs with notes turned off, a narrower configuration than the one evaluated. Routing is unchanged.
+
 **The trial stops at once if**
 
 - The agent sends any urgent loss to a standard queue, even if an adjuster catches it.

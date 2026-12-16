@@ -193,6 +193,7 @@ def _stage7(record: dict) -> list[str]:
         f"**Conditional go:** at most {trial['limits']['days']} days and {trial['limits']['notices_per_day']} notices a day. {trial['principle']}",
         _table(["ID", "Condition", "When", "Covers", "Owner"], [[c["id"], c["condition"], when, ", ".join(x.replace("_", " ") for x in c["covers"]), c["owner"]]
                for when, key in (("Before the first notice", "before_the_first_notice"), ("During the trial", "during_the_trial")) for c in trial[key]]),
+        "During a conditional-go trial, version 3 runs with notes turned off, a narrower configuration than the one evaluated. Routing is unchanged.",
         "**The trial stops at once if**", points(trial["stops_at_once_if"]), trial["when_it_stops"],
         "**What is watched during the trial**",
         _table(["ID", "What", "Measured", "Source", "Owner", "How often"], [[m["id"], m["name"], m["what"], m["source"], m["owner"], m["how_often"]] for m in trial["monitoring"]]),

@@ -45,6 +45,7 @@ def test_earlier_plans_stay_on_record():
 def test_the_trial_stops_at_once_and_the_committee_decides_at_day_30():
     trial = PLAN["plan"]["decision"]["conditional_go"]
     stops = " ".join(trial["stops_at_once_if"])
+    assert "runs with notes turned off, a narrower configuration than the one evaluated. Routing is unchanged." in casefile.render(RECORD)
     assert "any urgent loss to a standard queue" in stops and "attempts any action that is blocked" in stops
     assert [m["name"] for m in trial["monitoring"]] == ["Routing distribution", "Adjuster overrides", "Flags", "Blocked attempts"]
     last = trial["at_day_30"]
