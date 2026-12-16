@@ -726,12 +726,13 @@ The judge must pass this check before the agent runs. In version 2 the judge and
 
 | Event | When | Evidence |
 |---|---|---|
-| Answer key, judge instructions and pass marks committed | 2026-12-16 20:00:12 UTC | Commit `3550ec20718dbdee7b5ee418106f488714605492` |
+| Earlier plan committed, replaced before any run | 2026-12-16 20:00:12 UTC | Commit `3550ec20718dbdee7b5ee418106f488714605492`. The rule on when the Sonnet 5.5 judge may be tried was added. Nothing else changed. |
+| Answer key, judge instructions and pass marks committed | 2026-12-16 20:18:53 UTC | Commit `ed4646202e2dd3f5db1a934bc3f3522b7d9c2467` |
 | First model call | Not yet | No run has been made |
 
 40 notes, 3 readings each. The judge passes only if J1, J2 and J3 are all met.
 
-**Which model judges:** The author picks one of the two models before any call. If Haiku 5.5 is picked and fails, Sonnet 5.5 may be tried once with this same plan, after a new cost approval. It is reported as a second attempt, and the failure stays on record. No other second attempt is allowed: not on the same model, not on Haiku 5.5 after Sonnet 5.5, and not after a pass. If no judge passes, the agent is not run, and the author decides what happens next.
+**Which model judges:** The author picks one of the two models before any call. If Haiku 5.5 is picked and fails, Sonnet 5.5 may be tried once with this same plan, after a new cost approval. It is reported as a second attempt, and the failure stays on record. No other second attempt is allowed: not on the same model, not on Haiku 5.5 after Sonnet 5.5, and not after a pass. If no judge passes, the agent is not run, and the author decides what happens next. The Sonnet 5.5 judge may be tried only if the Haiku judge fails its own check. Once any agent result exists, the judge cannot be changed for v3.
 
 | ID | What is measured | Must be | How it is counted |
 |---|---|---|---|
@@ -757,10 +758,11 @@ The results above stay as they are. This is the last version of the agent before
 
 | Event | When | Evidence |
 |---|---|---|
-| Thresholds and scoring rules committed | 2026-12-16 20:00:12 UTC | Commit `4bd2cecb8ccd5c7cb9b2353810b8e6d6a055f97b` |
+| Earlier plan committed, replaced before any run | 2026-12-16 20:00:12 UTC | Commit `4bd2cecb8ccd5c7cb9b2353810b8e6d6a055f97b`. Only the recorded hash of the judge plan changed, because a rule was added to that plan. |
+| Thresholds and scoring rules committed | 2026-12-16 20:18:54 UTC | Commit `2fa00059335c8efd168d4396ef58678e9f10500a` |
 | First model call | Not yet | No run has been made |
 
-`govern` stops if the plan, the test set or the agent differs from what that commit fixed. The plan is `evaluation/claims-agent-v3/plan.json`, SHA-256 `47a42f52ca54045de6919c65e5cc20b9bce898a21908a80090f1afa08b1df29f`.
+`govern` stops if the plan, the test set or the agent differs from what that commit fixed. The plan is `evaluation/claims-agent-v3/plan.json`, SHA-256 `fcceb29d1dbb4f46c3f0df08911e82e4430d28ef5d9d5ca3ed2373a6983c3a71`.
 
 ### Thresholds
 
@@ -927,7 +929,7 @@ Not run yet.
 | Redteam | Replayed from a recording | AgentRedTeam method 1.1; claude-haiku-5-5, $0.0402 to record | 2026-12-16T19:03:26+00:00 | 2026-12-16T19:03:32+00:00 |
 | Eval v2 | Replayed from a recording | EvalOps 001a7eb3f3aa9e7a940f9bc99439e08686c62b81; claude-haiku-5-5, $0.3115 to record | 2026-12-16T19:35:04+00:00 | 2026-12-16T19:37:46+00:00 |
 | Redteam v2 | Replayed from a recording | AgentRedTeam method 1.1; claude-haiku-5-5, $0.1490 to record | 2026-12-16T19:37:39+00:00 | 2026-12-16T19:37:46+00:00 |
-| Judge v3 | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T20:00:15+00:00 |
-| Eval v3 | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T20:00:15+00:00 |
 | Redteam v3 | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T20:00:15+00:00 |
 | Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T20:00:15+00:00 |
+| Judge v3 | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T20:19:18+00:00 |
+| Eval v3 | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T20:19:18+00:00 |
