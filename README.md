@@ -72,6 +72,7 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | `docs/claims-agent-v2-changes.md` | What changed in the claims agent's second version, and why |
 | `docs/claims-agent-v3-changes.md` | What changes in the third version, and why its judge is checked first |
 | `SPEC.md` | The specification |
+| `handoffs/` | Notes for picking the project up again: what was built, decisions and why, open items. Start with the most recent |
 | `BRIEF-*.md`, `AUDIT-STEP0.md`, `CLAUDE.md`, `_step0-tmp/` | Working notes and scratch, kept out of git |
 
 Some contract tests compare against the real source projects. They are skipped unless `UNDERWRITTEN_SCANNER_PATH`, `UNDERWRITTEN_HARNESS_PATH`, `UNDERWRITTEN_PRODUCTIONPROOF_PATH`, `UNDERWRITTEN_EVALOPS_PATH` and `UNDERWRITTEN_REDTEAM_PATH` point to local copies. One more needs `UNDERWRITTEN_AUDITHIVE_URL`, the address of an AuditHive instance running on the same machine. A few tests check this repo's own history and need git. The EvalOps test also needs the structlog package; `UNDERWRITTEN_PACKAGES` can name a folder that holds it.
