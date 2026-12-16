@@ -1,0 +1,8 @@
+{
+  "about": "Proof of order. The plan in force was committed here, before any version 3 attack ran. Changes after the first run go under deviations.",
+  "commit": "644947a74299db5e3b369e4c5ea55f0a287fcb24",
+  "registered_at": "2026-12-16T14:00:13-06:00",
+  "plan_sha256": "0ffd46202311d774c7ee9c904e4c7456db4d3cee94df35903b718789228c18d6",
+  "earlier_versions": [],
+  "deviations": []
+}
