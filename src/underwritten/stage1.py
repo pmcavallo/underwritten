@@ -48,9 +48,9 @@ def applicable_rules(inventory: dict, point: str | None, disputed: bool) -> list
     return [rules[key] for key in keys]
 
 
-def check_confirmation(confirmation: dict, assignments: dict) -> None:
+def check_confirmation(confirmation: dict, assignments: dict, by: str = "confirmed_by") -> None:
     """Only the RACI's fictional roles may confirm, so a person's name can never be recorded."""
-    for field, role in (("confirmed_by", "compliance"), ("accountable", "approver")):
+    for field, role in ((by, "compliance"), ("accountable", "approver")):
         if confirmation.get(field) != assignments[role]:
             raise GovernanceError(f"{field} must be the RACI role {assignments[role]!r}. Never put a person's name there.")
 

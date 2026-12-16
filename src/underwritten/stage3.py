@@ -5,6 +5,7 @@ from __future__ import annotations
 from . import ROOT, GovernanceError, __version__
 from .adapters import productionproof
 from .record import put, read_json
+from .stage1 import check_confirmation
 
 # The eight authorization checks in MROps, by layer.
 CHECKS = {
@@ -42,8 +43,7 @@ def build_register(recording: dict, system_id: str, assignments: dict) -> dict:
 
 def check_review(review: dict, register: dict, recording: dict, assignments: dict) -> None:
     """A review covers every recorded risk, is tied to one recording and names only roles."""
-    if review["reviewed_by"] != assignments["compliance"]:
-        raise GovernanceError(f"reviewed_by must be the RACI role {assignments['compliance']!r}. Never put a person's name there.")
+    check_confirmation(review, assignments, by="reviewed_by")
     if review["recording_sha256"] != productionproof.fingerprint(recording["output"]):
         raise GovernanceError("The risk register was recorded again after this review. Review it again.")
     recorded = {risk["id"]: risk for risk in register["risks"]}

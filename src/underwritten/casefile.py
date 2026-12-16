@@ -49,7 +49,7 @@ def _risk_review(record: dict) -> list[str]:
         rows.append([*cells, entry["note"]])
     return [
         "### Risk review",
-        f"Reviewed by the {review['reviewed_by']} on {review['reviewed_on']}. The review changed {len(changed)} of {len(rows)} risks"
+        f"Reviewed by the {review['reviewed_by']} on {review['reviewed_on']}. The {review['accountable']} is accountable. The review changed {len(changed)} of {len(rows)} risks"
         + (f": {', '.join(changed)}" if changed else "") + ". Changed values are in bold. The register above keeps the recorded values.",
         f"*{review['note']}.*",
         _table(["ID", "Severity, recorded", "Severity, reviewed", "Owner, recorded", "Owner, reviewed", "Status, recorded", "Status, reviewed", "Review note"], rows),

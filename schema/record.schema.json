@@ -887,6 +887,11 @@
               "type": "string",
               "minLength": 1
             },
+            "accountable": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stage 3 requires it. Optional here so records saved earlier still load."
+            },
             "reviewed_on": {
               "type": "string",
               "format": "date"

@@ -214,7 +214,7 @@ The claims agent acts on claims before staff review them. Its action limits are 
 
 ### Risk review
 
-Reviewed by the Compliance Officer on 2026-12-16. The review changed 2 of 21 risks: DAT-03, CMP-03. Changed values are in bold. The register above keeps the recorded values.
+Reviewed by the Compliance Officer on 2026-12-16. The AI Governance Committee is accountable. The review changed 2 of 21 risks: DAT-03, CMP-03. Changed values are in bold. The register above keeps the recorded values.
 
 *Project author review for demonstration; roles are fictional.*
 
@@ -269,4 +269,4 @@ Not run yet.
 | Tier | Replayed from a recording | underwritten 0.1.0; eu-ai-act-scanner 271edadf9a63c83e2b35b449ec90edf302b3f527 | 2026-12-16T15:17:04+00:00 | 2026-12-16T15:17:05+00:00 |
 | Impact | Written for this repo, not computed | underwritten 0.1.0 | N/A | 2026-12-16T17:46:08+00:00 |
 | Risk register | Replayed from a recording | ProductionProof 4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9; claude-haiku-5-5, $0.0038 to record | 2026-12-16T17:42:34+00:00 | 2026-12-16T17:46:18+00:00 |
-| Risk review | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T17:46:18+00:00 |
+| Risk review | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T17:49:20+00:00 |

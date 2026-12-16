@@ -226,7 +226,7 @@ def test_bad_recordings_are_refused(recordings, changes, message):
 
 
 def made_up_review(**changes):
-    return {"reviewed_by": "Compliance Officer", "reviewed_on": "2026-01-02",
+    return {"reviewed_by": "Compliance Officer", "accountable": "AI Governance Committee", "reviewed_on": "2026-01-02",
             "note": "Project author review for demonstration; roles are fictional",
             "recording_sha256": productionproof.fingerprint(REGISTER),
             "risks": {"R-01": {"status": "partly_addressed", "note": "Half done.", "severity": "Low", "owner": "Compliance Officer"},
@@ -245,14 +245,16 @@ def test_review_shows_both_values_and_leaves_the_register_alone(recordings):
     text = casefile.render(reviewed)
     assert "| R-01 | High | **Low** | AI Engineering Lead | **Compliance Officer** | Open | **Partly addressed** | Half done. |" in text
     assert "| R-02 | Critical | Critical | Claims Operations Manager | Claims Operations Manager | Open | Open | Reviewed, no change. |" in text
-    assert "changed 1 of 2 risks: R-01" in text and "Project author review for demonstration" in text
+    assert "changed 1 of 2 risks: R-01" in text and "The AI Governance Committee is accountable. The review" in text and "Project author review for demonstration" in text
     assert "needs to review the risk register" not in text and "No person has reviewed" not in text
     stage3.run(reviewed, d)
     assert "risk_review" not in reviewed and "needs to review the risk register" in casefile.render(reviewed)
 
 
 @pytest.mark.parametrize("changes, message", [
-    ({"reviewed_by": "Alex Testperson"}, "Never put a person's name"),
+    ({"reviewed_by": "Alex Testperson"}, "reviewed_by must be .* Never put a person's name"),
+    ({"accountable": "Alex Testperson"}, "accountable must be .* Never put a person's name"),
+    ({"accountable": None}, "accountable must be"),
     ({"recording_sha256": "0" * 64}, "Review it again"),
     ({"risks": {"R-01": {"status": "open", "note": "x"}}}, "R-02"),
     ({"risks": {"R-01": {"status": "open", "note": "x", "owner": "Alex Testperson"}, "R-02": {"status": "open", "note": "x"}}}, "must name a role"),

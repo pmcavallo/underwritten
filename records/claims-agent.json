@@ -154,6 +154,17 @@
       "recorded_at": null,
       "cost_usd": 0,
       "produced_at": "2026-12-16T17:46:18+00:00"
+    },
+    {
+      "id": "p013",
+      "section": "risk_review",
+      "engine": "underwritten",
+      "engine_version": "0.1.0",
+      "mode": "human",
+      "model": null,
+      "recorded_at": null,
+      "cost_usd": 0,
+      "produced_at": "2026-12-16T17:49:20+00:00"
     }
   ],
   "inventory": {
@@ -982,9 +993,10 @@
   },
   "risk_review": {
     "status": "complete",
-    "provenance_id": "p012",
+    "provenance_id": "p013",
     "data": {
       "reviewed_by": "Compliance Officer",
+      "accountable": "AI Governance Committee",
       "reviewed_on": "2026-12-16",
       "note": "Project author review for demonstration; roles are fictional",
       "recording_sha256": "24eb6f62fdf3ba41d73fb3135af55b5e973bef0c673af2a9726231a498f03cdd",
