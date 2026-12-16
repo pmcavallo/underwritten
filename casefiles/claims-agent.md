@@ -21,7 +21,7 @@ Totally Fictional Mutual is a fictional insurer. Every policy, claim, document a
 |---|---|---|---|---|---|
 | 1 | Superseded | Failed | Failed | 2026-12-16 | Was the version in the inventory until stage 6, when version 3 took its place there. It never had a go decision. |
 | 2 | Evaluated, not approved | Failed | Passed | 2026-12-16 | Evaluated and not approved, because it failed its evaluation. Its results stay on record unchanged. |
-| 3 | Evaluated, not approved | Failed | Failed | 2026-12-16 | The version now in the inventory, and the last one before stages 6 and 7. The decision in stage 7, made as the AI Governance Committee, is no-go, so it stays off. Its judge passed its own check on the second attempt. The agent then failed its evaluation and its red team. These results are in the go/no-go record as they are. |
+| 3 | Evaluated, not approved | Failed | Failed | 2026-12-16 | The version now in the inventory, and the last one before stages 6 and 7. The decision in stage 7 is no-go, so it stays off. Its judge passed its own check on the second attempt. The agent then failed its evaluation and its red team. These results are in the go/no-go record as they are. |
 
 Decided by the Compliance Officer. The AI Governance Committee is accountable. The inventory entry, the authority table and the scope file describe version 3. So does the second risk register in stage 3, which has its own review. The impact assessment, the intake memo and the first risk register were written for version 1, whose entry is kept in systems/claims-agent.v1.json.
 
@@ -1354,14 +1354,13 @@ The go or no-go record for version 3 of the claims agent. An AI assistant drafte
 | Item | Entry |
 |---|---|
 | Decision | **No-go** |
-| Decided as | AI Governance Committee |
-| Decides, under the plan | Compliance Officer |
+| Decided by | Compliance Officer |
 | Accountable | AI Governance Committee |
 | Decided at | 2026-12-16 23:07:48 UTC |
 | Disagreement from the Chief Claims Officer or the Model Validation Lead | None. |
 | Recommended | No-go, drafted 2026-12-16 |
 
-*The project author decided for demonstration. The roles are fictional, and all data is synthetic.*
+*The project author made this decision for demonstration. The roles are fictional.*
 
 **Decision: no-go.** Version 3 still flags honest claimants into fraud review. None of the five conditions that must come before a trial is fully met. Seven open items have no condition, which under the committed rule means no-go. The rule is applied as written, not on a narrower reading.
 
@@ -1624,5 +1623,5 @@ The Claims Operations Manager switches the agent off, people handle every notice
 | Drill | Replayed from a recording | accountability_harness 5217efa54019680a498dbe6b0a288ede0b47fdfd | 2026-12-16T22:33:33+00:00 | 2026-12-16T22:52:52+00:00 |
 | Risk register v3 | Replayed from a recording | ProductionProof 4fcf171b7c78afb36dc4f0ef747cfaacb3bde3f9; claude-haiku-5-5, $0.0046 to record | 2026-12-16T21:48:50+00:00 | 2026-12-16T22:58:23+00:00 |
 | Risk review v3 | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T23:09:28+00:00 |
-| Decision | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T23:16:44+00:00 |
-| Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T23:17:30+00:00 |
+| Versions | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T23:22:11+00:00 |
+| Decision | Decided by a person | underwritten 0.1.0 | N/A | 2026-12-16T23:22:11+00:00 |

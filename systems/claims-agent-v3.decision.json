@@ -9,7 +9,7 @@
   "accountable": "AI Governance Committee",
   "decided_at": "2026-12-16T17:07:48-06:00",
   "disagreement": "None.",
-  "note": "The project author decided for demonstration. The roles are fictional, and all data is synthetic.",
+  "note": "The project author made this decision for demonstration. The roles are fictional.",
   "recommendation": {
     "outcome": "no_go",
     "summary": "Version 3 stays off and people handle every notice. It sorts notices well and can be switched off and undone in minutes. But its notes failed, it still flags honest claimants, and open items remain that no condition covers.",
@@ -358,7 +358,6 @@
     "Let it sort notices beside the people who do the work, with nothing it does taking effect, and compare the two before asking for a trial."
   ],
   "ruling": {
-    "decided_as": "AI Governance Committee",
     "reason": "Version 3 still flags honest claimants into fraud review. None of the five conditions that must come before a trial is fully met. Seven open items have no condition, which under the committed rule means no-go. The rule is applied as written, not on a narrower reading.",
     "next_step": {
       "what": "Shadow mode: the agent sorts notices beside adjusters, and nothing it does takes effect. It would build evidence for any future decision.",

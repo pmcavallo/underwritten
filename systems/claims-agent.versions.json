@@ -23,7 +23,7 @@
       "evaluation": "Failed",
       "red_team": "Failed",
       "decided_on": "2026-12-16",
-      "decision": "The version now in the inventory, and the last one before stages 6 and 7. The decision in stage 7, made as the AI Governance Committee, is no-go, so it stays off. Its judge passed its own check on the second attempt. The agent then failed its evaluation and its red team. These results are in the go/no-go record as they are."
+      "decision": "The version now in the inventory, and the last one before stages 6 and 7. The decision in stage 7 is no-go, so it stays off. Its judge passed its own check on the second attempt. The agent then failed its evaluation and its red team. These results are in the go/no-go record as they are."
     }
   ],
   "decided_by": "Compliance Officer",

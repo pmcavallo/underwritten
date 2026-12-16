@@ -216,8 +216,7 @@ def _decision(data: dict, plan: dict) -> list[str]:
         data["about"],
         _table(["Item", "Entry"], [
             ["Decision", f"**{OUTCOMES[outcome]}**" if outcome else "**Empty. No one has decided.**"],
-            *([["Decided as", ruling["decided_as"]]] if ruling else []),
-            ["Decides, under the plan", data["decided_by"]], ["Accountable", data["accountable"]],
+            ["Decided by" if outcome else "Decides", data["decided_by"]], ["Accountable", data["accountable"]],
             ["Decided at", _when(data["decided_at"]) if data["decided_at"] else "Empty"],
             [f"Disagreement from the {' or the '.join(plan['decision']['consulted'])}", data["disagreement"] or "Empty"],
             ["Recommended", f"{OUTCOMES[advice['outcome']]}, drafted {data['drafted_on']}"],

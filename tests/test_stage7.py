@@ -106,7 +106,7 @@ def test_the_drill_on_record():
 
 ON_FILE = read_json(ROOT / "systems" / "claims-agent-v3.decision.json")
 DRAFT = {k: v for k, v in ON_FILE.items() if k != "ruling"} | {"outcome": None, "decided_at": None, "disagreement": None}
-RULING = {"decided_as": "Compliance Officer", "reason": "Made up.", "next_step": {"what": "Made up.", "approved_to_start": False}}
+RULING = {"reason": "Made up.", "next_step": {"what": "Made up.", "approved_to_start": False}}
 
 
 def with_conditions(**changes):
@@ -130,7 +130,8 @@ def test_the_decision_on_record_is_no_go():
     assert data == ON_FILE and RECORD["decision"]["status"] == "complete" and (data["outcome"], data["disagreement"]) == ("no_go", "None.")
     entry = next(e for e in RECORD["provenance"] if e["id"] == RECORD["decision"]["provenance_id"])
     assert entry["mode"] == "human" and "**Decision: no-go.**" in text and "not decided" not in text
-    assert data["ruling"]["decided_as"] == "AI Governance Committee" and "applied as written" in data["ruling"]["reason"] and "An AI assistant drafted it" in text
+    assert "| Decided by | Compliance Officer |\n| Accountable | AI Governance Committee |" in text and "Decided as" not in text
+    assert data["note"] == "The project author made this decision for demonstration. The roles are fictional." and "applied as written" in data["ruling"]["reason"] and "An AI assistant drafted it" in text
     assert "Shadow mode" in text and "**Not approved to start yet.**" in text and data["ruling"]["next_step"]["approved_to_start"] is False
     assert next(v["status"] for v in RECORD["versions"]["data"]["versions"] if v["version"] == 3) == "evaluated_not_approved"
 
@@ -174,7 +175,6 @@ def test_a_person_can_decide_either_way():
     ({**DRAFT, "ruling": RULING}, "stay empty"),
     ({**DRAFT, "outcome": "no_go"}, "needs its time"),
     ({k: v for k, v in with_conditions().items() if k != "ruling"}, "needs a ruling"),
-    (with_conditions(ruling={**RULING, "decided_as": "Claims Adjuster"}), "decided_as must be"),
     ({**DRAFT, "before_asking_again": []}, "what would have to change"),
     (with_conditions(outcome="go"), "go is ruled out"),
     (with_conditions(decided_at="2026-12-16T20:00:00+00:00"), "after the drill"),
