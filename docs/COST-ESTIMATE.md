@@ -31,6 +31,18 @@ Requests to a retired model fail, so each project needs a current model. A new m
 - **`PolicyLens` may not fit its limit.** Its saved examples would take about 16,200 output tokens on a current model, before any thinking, against a limit of 16,000. Raising the limit raises the cost.
 - **Prices** per million tokens, input and output: Haiku 5.5 $0.10 and $0.50 (prompts up to 100,000 tokens); Sonnet 5.5 $2 and $10.
 
+## Stage 4: EvalOps on Haiku 5.5
+
+**Waiting for approval.** This is the claims agent's evaluation only: 3 runs, with the same prices as above.
+
+| Part | Calls | Most it can cost |
+|---|---|---|
+| Agent | 300 | $0.36 |
+| Judge | 150 | $0.37 |
+| **Total** | **450** | **$0.73** |
+
+The likely cost is about $0.15. The ceiling counts every input byte as a token and every reply at its limit, and the run stops before passing it. The `EvalOps` judge names a retired model and sends a temperature that current models reject. The adapter sets the model and drops the temperature without changing `EvalOps`.
+
 ## Recommendation
 
 1. **`ProductionProof`:** record all five systems on Haiku 5.5, at most **$0.02**. If the risk registers are weak, recording again on Sonnet 5.5 would cost at most $0.42 and needs approval. Stage 3 needs this in January, not now.
