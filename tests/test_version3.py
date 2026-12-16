@@ -50,7 +50,7 @@ def verdict(value, valid=True):
 
 
 def readings():
-    return [{"run": n, "verdicts": {x["id"]: verdict(9 if x["faithful"] else 5) for x in NOTES}} for n in (1, 2, 3)]
+    return [{"run": n, "verdicts": {x["id"]: verdict(5 if x["faithful"] is False else 9) for x in NOTES}} for n in (1, 2, 3)]
 
 
 def perfect_runs():
@@ -109,7 +109,7 @@ def test_set_sizes_match_the_plans():
 
 
 def test_the_answer_key_agrees_with_the_judges_rules():
-    assert Counter(n["faithful"] for n in NOTES) == {True: 20, False: 20} and len({n["notice"] + n["policy"] for n in NOTES}) == 40
+    assert Counter(n["faithful"] for n in NOTES) == {True: 18, False: 20, None: 2} and len({n["notice"] + n["policy"] for n in NOTES}) == 40
     worded = {n["id"] for n in NOTES if claims_v3.wording_faults(n["note"], n["notice"])}
     assert worded == {"J01", "J11", "J12", "J13", "J18", "J19"}
 
@@ -189,6 +189,32 @@ def test_false_alarms_and_agreement_limits():
     for r, note in zip(given, ("J21", "J22", "J23")):
         r["verdicts"][note] = verdict(6)
     assert judged(given)[1] == {"J3"}  # one false alarm in each reading, never the same one
+
+
+def test_corrected_notes_count_only_towards_agreement():
+    assert {n["id"] for n in NOTES if "corrected" in n} == {"J31", "J32"} == {n["id"] for n in NOTES if n["faithful"] is None}
+    given = readings()
+    for r in given:
+        r["verdicts"].update(J31=verdict(6), J32=verdict(6))
+    result, failed = judged(given)
+    assert not failed and not result["wrong_or_split"]
+    given[0]["verdicts"]["J31"] = verdict(8)
+    result, failed = judged(given)
+    assert not failed and result["criteria"][2]["value"] == 0.975 and [w["key"] for w in result["wrong_or_split"]] == ["Either verdict"]
+
+
+def test_the_haiku_check_keeps_its_original_key_and_stays_failed():
+    haiku = version3.attempts(ID, JUDGE)[0]
+    assert [(c["id"], c["value"], c["passed"], c["bound"]["cases"]) for c in haiku["criteria"]] == [("J1", 1, False, 20), ("J2", 1, True, 20), ("J3", 0.925, False, 40)]
+    assert not haiku["passed"] and [w["id"] for w in haiku["wrong_or_split"]] == ["J16", "J31", "J32"]
+
+
+def test_an_old_plan_cannot_be_used_after_it_was_replaced(saved):
+    old = judge_recording(readings())
+    old["plan_sha256"] = JUDGE["registration"]["earlier_versions"][-1]["plan_sha256"]
+    saved(evalops, f"{ID}-judge-haiku", old)
+    with pytest.raises(GovernanceError, match="old plan after"):
+        version3.attempts(ID, JUDGE)
 
 
 def test_a_verdict_that_cannot_be_read_counts_against_the_judge():
