@@ -46,7 +46,7 @@ Read [the claims agent's case file](casefiles/claims-agent.md) for the evidence,
 
 ## Run it
 
-You need Python 3.11 or later and git. You do not need an API key or any of the source projects. From a clone of this repo:
+You need Python 3.12 (tested); 3.11 may work but is untested. You also need git. You do not need an API key or any of the source projects. From a clone of this repo:
 
 ```
 pip install -e ".[dev]"
