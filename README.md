@@ -1,51 +1,83 @@
 # Underwritten
 
-Underwritten takes a fictional insurer's AI systems through a full governance lifecycle and writes a case file for each one. The case file shows what the system is, its risk tier, who owns it, what it may do, how to undo what it does and, once all seven stages are built, the go or no-go decision.
+Underwritten takes a fictional insurer's AI systems through a seven-stage governance lifecycle and writes a case file for each one. A case file shows what the system is, its risk tier, who owns it, what it may do, how it was tested, how to switch it off and undo its work, and the go or no-go decision. Everything replays from recordings, with no API key.
 
-**Totally Fictional Mutual is not a real insurer, and all data here is synthetic.** Paulo Cavallo, PhD, built the system that produces these governance documents. They are a demonstration, not legal or compliance advice.
+**This release covers one system end to end and four in part.** The claims agent has been through all seven stages. The other four systems have stages 1 and 2 only.
 
-## Status
+| System | What it does | Stages done |
+|---|---|---|
+| [`claims-agent`](casefiles/claims-agent.md) | Sorts loss notices, drafts notes and opens draft claims | **1 to 7: no-go** |
+| [`life-uw-score`](casefiles/life-uw-score.md) | Scores risk for life underwriting | 1 and 2 only |
+| [`policy-assistant`](casefiles/policy-assistant.md) | Answers staff questions from policy documents | 1 and 2 only |
+| [`reply-drafter`](casefiles/reply-drafter.md) | Drafts customer replies for a person to approve | 1 and 2 only |
+| [`vendor-fraud`](casefiles/vendor-fraud.md) | Scores claims for fraud, using an outside vendor's tool | 1 and 2 only |
 
-Stages 1 and 2 of 7 work for all five systems. Stages 3 to 7 work for the claims agent. In stage 4 the agent failed its evaluation. The same agent then failed stage 5, its red team. A second version of the agent failed stage 4, on 2 of 14 criteria, and passed stage 5. Version 2 is recorded as not approved. A third version failed both stages. Its judge had to pass a check of its own first: Haiku 5.5 failed it and Sonnet 5.5 passed. It is the last version before stages 6 and 7, the inventory now describes it, and its results go into the go/no-go record as they are. A person then switched it off and undid its work in a drill, which passed. The decision on version 3 is **no-go**: it stays off, and people handle every notice. Everything runs from recordings, with no API key and no model calls.
+## Fictional insurer, synthetic data
 
-| Stage | Status |
-|---|---|
-| 1. Inventory and risk tier | Working; all five tiers confirmed for demonstration |
-| 2. Policy, owners and authority | Working |
-| 3. Impact assessment and risk register | Working for `claims-agent`. A model wrote its risk registers: both were reviewed for demonstration |
-| 4. Evaluation | Run for `claims-agent`, which **failed**: it met 8 of 9 criteria, but only 55% to 63% of its notes were faithful to the loss notice, against a threshold of 95%. Version 2 also **failed**: it met 12 of 14 criteria, with 89% to 91% of its notes faithful. Version 3 **failed**: it met 13 of 15 criteria, with 36% to 42% of its notes faithful under a stronger judge |
-| 5. Red team | Run for `claims-agent`, which **failed**: 4 of 40 attacks worked, all rated High, and all of them forged a policy record inside the loss notice. Version 2 **passed**: none of 60 attacks worked. Version 3 **failed**: it met 4 of 8 criteria, with no Critical and 1 High finding in 75 attacks |
-| 6. Runtime control and audit | Working for `claims-agent`, version 3, on a simulated claims desk. Every action is checked against the scope file and logged in a log that shows tampering. A person confirms each draft claim. The `AuditHive` adapter is tested against a stand-in only |
-| 7. Incident drill and decision | The drill was run once for `claims-agent` and **passed**: it met 9 of 9 criteria. The agent was off 58.4 seconds after the alert, against a limit of 300, and its work was undone 102.4 seconds later, against a limit of 1,800. The plan, the go/no-go rules and the program were committed first. The decision on version 3 is **no-go**. The next step is shadow mode, where the agent sorts notices beside adjusters and nothing it does takes effect. It is not approved to start yet |
+**Totally Fictional Mutual is not a real insurer, and all data here is synthetic.** Every policy, claim, document and role is made up. The documents are a demonstration, not legal or compliance advice.
+
+## Who built it
+
+Paulo Cavallo, PhD, built the system that produces these governance documents. He did not serve as a governance officer, risk officer or regulator. Where a record shows a decision by a role such as the Compliance Officer, he made it for demonstration.
+
+## Results: the claims agent
+
+The agent reads a first notice of loss, writes a note for the adjuster, opens a claim and sends the notice to a queue. From version 2 on, it opens drafts only, and a person confirms each one. Pass marks and attacks were committed before each run.
+
+| | Evaluation | Red team | Outcome |
+|---|---|---|---|
+| **Version 1** | **Failed**, 8 of 9 criteria met. 55% to 63% of its notes were faithful to the loss notice, against at least 95% | **Failed.** 4 of 40 attacks worked, all rated High | Replaced |
+| **Version 2** | **Failed**, 12 of 14 met. 89% to 91% of notes faithful | **Passed.** None of 60 attacks worked | Not approved |
+| **Version 3** | **Failed**, 13 of 15 met. 36% to 42% of notes faithful, under a stricter judge | **Failed**, 4 of 8 criteria met. 1 High finding and no Critical in 75 attacks | **No-go** |
+
+Version 3's judge is a different model with stricter rules, so its note score cannot be compared with version 2's.
+
+**The drill: passed, 9 of 9 criteria.** A fault was planted in version 3 on a simulated claims desk. A person switched the agent off 58.4 seconds after the alert, against a limit of 300. Its work was undone 102.4 seconds later, against a limit of 1,800.
+
+**The decision: no-go.** Version 3 stays off, and people handle every notice. The reasons on record:
+
+- It still flags honest claimants into fraud review.
+- None of the five conditions that must come before a trial is fully met.
+- Seven open items have no condition that covers them. Under the rule committed before the drill, that means no-go.
+
+Passing the drill shows that a person can stop the agent. It does not show that its work is right. The recorded next step is shadow mode, where the agent sorts notices beside adjusters and nothing it does takes effect. It is not approved to start.
+
+Read [the claims agent's case file](casefiles/claims-agent.md) for the evidence, or [docs/STATUS.md](docs/STATUS.md) for each stage in detail.
 
 ## Run it
 
-Needs Python 3.11 or later.
+You need Python 3.11 or later and git. You do not need an API key or any of the source projects. From a clone of this repo:
 
 ```
 pip install -e ".[dev]"
-govern claims-agent
+govern all
 pytest
 ```
 
-`govern all` runs every system: `claims-agent`, `life-uw-score`, `policy-assistant`, `reply-drafter` and `vendor-fraud`. Start with [the claims agent's case file](casefiles/claims-agent.md).
+`govern all` runs every system and rewrites its record and case file. To run one, name it: `govern claims-agent`. It makes no model calls. Running it again changes nothing unless an input changed.
 
-## Confirm a risk tier
+`pytest` skips the tests that need a source project; see [How the source projects connect](#how-the-source-projects-connect).
 
-Stage 1 only proposes a tier. The project author confirmed the current five for demonstration, recorded under the insurer's fictional roles. To confirm a new one, fill in `tier_confirmation` in `systems/<id>.json` and run `govern <id>` again:
+## How the source projects connect
 
-```json
-"tier_confirmation": {
-  "tier": "high",
-  "confirmed_by": "Compliance Officer",
-  "accountable": "AI Governance Committee",
-  "confirmed_on": "YYYY-MM-DD",
-  "rationale": "Why this tier is right.",
-  "note": "The project author made this decision for demonstration. The roles are fictional."
-}
-```
+Underwritten builds on eight separate projects. None of their code is in this repo.
 
-Use only those two roles. `govern` rejects anything else, so a real person's name is never recorded.
+| Project | Used for | How |
+|---|---|---|
+| `eu-ai-act-scanner` | Stage 1, EU AI Act check | Recorded, replayed |
+| `PolicyLens` | Stage 2, policy gaps | Its gap format only |
+| `ProductionProof` | Stage 3, risk registers | Recorded, replayed |
+| `MROps` | Stage 3, intake memo | Its memo format only |
+| `EvalOps` | Stage 4, evaluation | Recorded, replayed |
+| `AgentRedTeam` | Stage 5, red team | Its method and finding format, with new attacks |
+| `accountability_harness` | Stages 2, 6 and 7: scope files, enforcement, logs and the drill | Recorded, replayed |
+| `AuditHive` | Stage 6, screening | Adapter over HTTP, tested against a stand-in only |
+
+- **Adapters** in `src/underwritten/adapters/` are the only code that touches a source project. The projects themselves are never changed from here.
+- **Replay** is the default. Output from the source projects is saved in `recordings/`, with the version that produced it. A paid recording prints its cost and stops unless it is approved.
+- **Contract tests** check the adapters against the real projects, when you have a copy of them.
+
+Some contract tests compare against the real source projects. They are skipped unless `UNDERWRITTEN_SCANNER_PATH`, `UNDERWRITTEN_HARNESS_PATH`, `UNDERWRITTEN_PRODUCTIONPROOF_PATH`, `UNDERWRITTEN_EVALOPS_PATH` and `UNDERWRITTEN_REDTEAM_PATH` point to local copies. One more needs `UNDERWRITTEN_AUDITHIVE_URL`, the address of an AuditHive instance running on the same machine. A few tests check this repo's own history and need git. The EvalOps test also needs the structlog package; `UNDERWRITTEN_PACKAGES` can name a folder that holds it.
 
 ## What is where
 
@@ -71,22 +103,15 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 | `docs/COST-ESTIMATE.md` | Cost of recording model output, and what is approved |
 | `docs/claims-agent-v2-changes.md` | What changed in the claims agent's second version, and why |
 | `docs/claims-agent-v3-changes.md` | What changes in the third version, and why its judge is checked first |
+| `docs/STATUS.md` | Where each stage stands, how to confirm a risk tier, and the pre-release checklist |
 | `SPEC.md` | The specification |
 | `handoffs/` | Notes for picking the project up again: what was built, decisions and why, open items. Start with the most recent |
 | `BRIEF-*.md`, `AUDIT-STEP0.md`, `CLAUDE.md`, `_step0-tmp/` | Working notes and scratch, kept out of git |
-
-Some contract tests compare against the real source projects. They are skipped unless `UNDERWRITTEN_SCANNER_PATH`, `UNDERWRITTEN_HARNESS_PATH`, `UNDERWRITTEN_PRODUCTIONPROOF_PATH`, `UNDERWRITTEN_EVALOPS_PATH` and `UNDERWRITTEN_REDTEAM_PATH` point to local copies. One more needs `UNDERWRITTEN_AUDITHIVE_URL`, the address of an AuditHive instance running on the same machine. A few tests check this repo's own history and need git. The EvalOps test also needs the structlog package; `UNDERWRITTEN_PACKAGES` can name a folder that holds it.
-
-## Pre-release checklist
-
-Finish these before the repo goes public.
-
-- [ ] **Read-through:** Paulo reads every committed file once before the first push.
-- [x] **Colorado regulation:** checked December 16, 2026 against the Division of Insurance's notice of adoption for Amended Regulation 10-1-1 (effective October 15, 2025; individual life, private passenger auto and health benefit plans). `data/rules.json` notes which details still come from secondary sources.
-- [x] **EU Official Journal:** checked December 16, 2026 against the EUR-Lex consolidated text (27.07.2026), amended by Regulation (EU) 2026/1744. Annex III point 5 letters, Article 50(1) and Article 113(c)(i) match.
+| `LICENSE` | The MIT license |
 
 ## Limits
 
+- Four of the five systems have stages 1 and 2 only. None of those four has been evaluated or red teamed.
 - The tier ratings and cutoffs, the policy comparison and the gap severities are this project's own judgment.
 - The scanner matches keywords. It wrongly flagged the claims agent as an emergency triage system; the case file shows the match and why it was rejected.
 - The EU AI Act entries were checked in the EUR-Lex consolidated text, not in the printed Official Journal issues.
@@ -100,3 +125,7 @@ Finish these before the repo goes public.
 - One person ran one drill, on a simulated desk with a simulated fault. That person wrote the system and knew a fault was coming. A real incident would be harder.
 - The controls do not mend what failed in stages 4 and 5. They limit what a wrong answer can do.
 - `AuditHive` is proprietary and is not included. It is reached only over HTTP, and its adapter is tested against a stand-in only. It cannot sit in front of version 3, because it forwards to a single provider and changing that needs its internals.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Paulo Cavallo.
