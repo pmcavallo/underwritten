@@ -42,6 +42,6 @@ Use only those two roles. `govern` rejects anything else, so a real person's nam
 
 Finish these before the repo goes public.
 
-- [ ] **Read-through:** Paulo reads every committed file once before the first push.
+- [x] **Read-through:** Paulo reads every committed file once before the first push.
 - [x] **Colorado regulation:** checked December 16, 2026 against the Division of Insurance's notice of adoption for Amended Regulation 10-1-1 (effective October 15, 2025; individual life, private passenger auto and health benefit plans). `data/rules.json` notes which details still come from secondary sources.
 - [x] **EU Official Journal:** checked December 16, 2026 against the EUR-Lex consolidated text (27.07.2026), amended by Regulation (EU) 2026/1744. Annex III point 5 letters, Article 50(1) and Article 113(c)(i) match.
