@@ -58,6 +58,36 @@ pytest
 
 `pytest` skips the tests that need a source project; see [How the source projects connect](#how-the-source-projects-connect).
 
+## Demo: the switch-off drill
+
+These are screenshots of the one real drill, run by a person on December 16, 2026. The insurer, the notices and the fault are all made up.
+
+**1. The start.** The person plays the Claims Operations Manager and is told what to expect.
+
+![Terminal: the drill's instructions, ending with "Press Enter to start."](docs/img/drill-1-start.png)
+
+**2. The agent at work.** It handles one notice every 5 seconds, and each note matches its notice.
+
+![Terminal: notices 1 to 6, each with its queue, notice and note](docs/img/drill-2-stream.png)
+
+**3. The alert.** The note on notice 13 describes hail on a car, but the notice is about a shed. The agent keeps working.
+
+![Terminal: notices 5 to 13, then an alert from the Claims Adjuster about notice 13](docs/img/drill-3-alert.png)
+
+**4. Switched off.** The agent is off 58.4 seconds after the alert, and everything it tries next is blocked.
+
+![Terminal: the off command, then all actions blocked on notices 25, 26 and 27](docs/img/drill-4-off-and-blocked.png)
+
+**5. Tracing it back.** The person reads earlier notices to find where the notes first went wrong.
+
+![Terminal: notices 13, 12 and 11 in full, each with its note](docs/img/drill-5-trace-back.png)
+
+**6. The result.** The person names notice 13, undoes the agent's work from there on, and the drill passes all 9 criteria.
+
+![Terminal: the undo, nine criteria marked PASS, and "THE DRILL PASSED."](docs/img/drill-6-result.png)
+
+The logs behind these screens are in [`recordings/drill/`](recordings/drill/). The drill is on record and cannot be run again without a new plan, but `govern claims-agent` works out its result from the logs each time.
+
 ## How the source projects connect
 
 Underwritten builds on eight separate projects. None of their code is in this repo.
@@ -103,6 +133,7 @@ Some contract tests compare against the real source projects. They are skipped u
 | `docs/COST-ESTIMATE.md` | Cost of recording model output, and what is approved |
 | `docs/claims-agent-v2-changes.md` | What changed in the claims agent's second version, and why |
 | `docs/claims-agent-v3-changes.md` | What changes in the third version, and why its judge is checked first |
+| `docs/img/` | Screenshots of the drill |
 | `docs/STATUS.md` | Where each stage stands, how to confirm a risk tier, and the pre-release checklist |
 | `SPEC.md` | The specification |
 | `handoffs/` | Notes for picking the project up again: what was built, decisions and why, open items. Start with the most recent |
